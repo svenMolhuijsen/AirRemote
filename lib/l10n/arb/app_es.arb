@@ -1,7 +1,10 @@
 {
     "@@locale": "es",
-    "counterAppBarTitle": "Contador",
-    "@counterAppBarTitle": {
-        "description": "Texto mostrado en la AppBar de la página del contador"
-    }
+    "pairingTitle": "Vincular con tu portátil",
+    "pairingDescription": "Elige un portátil para controlar por Bluetooth.",
+    "scanning": "Buscando portátiles…",
+    "scanFailed": "La búsqueda falló. Revisa el Bluetooth e inténtalo de nuevo.",
+    "noHostsFound": "No se encontraron portátiles cercanos.",
+    "connect": "Conectar",
+    "disconnect": "Desconectar"
 }

@@ -1,7 +1,31 @@
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
+    "pairingTitle": "Pair with your laptop",
+    "@pairingTitle": {
+        "description": "Title of the pairing card"
+    },
+    "pairingDescription": "Choose a laptop to control over Bluetooth.",
+    "@pairingDescription": {
+        "description": "Subtitle of the pairing card"
+    },
+    "scanning": "Scanning for laptops…",
+    "@scanning": {
+        "description": "Shown while scanning"
+    },
+    "scanFailed": "Scanning failed. Check Bluetooth and try again.",
+    "@scanFailed": {
+        "description": "Shown when scanning fails"
+    },
+    "noHostsFound": "No laptops found nearby.",
+    "@noHostsFound": {
+        "description": "Shown when no hosts are found"
+    },
+    "connect": "Connect",
+    "@connect": {
+        "description": "Connect button"
+    },
+    "disconnect": "Disconnect",
+    "@disconnect": {
+        "description": "Disconnect button"
     }
 }
