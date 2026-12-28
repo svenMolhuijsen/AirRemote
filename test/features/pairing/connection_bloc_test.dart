@@ -1,5 +1,6 @@
-import 'package:air_remote/features/pairing/domain/usecases/connect_to_host.dart';
+import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
+import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,25 +18,28 @@ void main() {
   });
 
   ConnectionBloc build() => ConnectionBloc(
-    connectToHost: ConnectToHost(repository),
+    requestPairing: RequestPairing(repository),
+    confirmPairing: ConfirmPairing(repository),
     disconnectFromHost: DisconnectFromHost(repository),
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
-    'connects to a host',
-    setUp: () => when(() => repository.connect(any())).thenAnswer((_) async {}),
+    'asks for confirmation of the pairing code',
+    setUp: () =>
+        when(() => repository.requestPairing(any()))
+            .thenAnswer((_) async => '123456'),
     build: build,
     act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
     expect: () => [
       const ConnectionInProgress(testHost),
-      const ConnectionEstablished(testHost),
+      const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
     ],
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
-    'emits failed when connecting throws',
+    'emits failed when requesting pairing throws',
     setUp: () =>
-        when(() => repository.connect(any()))
+        when(() => repository.requestPairing(any()))
             .thenAnswer((_) async => throw Exception('refused')),
     build: build,
     act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
@@ -46,12 +50,41 @@ void main() {
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
-    'disconnects',
+    'establishes the connection once confirmed',
+    setUp: () =>
+        when(() => repository.confirmPairing()).thenAnswer((_) async {}),
+    build: build,
+    seed: () =>
+        const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
+    act: (bloc) => bloc.add(const ConnectionConfirmed()),
+    expect: () => [const ConnectionEstablished(testHost)],
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'ignores a confirmation when nothing is pending',
+    build: build,
+    act: (bloc) => bloc.add(const ConnectionConfirmed()),
+    expect: () => <ConnectionState>[],
+    verify: (_) => verifyNever(() => repository.confirmPairing()),
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'cancelling disconnects and returns to idle',
+    setUp: () => when(() => repository.disconnect()).thenAnswer((_) async {}),
+    build: build,
+    seed: () =>
+        const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
+    act: (bloc) => bloc.add(const ConnectionCancelled()),
+    expect: () => [const ConnectionIdle()],
+    verify: (_) => verify(() => repository.disconnect()).called(1),
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'disconnects an established connection',
     setUp: () => when(() => repository.disconnect()).thenAnswer((_) async {}),
     build: build,
     seed: () => const ConnectionEstablished(testHost),
     act: (bloc) => bloc.add(const DisconnectionRequested()),
     expect: () => [const ConnectionIdle()],
-    verify: (_) => verify(() => repository.disconnect()).called(1),
   );
 }

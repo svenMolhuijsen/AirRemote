@@ -4,7 +4,9 @@ import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 abstract interface class BluetoothDataSource {
   Stream<List<HostDevice>> scan();
 
-  Future<void> connect(String address);
+  Future<String> requestPairing(String address);
+
+  Future<void> confirmPairing();
 
   Future<void> disconnect();
 }

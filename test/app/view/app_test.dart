@@ -1,6 +1,6 @@
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
-import 'package:air_remote/features/pairing/presentation/view/pairing_page.dart';
+import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -8,20 +8,34 @@ import '../../helpers/helpers.dart';
 
 void main() {
   group('App', () {
-    testWidgets('renders PairingPage with discovered hosts', (tester) async {
-      final repository = MockPairingRepository();
-      when(repository.scanForHosts).thenAnswer((_) => Stream.value([testHost]));
+    testWidgets('pairs with a laptop and opens the remote', (tester) async {
+      final pairing = MockPairingRepository();
+      when(pairing.scanForHosts).thenAnswer((_) => Stream.value([testHost]));
+      when(() => pairing.requestPairing(testHost))
+          .thenAnswer((_) async => '123456');
+      when(pairing.confirmPairing).thenAnswer((_) async {});
+      when(pairing.pairedHosts).thenAnswer((_) async => [testHost]);
 
       await tester.pumpWidget(
         App(
           config: const AppConfig(flavor: Flavor.staging),
-          pairingRepository: repository,
+          pairingRepository: pairing,
+          remoteInputRepository: MockRemoteInputRepository(),
+          motionRepository: MockMotionRepository(),
         ),
       );
       await tester.pump();
-
-      expect(find.byType(PairingPage), findsOneWidget);
       expect(find.text('Test laptop'), findsOneWidget);
+
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('123 456'), findsOneWidget);
+
+      await tester.tap(find.text('It matches'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(RemotePage), findsOneWidget);
     });
   });
 }

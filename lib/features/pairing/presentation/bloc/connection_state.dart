@@ -20,6 +20,16 @@ class ConnectionInProgress extends ConnectionState {
   List<Object?> get props => [host];
 }
 
+class ConnectionAwaitingConfirmation extends ConnectionState {
+  const new({required this.host, required this.code});
+
+  final HostDevice host;
+  final String code;
+
+  @override
+  List<Object?> get props => [host, code];
+}
+
 class ConnectionEstablished extends ConnectionState {
   const new(this.host);
 
