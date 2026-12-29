@@ -1,3 +1,4 @@
+import 'package:air_remote/core/ui/carousel_switcher.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
@@ -19,25 +20,20 @@ class RemotePage extends StatelessWidget {
     final l10n = context.l10n;
     final mode = context.watch<RemoteModeCubit>().state;
 
-    // The gamepad is landscape and full screen; the mode switch stays.
-    final gamepad = mode == RemoteMode.gamepad;
-
     return UnaScaffold(
-      appBar: gamepad
-          ? null
-          : UnaAppBar(
-              title: Text(hostName),
-              automaticallyImplyLeading: false,
-              actions: [
-                UnaIconButton.ghost(
-                  icon: const Icon(PhosphorIconsRegular.power),
-                  semanticLabel: l10n.disconnect,
-                  onPressed: () => context.read<ConnectionBloc>().add(
-                    const DisconnectionRequested(),
-                  ),
-                ),
-              ],
+      appBar: UnaAppBar(
+        title: Text(hostName),
+        automaticallyImplyLeading: false,
+        actions: [
+          UnaIconButton.ghost(
+            icon: const Icon(PhosphorIconsRegular.power),
+            semanticLabel: l10n.disconnect,
+            onPressed: () => context.read<ConnectionBloc>().add(
+              const DisconnectionRequested(),
             ),
+          ),
+        ],
+      ),
       body: UnaPageContainer(
         child: UnaColumn(
           gap: GapSize.md,
@@ -69,9 +65,9 @@ class RemotePage extends StatelessWidget {
               ],
             ),
             Expanded(
-              // Slides in from the side of the chosen tab.
-              child: ContentSwitch(
-                value: mode.index,
+              // Slides like a carousel, in the order of the tabs.
+              child: CarouselSwitcher(
+                index: mode.index,
                 child: switch (mode) {
                   RemoteMode.pointer => const PointerPanel(),
                   RemoteMode.gamepad => const GamepadPanel(),

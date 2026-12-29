@@ -1,6 +1,5 @@
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
-import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -61,14 +60,16 @@ void main() {
       await tester.pump();
       expect(find.text('Test laptop'), findsOneWidget);
 
+      // Each step slides in as a carousel; let it settle before tapping.
+      const slide = Duration(milliseconds: 400);
       await tester.tap(find.text('Connect'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(slide);
       expect(find.text('123 456'), findsOneWidget);
 
       await tester.tap(find.text('It matches'));
       await tester.pump();
-      await tester.pump(HapticPatterns.connectedGap);
+      await tester.pump(slide);
       expect(find.byType(RemotePage), findsOneWidget);
 
       // Opening each mode creates its cubit.

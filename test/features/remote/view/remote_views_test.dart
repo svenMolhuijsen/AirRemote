@@ -181,8 +181,10 @@ void main() {
     testWidgets('moves both sticks and recentres them', (tester) async {
       await pumpRemote(tester, RemoteMode.gamepad);
 
-      await tester.drag(find.byType(Joystick).first, const Offset(200, 0));
-      await tester.drag(find.byType(Joystick).last, const Offset(0, 10));
+      // The controller is drawn a quarter turn clockwise, so moving down on
+      // the screen is moving right on the stick.
+      await tester.drag(find.byType(Joystick).first, const Offset(0, 200));
+      await tester.drag(find.byType(Joystick).last, const Offset(10, 0));
       await tester.pump();
 
       final left = verify(
