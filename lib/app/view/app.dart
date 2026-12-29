@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:air_remote/app/view/home_gate.dart';
 import 'package:air_remote/core/flavor.dart';
+import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
+import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
@@ -14,6 +16,7 @@ import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.da
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
+import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
@@ -39,6 +42,7 @@ class App extends StatelessWidget {
     this.pairingRepository,
     this.remoteInputRepository,
     this.motionRepository,
+    this.hidChannel,
     super.key,
   });
 
@@ -49,14 +53,25 @@ class App extends StatelessWidget {
   final RemoteInputRepository? remoteInputRepository;
   final MotionRepository? motionRepository;
 
+  /// The Bluetooth HID channel used by the staging and production flavors.
+  final HidChannel? hidChannel;
+
   @override
   Widget build(BuildContext context) {
-    // TODO(airremote): swap in real Bluetooth and HID implementations for
-    // the staging and production flavors.
+    final fake = config.useFakeBluetooth;
+    final channel = hidChannel ?? HidChannel();
     final pairing =
-        pairingRepository ?? PairingRepositoryImpl(FakeBluetoothDataSource());
+        pairingRepository ??
+        PairingRepositoryImpl(
+          fake
+              ? FakeBluetoothDataSource()
+              : PlatformBluetoothDataSource(channel),
+        );
     final input =
-        remoteInputRepository ?? RemoteInputRepositoryImpl(FakeHidTransport());
+        remoteInputRepository ??
+        RemoteInputRepositoryImpl(
+          fake ? FakeHidTransport() : PlatformHidTransport(channel),
+        );
     final motion =
         motionRepository ?? MotionRepositoryImpl(SensorsMotionDataSource());
 

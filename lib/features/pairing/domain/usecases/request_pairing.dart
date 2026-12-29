@@ -6,5 +6,5 @@ class RequestPairing {
 
   final PairingRepository _repository;
 
-  Future<String> call(HostDevice host) => _repository.requestPairing(host);
+  Future<String?> call(HostDevice host) => _repository.requestPairing(host);
 }

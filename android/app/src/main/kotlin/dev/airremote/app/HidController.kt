@@ -1,0 +1,366 @@
+package dev.airremote.app
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothHidDevice
+import android.bluetooth.BluetoothHidDeviceAppSdpSettings
+import android.bluetooth.BluetoothManager
+import android.bluetooth.BluetoothProfile
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
+
+/**
+ * Makes the phone a Bluetooth HID device (keyboard, mouse and gamepad) and
+ * exposes it to Dart over `airremote/hid` and `airremote/hid/scan`.
+ */
+@SuppressLint("MissingPermission") // Checked in prepare() before any call.
+class HidController(
+    private val activity: Activity,
+    messenger: BinaryMessenger,
+) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+
+    companion object {
+        const val PERMISSION_REQUEST = 4201
+        private const val CONNECT_TIMEOUT_MS = 15_000L
+    }
+
+    private val main = Handler(Looper.getMainLooper())
+    private val executor = Executors.newSingleThreadExecutor()
+    private val adapter: BluetoothAdapter? =
+        (activity.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager?)?.adapter
+
+    private var hid: BluetoothHidDevice? = null
+    private var registered = false
+    private var host: BluetoothDevice? = null
+    private var connected = false
+
+    private val pendingRegister = mutableListOf<MethodChannel.Result>()
+    private var pendingPermission: MethodChannel.Result? = null
+    private var pendingPairing: MethodChannel.Result? = null
+    private var pendingBond: MethodChannel.Result? = null
+    private var pendingConnect: MethodChannel.Result? = null
+
+    private var scanSink: EventChannel.EventSink? = null
+    private val found = linkedMapOf<String, String>()
+    private var pairingReceiverRegistered = false
+
+    private val sdp = BluetoothHidDeviceAppSdpSettings(
+        "AirRemote",
+        "Phone as keyboard, mouse and gamepad",
+        "AirRemote",
+        BluetoothHidDevice.SUBCLASS1_COMBO,
+        HidDescriptor.BYTES,
+    )
+
+    init {
+        MethodChannel(messenger, "airremote/hid").setMethodCallHandler(this)
+        EventChannel(messenger, "airremote/hid/scan").setStreamHandler(this)
+    }
+
+    // ---------------------------------------------------------------- methods
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "prepare" -> prepare(result)
+            "requestPairing" -> requestPairing(call.argument<String>("address")!!, result)
+            "confirmPairing" -> confirmPairing(result)
+            "disconnect" -> disconnect(result)
+            "sendReport" -> sendReport(
+                call.argument<Int>("id")!!,
+                call.argument<ByteArray>("data")!!,
+                result,
+            )
+            else -> result.notImplemented()
+        }
+    }
+
+    private fun requiredPermissions(): List<String> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
+        } else {
+            listOf(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+
+    private fun prepare(result: MethodChannel.Result) {
+        if (adapter == null) {
+            result.error("unavailable", "This device has no Bluetooth", null)
+            return
+        }
+        val missing = requiredPermissions().filter {
+            activity.checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            pendingPermission = result
+            activity.requestPermissions(missing.toTypedArray(), PERMISSION_REQUEST)
+            return
+        }
+        register(result)
+    }
+
+    fun onPermissionsResult(granted: Boolean) {
+        val result = pendingPermission ?: return
+        pendingPermission = null
+        if (granted) register(result) else result.error("permission", "Bluetooth permission denied", null)
+    }
+
+    private fun register(result: MethodChannel.Result) {
+        val adapter = adapter!!
+        if (!adapter.isEnabled) {
+            result.error("disabled", "Bluetooth is off", null)
+            return
+        }
+        if (registered) {
+            result.success(null)
+            return
+        }
+        pendingRegister.add(result)
+        if (hid != null || pendingRegister.size > 1) return
+        val ok = adapter.getProfileProxy(activity, object : BluetoothProfile.ServiceListener {
+            override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+                val device = proxy as BluetoothHidDevice
+                hid = device
+                device.registerApp(sdp, null, null, executor, callback)
+            }
+
+            override fun onServiceDisconnected(profile: Int) {
+                hid = null
+                registered = false
+                connected = false
+            }
+        }, BluetoothProfile.HID_DEVICE)
+        if (!ok) failRegister("This device does not support the HID device profile")
+    }
+
+    private fun failRegister(message: String) {
+        val waiting = pendingRegister.toList()
+        pendingRegister.clear()
+        waiting.forEach { it.error("register", message, null) }
+    }
+
+    private val callback = object : BluetoothHidDevice.Callback() {
+        override fun onAppStatusChanged(pluggedDevice: BluetoothDevice?, registered: Boolean) {
+            main.post {
+                this@HidController.registered = registered
+                if (registered) {
+                    val waiting = pendingRegister.toList()
+                    pendingRegister.clear()
+                    waiting.forEach { it.success(null) }
+                } else {
+                    failRegister("Could not register as a HID device")
+                }
+            }
+        }
+
+        override fun onConnectionStateChanged(device: BluetoothDevice, state: Int) {
+            main.post {
+                when (state) {
+                    BluetoothProfile.STATE_CONNECTED -> {
+                        host = device
+                        connected = true
+                        pendingConnect?.success(null)
+                        pendingConnect = null
+                    }
+                    BluetoothProfile.STATE_DISCONNECTED -> {
+                        if (device == host) connected = false
+                        pendingConnect?.error("connect", "The laptop refused the connection", null)
+                        pendingConnect = null
+                    }
+                }
+            }
+        }
+    }
+
+    private fun requestPairing(address: String, result: MethodChannel.Result) {
+        val adapter = adapter ?: return result.error("unavailable", "No Bluetooth", null)
+        adapter.cancelDiscovery()
+        val device = adapter.getRemoteDevice(address)
+        host = device
+        if (device.bondState == BluetoothDevice.BOND_BONDED) {
+            result.success(null)
+            return
+        }
+        pendingPairing = result
+        registerPairingReceiver()
+        if (!device.createBond()) {
+            pendingPairing = null
+            result.error("pair", "Could not start pairing", null)
+        }
+    }
+
+    private fun confirmPairing(result: MethodChannel.Result) {
+        val device = host ?: return result.error("pair", "No laptop selected", null)
+        if (connected) {
+            result.success(null)
+            return
+        }
+        if (device.bondState == BluetoothDevice.BOND_BONDED) {
+            connect(device, result)
+        } else {
+            pendingBond = result
+            registerPairingReceiver()
+        }
+    }
+
+    private fun connect(device: BluetoothDevice, result: MethodChannel.Result) {
+        val hid = hid ?: return result.error("register", "HID device not registered", null)
+        if (!hid.connect(device)) {
+            result.error("connect", "Could not connect to the laptop", null)
+            return
+        }
+        pendingConnect = result
+        main.postDelayed({
+            if (pendingConnect === result) {
+                pendingConnect = null
+                result.error("timeout", "The laptop did not answer", null)
+            }
+        }, CONNECT_TIMEOUT_MS)
+    }
+
+    private fun disconnect(result: MethodChannel.Result) {
+        pendingPairing = null
+        pendingBond = null
+        pendingConnect = null
+        host?.let { hid?.disconnect(it) }
+        connected = false
+        result.success(null)
+    }
+
+    private fun sendReport(id: Int, data: ByteArray, result: MethodChannel.Result) {
+        val device = host
+        val hid = hid
+        if (!connected || device == null || hid == null) {
+            result.success(false)
+            return
+        }
+        result.success(hid.sendReport(device, id, data))
+    }
+
+    // --------------------------------------------------------------- pairing
+
+    private val pairingReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val device = intent.device() ?: return
+            if (device.address != host?.address) return
+            when (intent.action) {
+                BluetoothDevice.ACTION_PAIRING_REQUEST -> {
+                    val key = intent.getIntExtra(BluetoothDevice.EXTRA_PAIRING_KEY, -1)
+                    pendingPairing?.success(if (key >= 0) "%06d".format(key) else null)
+                    pendingPairing = null
+                }
+                BluetoothDevice.ACTION_BOND_STATE_CHANGED -> {
+                    when (intent.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1)) {
+                        BluetoothDevice.BOND_BONDED -> {
+                            pendingPairing?.success(null)
+                            pendingPairing = null
+                            pendingBond?.let {
+                                pendingBond = null
+                                connect(device, it)
+                            }
+                        }
+                        BluetoothDevice.BOND_NONE -> {
+                            pendingPairing?.error("pair", "Pairing failed", null)
+                            pendingPairing = null
+                            pendingBond?.error("pair", "Pairing failed", null)
+                            pendingBond = null
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun registerPairingReceiver() {
+        if (pairingReceiverRegistered) return
+        val filter = IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST).apply {
+            addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
+        }
+        activity.registerSystemReceiver(pairingReceiver, filter)
+        pairingReceiverRegistered = true
+    }
+
+    // ------------------------------------------------------------------ scan
+
+    private val scanReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val device = intent.device() ?: return
+            if (!device.isComputer()) return
+            found[device.address] = device.name ?: device.address
+            emitScan()
+        }
+    }
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+        scanSink = events
+        found.clear()
+        adapter?.bondedDevices?.filter { it.isComputer() }?.forEach {
+            found[it.address] = it.name ?: it.address
+        }
+        emitScan()
+        activity.registerSystemReceiver(scanReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
+        adapter?.startDiscovery()
+    }
+
+    override fun onCancel(arguments: Any?) {
+        scanSink = null
+        adapter?.cancelDiscovery()
+        activity.unregisterQuietly(scanReceiver)
+    }
+
+    private fun emitScan() {
+        scanSink?.success(found.map { mapOf("address" to it.key, "name" to it.value) })
+    }
+
+    fun dispose() {
+        onCancel(null)
+        if (pairingReceiverRegistered) activity.unregisterQuietly(pairingReceiver)
+        hid?.let {
+            it.unregisterApp()
+            adapter?.closeProfileProxy(BluetoothProfile.HID_DEVICE, it)
+        }
+        executor.shutdown()
+    }
+
+    // --------------------------------------------------------------- helpers
+
+    private fun BluetoothDevice.isComputer() =
+        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER
+
+    private fun Intent.device(): BluetoothDevice? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
+        }
+
+    private fun Context.registerSystemReceiver(receiver: BroadcastReceiver, filter: IntentFilter) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun Context.unregisterQuietly(receiver: BroadcastReceiver) {
+        try {
+            unregisterReceiver(receiver)
+        } catch (_: IllegalArgumentException) {
+            // Not registered.
+        }
+    }
+}

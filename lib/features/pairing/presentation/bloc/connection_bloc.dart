@@ -31,7 +31,12 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     emit(ConnectionInProgress(event.host));
     try {
       final code = await _requestPairing(event.host);
-      emit(ConnectionAwaitingConfirmation(host: event.host, code: code));
+      if (code != null) {
+        emit(ConnectionAwaitingConfirmation(host: event.host, code: code));
+        return;
+      }
+      await _confirmPairing();
+      emit(ConnectionEstablished(event.host));
     } on Object {
       emit(const ConnectionFailed());
     }

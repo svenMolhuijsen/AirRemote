@@ -37,6 +37,21 @@ void main() {
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
+    'connects straight away when there is no code to confirm',
+    setUp: () {
+      when(() => repository.requestPairing(any()))
+          .thenAnswer((_) async => null);
+      when(() => repository.confirmPairing()).thenAnswer((_) async {});
+    },
+    build: build,
+    act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
+    expect: () => [
+      const ConnectionInProgress(testHost),
+      const ConnectionEstablished(testHost),
+    ],
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
     'emits failed when requesting pairing throws',
     setUp: () =>
         when(() => repository.requestPairing(any()))

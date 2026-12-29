@@ -13,7 +13,7 @@ class PairingRepositoryImpl implements PairingRepository {
   Stream<List<HostDevice>> scanForHosts() => _dataSource.scan();
 
   @override
-  Future<String> requestPairing(HostDevice host) async {
+  Future<String?> requestPairing(HostDevice host) async {
     final code = await _dataSource.requestPairing(host.address);
     _pending = host;
     return code;
