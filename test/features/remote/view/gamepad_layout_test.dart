@@ -1,6 +1,7 @@
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -55,6 +56,14 @@ void main() {
 
     await tester.pumpWidget(const SizedBox());
     expect(chrome, isEmpty);
+  });
+
+  testWidgets('the controller sits in the middle of the panel', (tester) async {
+    await pumpRemote(tester, RemoteMode.gamepad);
+    final panel = tester.getRect(find.byType(GamepadPanel));
+    final body = tester.getRect(find.byKey(GamepadPanel.bodyKey));
+    expect(body.center.dx, moreOrLessEquals(panel.center.dx, epsilon: 0.5));
+    expect(body.center.dy, moreOrLessEquals(panel.center.dy, epsilon: 0.5));
   });
 
   testWidgets('face buttons carry their colour and fill when held', (

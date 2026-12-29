@@ -20,6 +20,12 @@ class GamepadPanel extends StatelessWidget {
   /// The size of one D-pad or face button cell.
   static const cell = 50.0;
 
+  /// Marks the controller body, for tests.
+  static const bodyKey = ValueKey('gamepad-body');
+
+  /// The height of the L1 and R1 keys.
+  static const shoulderHeight = 36.0;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -110,7 +116,7 @@ class GamepadPanel extends StatelessWidget {
       button,
       Text(label),
       width: 132,
-      height: 36,
+      height: shoulderHeight,
       borderRadius: theme.radii.full,
     );
 
@@ -123,6 +129,7 @@ class GamepadPanel extends StatelessWidget {
     );
 
     final body = DecoratedBox(
+      key: bodyKey,
       decoration: BoxDecoration(
         color: scheme.card,
         borderRadius: theme.radii.full,
@@ -200,6 +207,9 @@ class GamepadPanel extends StatelessWidget {
                   ),
                 ),
                 body,
+                // As tall as the shoulder row, so the body sits in the
+                // middle of the panel.
+                const SizedBox(height: shoulderHeight),
               ],
             ),
           ),
