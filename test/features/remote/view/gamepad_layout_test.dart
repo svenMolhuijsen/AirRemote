@@ -1,6 +1,8 @@
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
+import 'package:air_remote/features/remote/presentation/widgets/gamepad_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,15 +47,31 @@ void main() {
     // No rotation and no hidden system bars: the app bar and the tabs stay.
     expect(chrome, isEmpty);
     expect(find.text('Lappy'), findsOneWidget);
-    expect(find.byType(UnaSegmentedControl<RemoteMode>), findsOneWidget);
+    expect(find.byType(UnaTabBar<RemoteMode>), findsOneWidget);
 
     final turned = tester.widget<RotatedBox>(
-      find.ancestor(of: find.text('L1'), matching: find.byType(RotatedBox)),
+      find.ancestor(of: find.text('LB'), matching: find.byType(RotatedBox)),
     );
     expect(turned.quarterTurns, 1);
 
     await tester.pumpWidget(const SizedBox());
     expect(chrome, isEmpty);
+  });
+
+  testWidgets('the controller sits in the middle of the panel', (tester) async {
+    await pumpRemote(tester, RemoteMode.gamepad);
+    final panel = tester.getRect(find.byType(GamepadPanel));
+    final body = tester.getRect(find.byKey(GamepadPanel.bodyKey));
+    expect(body.center.dx, moreOrLessEquals(panel.center.dx, epsilon: 0.5));
+    expect(body.center.dy, moreOrLessEquals(panel.center.dy, epsilon: 0.5));
+  });
+
+  testWidgets('the keyboard stays upright', (tester) async {
+    await pumpRemote(tester, RemoteMode.keyboard);
+    expect(
+      find.ancestor(of: find.text('Esc'), matching: find.byType(RotatedBox)),
+      findsNothing,
+    );
   });
 
   testWidgets('face buttons carry their colour and fill when held', (
@@ -65,18 +83,31 @@ void main() {
 
     final green = UnaChartPalette.green.light.first;
     final red = UnaChartPalette.red.light.first;
-    UnaButtonTheme? styleOf(String label) => tester
-        .widget<UnaButton>(
-          find.ancestor(of: find.text(label), matching: find.byType(UnaButton)),
-        )
-        .style;
+    GamepadKey keyOf(String label) => tester.widget<GamepadKey>(
+      find.ancestor(of: find.text(label), matching: find.byType(GamepadKey)),
+    );
+    Color fillOf(String label) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byWidget(keyOf(label)),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      return (box.decoration as BoxDecoration).color!;
+    }
 
-    // A is held: filled green. B is not: outline with a red label.
-    expect(styleOf('A')?.backgroundColor, green);
-    expect(styleOf('B')?.backgroundColor, isNull);
-    expect(styleOf('B')?.foregroundColor, red);
-    // The shoulders and the D-pad stay neutral, held or not.
-    expect(styleOf('L1'), isNull);
-    expect(styleOf('R1'), isNull);
+    // A is held: filled green. B is not: a light red tint.
+    expect(keyOf('A').color, green);
+    expect(keyOf('A').held, isTrue);
+    expect(fillOf('A'), green);
+    expect(keyOf('B').color, red);
+    expect(fillOf('B'), red.withValues(alpha: .14));
+    // The shoulders stay neutral: primary while held, muted at rest.
+    expect(keyOf('LB').color, isNull);
+    final scheme = UnaTheme.of(tester.element(find.text('LB'))).colorScheme;
+    expect(fillOf('LB'), scheme.primary);
+    expect(fillOf('RB'), scheme.muted);
   });
 }

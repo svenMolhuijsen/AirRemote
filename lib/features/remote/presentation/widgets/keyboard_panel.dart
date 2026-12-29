@@ -79,6 +79,14 @@ class KeyboardPanel extends StatelessWidget {
             key('→', SpecialKey.arrowRight),
           ],
         ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var n = 1; n <= 12; n++)
+              key('F$n', SpecialKey.values[SpecialKey.f1.index + n - 1]),
+          ],
+        ),
       ],
     );
   }

@@ -38,7 +38,7 @@ void main() {
   testWidgets('switches modes and disconnects', (tester) async {
     await pumpRemote(tester, RemoteMode.pointer);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.gameController));
+    await tester.tap(find.text('Gamepad'));
     verify(() => mocks.mode.select(RemoteMode.gamepad)).called(1);
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.power));
@@ -177,14 +177,24 @@ void main() {
       await pumpRemote(tester, RemoteMode.pointer);
       expect(find.byType(EditableText), findsNothing);
 
-      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PointerPanel),
+          matching: find.byIcon(PhosphorIconsRegular.keyboard),
+        ),
+      );
       await tester.pump();
       await tester.enterText(find.byType(EditableText), 'ok');
       verify(() => mocks.keyboard.onTextChanged('', 'ok')).called(1);
       await tester.tap(find.text('Esc'));
       verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
 
-      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).last);
+      await tester.tap(
+        find.descendant(
+          of: find.byType(PointerPanel),
+          matching: find.byIcon(PhosphorIconsRegular.keyboard),
+        ),
+      );
       await tester.pump();
       expect(find.byType(EditableText), findsNothing);
     });
@@ -209,7 +219,7 @@ void main() {
       verify(() => mocks.gamepad.press(GamepadButton.a)).called(1);
 
       final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Start')),
+        tester.getCenter(find.byIcon(PhosphorIconsRegular.list)),
       );
       await gesture.cancel();
       verify(() => mocks.gamepad.release(GamepadButton.start)).called(1);
@@ -254,6 +264,12 @@ void main() {
 
       await tester.tap(find.text('Enter'));
       verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
+
+      await tester.ensureVisible(find.text('F12'));
+      await tester.tap(find.text('F1'));
+      await tester.tap(find.text('F12'));
+      verify(() => mocks.keyboard.pressKey(SpecialKey.f1)).called(1);
+      verify(() => mocks.keyboard.pressKey(SpecialKey.f12)).called(1);
     });
   });
 }
