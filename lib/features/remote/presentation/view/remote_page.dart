@@ -13,7 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
 /// The connected remote: the three modes side by side on one strip, and the
-/// mode bar at the bottom.
+/// mode bar above them.
 ///
 /// The strip moves with the bar's pill. A tap slides it on the same spring
 /// as the pill; a finger dragged along the bar takes it along live, and on
@@ -110,17 +110,6 @@ class _RemotePageState extends State<RemotePage> {
             gap: GapSize.md,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(
-                child: PageView(
-                  controller: _pages,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: const [
-                    PointerPanel(),
-                    GamepadPanel(),
-                    KeyboardPanel(),
-                  ],
-                ),
-              ),
               LayoutBuilder(
                 builder: (context, constraints) => Listener(
                   // Only watches the finger; the bar handles the gesture.
@@ -161,6 +150,17 @@ class _RemotePageState extends State<RemotePage> {
                       ),
                     ],
                   ),
+                ),
+              ),
+              Expanded(
+                child: PageView(
+                  controller: _pages,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: const [
+                    PointerPanel(),
+                    GamepadPanel(),
+                    KeyboardPanel(),
+                  ],
                 ),
               ),
             ],
