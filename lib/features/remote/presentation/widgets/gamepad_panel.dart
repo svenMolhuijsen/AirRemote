@@ -1,5 +1,6 @@
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/controller_body.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_parts.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -7,9 +8,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// A landscape gamepad: shoulder keys on top, D-pad and left stick on the
-/// left, face buttons and right stick on the right, Select and Start in the
-/// middle, on a pill-shaped body.
+/// A landscape gamepad shaped like an Xbox controller: LB and RB on top,
+/// left stick high and D-pad low on the left, face buttons high and right
+/// stick low on the right, View and Menu in the middle.
 ///
 /// The screen does not rotate, so nothing else on it moves. The controller
 /// is drawn a quarter turn clockwise instead: turn the phone sideways, top
@@ -23,8 +24,11 @@ class GamepadPanel extends StatelessWidget {
   /// Marks the controller body, for tests.
   static const Key bodyKey = ValueKey('gamepad-body');
 
-  /// The height of the L1 and R1 keys.
-  static const shoulderHeight = 36.0;
+  /// The height of the LB and RB keys.
+  static const shoulderHeight = 40.0;
+
+  /// The size of the controller body before it is scaled to the panel.
+  static const bodySize = Size(780, 420);
 
   @override
   Widget build(BuildContext context) {
@@ -115,71 +119,117 @@ class GamepadPanel extends StatelessWidget {
     Widget shoulder(GamepadButton button, String label) => key(
       button,
       Text(label),
-      width: 132,
+      width: 150,
       height: shoulderHeight,
-      borderRadius: theme.radii.full,
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
     );
 
-    Widget pill(GamepadButton button, String label) => key(
-      button,
-      Text(label, style: theme.textTheme.small),
-      width: 76,
-      height: 30,
-      borderRadius: theme.radii.full,
-    );
-
-    final body = DecoratedBox(
-      key: bodyKey,
-      decoration: BoxDecoration(
-        color: scheme.card,
-        borderRadius: theme.radii.full,
-        border: Border.all(color: scheme.border),
-        boxShadow: [
-          BoxShadow(
-            color: scheme.foreground.withValues(alpha: .08),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
+    Widget small(GamepadButton button, IconData icon, String label) =>
+        Semantics(
+          label: label,
+          child: key(
+            button,
+            Icon(icon, size: 16),
+            width: 38,
+            height: 38,
+            circle: true,
           ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 28),
-        child: UnaRow(
-          gap: GapSize.xl,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            dpad,
-            Padding(
-              padding: const EdgeInsets.only(top: 64),
-              child: Joystick(
-                onChanged: (x, y) => cubit.moveStick(GamepadStick.left, x, y),
-                onEdge: () => Haptics.selection(context),
-              ),
+        );
+
+    const size = bodySize;
+    const shoulderTop = 0.0;
+    const bodyTop = shoulderHeight - 14;
+    Widget at(double x, double y, double extent, Widget child) => Positioned(
+      left: x * size.width - extent / 2,
+      top: bodyTop + y * size.height - extent / 2,
+      child: child,
+    );
+
+    final controller = SizedBox(
+      width: size.width,
+      // The shoulders peek out above the body; the same space below keeps
+      // the body in the middle.
+      height: size.height + 2 * bodyTop,
+      child: Stack(
+        children: [
+          Positioned(
+            left: .14 * size.width,
+            top: shoulderTop,
+            child: shoulder(GamepadButton.l1, 'LB'),
+          ),
+          Positioned(
+            right: .14 * size.width,
+            top: shoulderTop,
+            child: shoulder(GamepadButton.r1, 'RB'),
+          ),
+          const Positioned(
+            left: 0,
+            top: bodyTop,
+            child: ControllerBody(key: bodyKey, size: size),
+          ),
+          // The Xbox layout: left stick high, D-pad low and inwards; face
+          // buttons high, right stick low and inwards.
+          at(
+            .22,
+            .33,
+            Joystick.defaultSize,
+            Joystick(
+              onChanged: (x, y) => cubit.moveStick(GamepadStick.left, x, y),
+              onEdge: () => Haptics.selection(context),
             ),
-            UnaColumn(
-              gap: GapSize.sm,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
+          ),
+          at(.37, .56, cell * 3, dpad),
+          at(.78, .33, cell * 3, face),
+          at(
+            .63,
+            .56,
+            Joystick.defaultSize,
+            Joystick(
+              onChanged: (x, y) => cubit.moveStick(GamepadStick.right, x, y),
+              onEdge: () => Haptics.selection(context),
+            ),
+          ),
+          at(
+            .5,
+            .17,
+            44,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: scheme.muted,
+                border: Border.all(color: scheme.border),
+              ),
+              child: SizedBox.square(
+                dimension: 44,
+                child: Icon(
                   PhosphorIconsFill.gameController,
                   size: 22,
                   color: scheme.mutedForeground,
                 ),
-                const SizedBox(height: 4),
-                pill(GamepadButton.select, l10n.gamepadSelect),
-                pill(GamepadButton.start, l10n.gamepadStart),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 64),
-              child: Joystick(
-                onChanged: (x, y) => cubit.moveStick(GamepadStick.right, x, y),
-                onEdge: () => Haptics.selection(context),
               ),
             ),
-            face,
-          ],
-        ),
+          ),
+          at(
+            .44,
+            .33,
+            38,
+            small(
+              GamepadButton.select,
+              PhosphorIconsRegular.copy,
+              l10n.gamepadSelect,
+            ),
+          ),
+          at(
+            .56,
+            .33,
+            38,
+            small(
+              GamepadButton.start,
+              PhosphorIconsRegular.list,
+              l10n.gamepadStart,
+            ),
+          ),
+        ],
       ),
     );
 
@@ -187,33 +237,7 @@ class GamepadPanel extends StatelessWidget {
     return RotatedBox(
       quarterTurns: 1,
       child: FittedBox(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          // As wide as the body, so the shoulders sit over its ends.
-          child: IntrinsicWidth(
-            child: UnaColumn(
-              gap: GapSize.sm,
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 56),
-                  child: UnaRow(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      shoulder(GamepadButton.l1, 'L1'),
-                      shoulder(GamepadButton.r1, 'R1'),
-                    ],
-                  ),
-                ),
-                body,
-                // As tall as the shoulder row, so the body sits in the
-                // middle of the panel.
-                const SizedBox(height: shoulderHeight),
-              ],
-            ),
-          ),
-        ),
+        child: Padding(padding: const EdgeInsets.all(8), child: controller),
       ),
     );
   }

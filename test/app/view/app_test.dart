@@ -81,7 +81,7 @@ void main() {
       await tester.tap(find.text('Gamepad'));
       await tester.pump();
       await tester.pump(slide);
-      expect(find.text('L1'), findsOneWidget);
+      expect(find.text('LB'), findsOneWidget);
       await tester.tap(find.text('Keyboard'));
       await tester.pump();
       await tester.pump(slide);

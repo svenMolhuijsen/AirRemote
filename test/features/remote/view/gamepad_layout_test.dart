@@ -50,7 +50,7 @@ void main() {
     expect(find.byType(UnaBottomNavigationBar), findsOneWidget);
 
     final turned = tester.widget<RotatedBox>(
-      find.ancestor(of: find.text('L1'), matching: find.byType(RotatedBox)),
+      find.ancestor(of: find.text('LB'), matching: find.byType(RotatedBox)),
     );
     expect(turned.quarterTurns, 1);
 
@@ -64,6 +64,14 @@ void main() {
     final body = tester.getRect(find.byKey(GamepadPanel.bodyKey));
     expect(body.center.dx, moreOrLessEquals(panel.center.dx, epsilon: 0.5));
     expect(body.center.dy, moreOrLessEquals(panel.center.dy, epsilon: 0.5));
+  });
+
+  testWidgets('the keyboard stays upright', (tester) async {
+    await pumpRemote(tester, RemoteMode.keyboard);
+    expect(
+      find.ancestor(of: find.text('Esc'), matching: find.byType(RotatedBox)),
+      findsNothing,
+    );
   });
 
   testWidgets('face buttons carry their colour and fill when held', (
@@ -97,9 +105,9 @@ void main() {
     expect(keyOf('B').color, red);
     expect(fillOf('B'), red.withValues(alpha: .14));
     // The shoulders stay neutral: primary while held, muted at rest.
-    expect(keyOf('L1').color, isNull);
-    final scheme = UnaTheme.of(tester.element(find.text('L1'))).colorScheme;
-    expect(fillOf('L1'), scheme.primary);
-    expect(fillOf('R1'), scheme.muted);
+    expect(keyOf('LB').color, isNull);
+    final scheme = UnaTheme.of(tester.element(find.text('LB'))).colorScheme;
+    expect(fillOf('LB'), scheme.primary);
+    expect(fillOf('RB'), scheme.muted);
   });
 }

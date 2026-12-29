@@ -77,6 +77,7 @@ void main() {
         0x51, // down
         0x50, // left
         0x4F, // right
+        for (var code = 0x3A; code <= 0x45; code++) code, // F1 to F12
       ]);
     });
   });

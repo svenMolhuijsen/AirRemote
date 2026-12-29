@@ -6,6 +6,8 @@ import 'package:una/una.dart';
 class Joystick extends StatefulWidget {
   const new({required this.onChanged, this.onEdge, this.size = 120, super.key});
 
+  static const defaultSize = 120.0;
+
   final void Function(double x, double y) onChanged;
   final double size;
 

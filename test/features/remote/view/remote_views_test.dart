@@ -219,7 +219,7 @@ void main() {
       verify(() => mocks.gamepad.press(GamepadButton.a)).called(1);
 
       final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Start')),
+        tester.getCenter(find.byIcon(PhosphorIconsRegular.list)),
       );
       await gesture.cancel();
       verify(() => mocks.gamepad.release(GamepadButton.start)).called(1);
@@ -264,6 +264,12 @@ void main() {
 
       await tester.tap(find.text('Enter'));
       verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
+
+      await tester.ensureVisible(find.text('F12'));
+      await tester.tap(find.text('F1'));
+      await tester.tap(find.text('F12'));
+      verify(() => mocks.keyboard.pressKey(SpecialKey.f1)).called(1);
+      verify(() => mocks.keyboard.pressKey(SpecialKey.f12)).called(1);
     });
   });
 }

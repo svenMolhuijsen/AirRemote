@@ -106,6 +106,19 @@ class HidReportEncoder {
     SpecialKey.arrowLeft => 0x50,
     SpecialKey.arrowDown => 0x51,
     SpecialKey.arrowUp => 0x52,
+    // F1 to F12 are consecutive usage codes from 0x3A.
+    SpecialKey.f1 ||
+    SpecialKey.f2 ||
+    SpecialKey.f3 ||
+    SpecialKey.f4 ||
+    SpecialKey.f5 ||
+    SpecialKey.f6 ||
+    SpecialKey.f7 ||
+    SpecialKey.f8 ||
+    SpecialKey.f9 ||
+    SpecialKey.f10 ||
+    SpecialKey.f11 ||
+    SpecialKey.f12 => 0x3A + key.index - SpecialKey.f1.index,
   };
 
   /// Maps a character to a key stroke on a US layout, or null when the
