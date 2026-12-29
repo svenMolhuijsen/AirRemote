@@ -9,9 +9,8 @@ import 'package:una/una.dart';
 class PairedLaptopsPage extends StatelessWidget {
   const new({super.key});
 
-  static Route<void> route() => PageRouteBuilder<void>(
-    pageBuilder: (_, _, _) => const PairedLaptopsPage(),
-  );
+  static Route<void> route() =>
+      UnaPageRoute<void>(builder: (_) => const PairedLaptopsPage());
 
   @override
   Widget build(BuildContext context) {

@@ -20,20 +20,25 @@ class RemotePage extends StatelessWidget {
     final l10n = context.l10n;
     final mode = context.watch<RemoteModeCubit>().state;
 
+    // The gamepad is landscape and full screen; the mode switch stays.
+    final gamepad = mode == RemoteMode.gamepad;
+
     return UnaScaffold(
-      appBar: UnaAppBar(
-        title: Text(hostName),
-        automaticallyImplyLeading: false,
-        actions: [
-          UnaIconButton.ghost(
-            icon: const Icon(PhosphorIconsRegular.power),
-            semanticLabel: l10n.disconnect,
-            onPressed: () => context.read<ConnectionBloc>().add(
-              const DisconnectionRequested(),
+      appBar: gamepad
+          ? null
+          : UnaAppBar(
+              title: Text(hostName),
+              automaticallyImplyLeading: false,
+              actions: [
+                UnaIconButton.ghost(
+                  icon: const Icon(PhosphorIconsRegular.power),
+                  semanticLabel: l10n.disconnect,
+                  onPressed: () => context.read<ConnectionBloc>().add(
+                    const DisconnectionRequested(),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       body: UnaPageContainer(
         child: UnaColumn(
           gap: GapSize.md,
@@ -70,12 +75,16 @@ class RemotePage extends StatelessWidget {
               ],
             ),
             Expanded(
-              child: switch (mode) {
-                RemoteMode.trackpad => const TrackpadPanel(),
-                RemoteMode.gyro => const GyroPanel(),
-                RemoteMode.gamepad => const GamepadPanel(),
-                RemoteMode.keyboard => const KeyboardPanel(),
-              },
+              // Slides in from the side of the chosen tab.
+              child: ContentSwitch(
+                value: mode.index,
+                child: switch (mode) {
+                  RemoteMode.trackpad => const TrackpadPanel(),
+                  RemoteMode.gyro => const GyroPanel(),
+                  RemoteMode.gamepad => const GamepadPanel(),
+                  RemoteMode.keyboard => const KeyboardPanel(),
+                },
+              ),
             ),
           ],
         ),
