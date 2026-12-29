@@ -73,7 +73,6 @@ void main() {
         0x2B, // tab
         0x28, // enter
         0x2A, // backspace
-        0x4C, // delete
         0x52, // up
         0x51, // down
         0x50, // left

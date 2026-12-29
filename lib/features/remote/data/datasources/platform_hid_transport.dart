@@ -110,23 +110,6 @@ class PlatformHidTransport implements HidTransport {
   }
 
   @override
-  Future<void> typeCharacter(
-    String character,
-    Set<KeyModifier> modifiers,
-  ) async {
-    final stroke = _encoder.strokeFor(character);
-    if (stroke == null) return;
-    await _send(
-      _encoder.tap(
-        KeyStroke(
-          stroke.keyCode,
-          stroke.modifiers | _encoder.modifierBits(modifiers),
-        ),
-      ),
-    );
-  }
-
-  @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) => _send(
     _encoder.tap(
       KeyStroke(_encoder.specialKeyCode(key), _encoder.modifierBits(modifiers)),

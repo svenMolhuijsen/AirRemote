@@ -16,7 +16,5 @@ abstract interface class HidTransport {
 
   Future<void> typeText(String text);
 
-  Future<void> typeCharacter(String character, Set<KeyModifier> modifiers);
-
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers);
 }

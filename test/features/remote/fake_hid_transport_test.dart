@@ -13,7 +13,6 @@ void main() {
     await transport.setGamepadButton(GamepadButton.a, pressed: true);
     await transport.moveStick(GamepadStick.left, 0.5, 0);
     await transport.typeText('hi');
-    await transport.typeCharacter('c', {KeyModifier.ctrl});
     await transport.pressKey(SpecialKey.enter, {KeyModifier.ctrl});
   });
 }

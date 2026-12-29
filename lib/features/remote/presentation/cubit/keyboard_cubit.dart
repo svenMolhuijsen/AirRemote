@@ -18,12 +18,6 @@ class KeyboardCubit extends Cubit<Set<KeyModifier>> {
     emit(next);
   }
 
-  /// Types one character with the sticky modifiers, then clears them.
-  void typeCharacter(String character) {
-    unawaited(_send.character(character, modifiers: state));
-    emit(const {});
-  }
-
   void pressKey(SpecialKey key) {
     unawaited(_send.key(key, modifiers: state));
     emit(const {});

@@ -8,11 +8,6 @@ class SendKeyboardInput {
 
   Future<void> text(String text) => _repository.typeText(text);
 
-  Future<void> character(
-    String character, {
-    Set<KeyModifier> modifiers = const {},
-  }) => _repository.typeCharacter(character, modifiers: modifiers);
-
   Future<void> key(SpecialKey key, {Set<KeyModifier> modifiers = const {}}) =>
       _repository.pressKey(key, modifiers: modifiers);
 }

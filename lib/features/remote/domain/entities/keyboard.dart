@@ -3,7 +3,6 @@ enum SpecialKey {
   tab,
   enter,
   backspace,
-  delete,
   arrowUp,
   arrowDown,
   arrowLeft,

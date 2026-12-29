@@ -21,6 +21,7 @@
     "sensitivity": "Sensibilidad",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
+    "keyboardHint": "Escribe para enviar texto a tu portátil",
     "keyboardPlaceholder": "Escribe aquí…",
     "laptopsTitle": "Portátiles vinculados",
     "noPairedLaptops": "Aún no hay portátiles vinculados.",

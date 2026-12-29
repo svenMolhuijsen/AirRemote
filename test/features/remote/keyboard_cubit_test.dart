@@ -48,17 +48,6 @@ void main() {
     expect(cubit.state, isEmpty);
   });
 
-  test('a character takes the sticky modifiers, which then clear', () {
-    when(() => input.typeCharacter(any(), modifiers: any(named: 'modifiers')))
-        .thenAnswer((_) async {});
-    cubit
-      ..toggleModifier(KeyModifier.ctrl)
-      ..typeCharacter('c');
-    verify(() => input.typeCharacter('c', modifiers: {KeyModifier.ctrl}))
-        .called(1);
-    expect(cubit.state, isEmpty);
-  });
-
   test('toggling a modifier twice clears it', () {
     cubit
       ..toggleModifier(KeyModifier.alt)

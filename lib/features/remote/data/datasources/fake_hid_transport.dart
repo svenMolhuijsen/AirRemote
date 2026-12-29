@@ -35,13 +35,6 @@ class FakeHidTransport implements HidTransport {
   Future<void> typeText(String text) async => log('type "$text"');
 
   @override
-  Future<void> typeCharacter(
-    String character,
-    Set<KeyModifier> modifiers,
-  ) async =>
-      log('type "$character" + ${modifiers.map((m) => m.name).join('+')}');
-
-  @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) async =>
       log('key ${key.name} + ${modifiers.map((m) => m.name).join('+')}');
 }
