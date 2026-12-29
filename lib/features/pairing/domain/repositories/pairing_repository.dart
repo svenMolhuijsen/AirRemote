@@ -4,7 +4,14 @@ abstract interface class PairingRepository {
   /// Emits the list of nearby hosts each time it changes.
   Stream<List<HostDevice>> scanForHosts();
 
-  Future<void> connect(HostDevice host);
+  /// Starts pairing and returns the code the user compares on the laptop.
+  Future<String> requestPairing(HostDevice host);
 
+  /// Completes the pairing started by [requestPairing].
+  Future<void> confirmPairing();
+
+  /// Cancels a pending pairing or closes the active connection.
   Future<void> disconnect();
+
+  Future<List<HostDevice>> pairedHosts();
 }

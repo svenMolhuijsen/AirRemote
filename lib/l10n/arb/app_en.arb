@@ -2,30 +2,138 @@
     "@@locale": "en",
     "pairingTitle": "Pair with your laptop",
     "@pairingTitle": {
-        "description": "Title of the pairing card"
+        "description": "pairingTitle"
     },
     "pairingDescription": "Choose a laptop to control over Bluetooth.",
     "@pairingDescription": {
-        "description": "Subtitle of the pairing card"
+        "description": "pairingDescription"
     },
     "scanning": "Scanning for laptops…",
     "@scanning": {
-        "description": "Shown while scanning"
+        "description": "scanning"
     },
     "scanFailed": "Scanning failed. Check Bluetooth and try again.",
     "@scanFailed": {
-        "description": "Shown when scanning fails"
+        "description": "scanFailed"
     },
     "noHostsFound": "No laptops found nearby.",
     "@noHostsFound": {
-        "description": "Shown when no hosts are found"
+        "description": "noHostsFound"
     },
     "connect": "Connect",
     "@connect": {
-        "description": "Connect button"
+        "description": "connect"
     },
     "disconnect": "Disconnect",
     "@disconnect": {
-        "description": "Disconnect button"
+        "description": "disconnect"
+    },
+    "scanHint": "Can't find your laptop? Turn on Bluetooth pairing on it.",
+    "@scanHint": {
+        "description": "scanHint"
+    },
+    "connectionFailed": "Connection failed. Try again.",
+    "@connectionFailed": {
+        "description": "connectionFailed"
+    },
+    "connecting": "Connecting…",
+    "@connecting": {
+        "description": "connecting"
+    },
+    "confirmTitle": "Confirm pairing",
+    "@confirmTitle": {
+        "description": "confirmTitle"
+    },
+    "confirmInstruction": "Check this code on your laptop",
+    "@confirmInstruction": {
+        "description": "confirmInstruction"
+    },
+    "confirmMatches": "It matches",
+    "@confirmMatches": {
+        "description": "confirmMatches"
+    },
+    "cancel": "Cancel",
+    "@cancel": {
+        "description": "cancel"
+    },
+    "modeTrackpad": "Trackpad",
+    "@modeTrackpad": {
+        "description": "modeTrackpad"
+    },
+    "modeGyro": "Gyro",
+    "@modeGyro": {
+        "description": "modeGyro"
+    },
+    "modeGamepad": "Gamepad",
+    "@modeGamepad": {
+        "description": "modeGamepad"
+    },
+    "modeKeyboard": "Keyboard",
+    "@modeKeyboard": {
+        "description": "modeKeyboard"
+    },
+    "leftClick": "Left click",
+    "@leftClick": {
+        "description": "leftClick"
+    },
+    "rightClick": "Right click",
+    "@rightClick": {
+        "description": "rightClick"
+    },
+    "trackpadHint": "Drag to move, tap to click, two fingers to scroll",
+    "@trackpadHint": {
+        "description": "trackpadHint"
+    },
+    "gyroHint": "Tilt to move the cursor",
+    "@gyroHint": {
+        "description": "gyroHint"
+    },
+    "gyroHoldHint": "Hold your phone like a TV remote and press the button below",
+    "@gyroHoldHint": {
+        "description": "gyroHoldHint"
+    },
+    "holdToMove": "Hold to move",
+    "@holdToMove": {
+        "description": "holdToMove"
+    },
+    "sensitivity": "Sensitivity",
+    "@sensitivity": {
+        "description": "sensitivity"
+    },
+    "gamepadStart": "Start",
+    "@gamepadStart": {
+        "description": "gamepadStart"
+    },
+    "gamepadSelect": "Select",
+    "@gamepadSelect": {
+        "description": "gamepadSelect"
+    },
+    "keyboardHint": "Type to send text to your laptop",
+    "@keyboardHint": {
+        "description": "keyboardHint"
+    },
+    "keyboardPlaceholder": "Type here…",
+    "@keyboardPlaceholder": {
+        "description": "keyboardPlaceholder"
+    },
+    "laptopsTitle": "Paired laptops",
+    "@laptopsTitle": {
+        "description": "laptopsTitle"
+    },
+    "noPairedLaptops": "No paired laptops yet.",
+    "@noPairedLaptops": {
+        "description": "noPairedLaptops"
+    },
+    "pairNewLaptop": "Pair a new laptop",
+    "@pairNewLaptop": {
+        "description": "pairNewLaptop"
+    },
+    "behaviour": "Behaviour",
+    "@behaviour": {
+        "description": "behaviour"
+    },
+    "autoReconnect": "Auto-reconnect",
+    "@autoReconnect": {
+        "description": "autoReconnect"
     }
 }

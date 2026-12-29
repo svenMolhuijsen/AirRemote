@@ -14,6 +14,10 @@ void main() {
   setUp(() {
     dataSource = _MockDataSource();
     repository = PairingRepositoryImpl(dataSource);
+    when(() => dataSource.requestPairing(any()))
+        .thenAnswer((_) async => '111222');
+    when(() => dataSource.confirmPairing()).thenAnswer((_) async {});
+    when(() => dataSource.disconnect()).thenAnswer((_) async {});
   });
 
   test('scanForHosts delegates to the data source', () {
@@ -21,15 +25,23 @@ void main() {
     expect(repository.scanForHosts(), emits([testHost]));
   });
 
-  test('connect passes the host address', () async {
-    when(() => dataSource.connect(any())).thenAnswer((_) async {});
-    await repository.connect(testHost);
-    verify(() => dataSource.connect(testHost.address)).called(1);
+  test('requestPairing returns the code for the host address', () async {
+    expect(await repository.requestPairing(testHost), '111222');
+    verify(() => dataSource.requestPairing(testHost.address)).called(1);
   });
 
-  test('disconnect delegates to the data source', () async {
-    when(() => dataSource.disconnect()).thenAnswer((_) async {});
+  test('a confirmed host appears in pairedHosts once', () async {
+    await repository.requestPairing(testHost);
+    await repository.confirmPairing();
+    await repository.requestPairing(testHost);
+    await repository.confirmPairing();
+    expect(await repository.pairedHosts(), [testHost]);
+  });
+
+  test('a cancelled pairing is not remembered', () async {
+    await repository.requestPairing(testHost);
     await repository.disconnect();
-    verify(() => dataSource.disconnect()).called(1);
+    await repository.confirmPairing();
+    expect(await repository.pairedHosts(), isEmpty);
   });
 }

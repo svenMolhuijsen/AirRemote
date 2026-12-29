@@ -16,6 +16,14 @@ class ConnectionRequested extends ConnectionEvent {
   List<Object?> get props => [host];
 }
 
+class ConnectionConfirmed extends ConnectionEvent {
+  const new();
+}
+
+class ConnectionCancelled extends ConnectionEvent {
+  const new();
+}
+
 class DisconnectionRequested extends ConnectionEvent {
   const new();
 }
