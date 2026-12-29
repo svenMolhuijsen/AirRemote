@@ -8,6 +8,7 @@ extension PumpApp on WidgetTester {
     return pumpWidget(
       UnaApp(
         theme: UnaThemeData(),
+        locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: widget,

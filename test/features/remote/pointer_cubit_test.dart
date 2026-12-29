@@ -76,6 +76,13 @@ void main() {
     ]);
   });
 
+  test('dragBy scales the movement by sensitivity', () async {
+    // trackpadGain 3 * sensitivity 0.5 * 2 = 3.
+    build().dragBy(2, -1);
+    await Future<void>.delayed(Duration.zero);
+    verify(() => input.movePointer(6, -3)).called(1);
+  });
+
   test('scrollBy forwards the delta', () async {
     build().scrollBy(1, 2);
     await Future<void>.delayed(Duration.zero);

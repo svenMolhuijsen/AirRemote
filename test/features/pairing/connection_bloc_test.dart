@@ -61,6 +61,18 @@ void main() {
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
+    'emits failed when confirming throws',
+    setUp: () =>
+        when(() => repository.confirmPairing())
+            .thenAnswer((_) async => throw Exception('bond failed')),
+    build: build,
+    seed: () =>
+        const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
+    act: (bloc) => bloc.add(const ConnectionConfirmed()),
+    expect: () => [const ConnectionFailed()],
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
     'ignores a confirmation when nothing is pending',
     build: build,
     act: (bloc) => bloc.add(const ConnectionConfirmed()),

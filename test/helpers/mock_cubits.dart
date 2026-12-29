@@ -1,0 +1,104 @@
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
+import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
+import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/l10n/l10n.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart' hide ConnectionState;
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:una/una.dart';
+
+class MockHostScanCubit extends MockCubit<HostScanState>
+    implements HostScanCubit;
+
+class MockPairedHostsCubit extends MockCubit<List<HostDevice>>
+    implements PairedHostsCubit;
+
+class MockConnectionBloc extends MockBloc<ConnectionEvent, ConnectionState>
+    implements ConnectionBloc;
+
+class MockSettingsCubit extends MockCubit<SettingsState>
+    implements SettingsCubit;
+
+class MockRemoteModeCubit extends MockCubit<RemoteMode>
+    implements RemoteModeCubit;
+
+class MockPointerCubit extends MockCubit<PointerState> implements PointerCubit;
+
+class MockGamepadCubit extends MockCubit<Set<GamepadButton>>
+    implements GamepadCubit;
+
+class MockKeyboardCubit extends MockCubit<Set<KeyModifier>>
+    implements KeyboardCubit;
+
+/// Every app-level cubit as a mock with a neutral state.
+class Mocks {
+  new() {
+    when(() => scan.state).thenReturn(const HostScanInitial());
+    when(() => paired.state).thenReturn(const []);
+    when(() => connection.state).thenReturn(const ConnectionIdle());
+    when(() => settings.state).thenReturn(const SettingsState());
+    when(() => mode.state).thenReturn(RemoteMode.trackpad);
+    when(() => pointer.state).thenReturn(const PointerState());
+    when(() => gamepad.state).thenReturn(const {});
+    when(() => keyboard.state).thenReturn(const {});
+    when(pointer.startGyro).thenAnswer((_) async {});
+    when(pointer.stopGyro).thenAnswer((_) async {});
+  }
+
+  final scan = MockHostScanCubit();
+  final paired = MockPairedHostsCubit();
+  final connection = MockConnectionBloc();
+  final settings = MockSettingsCubit();
+  final mode = MockRemoteModeCubit();
+  final pointer = MockPointerCubit();
+  final gamepad = MockGamepadCubit();
+  final keyboard = MockKeyboardCubit();
+
+  Widget wrap(Widget child) => MultiBlocProvider(
+    providers: [
+      BlocProvider<HostScanCubit>.value(value: scan),
+      BlocProvider<PairedHostsCubit>.value(value: paired),
+      BlocProvider<ConnectionBloc>.value(value: connection),
+      BlocProvider<SettingsCubit>.value(value: settings),
+      BlocProvider<RemoteModeCubit>.value(value: mode),
+      BlocProvider<PointerCubit>.value(value: pointer),
+      BlocProvider<GamepadCubit>.value(value: gamepad),
+      BlocProvider<KeyboardCubit>.value(value: keyboard),
+    ],
+    child: child,
+  );
+}
+
+extension PumpScreen on WidgetTester {
+  /// Pumps [screen] at phone size with all cubits provided by [mocks].
+  Future<void> pumpScreen(Mocks mocks, Widget screen) async {
+    view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(view.reset);
+    // Providers sit above the app, as in App, so pushed routes see them.
+    await pumpWidget(
+      mocks.wrap(
+        UnaApp(
+          theme: UnaThemeData(),
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: screen,
+        ),
+      ),
+    );
+    await pump();
+  }
+}
