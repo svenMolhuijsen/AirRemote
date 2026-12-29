@@ -32,5 +32,6 @@
     "pairNewLaptop": "Vincular un portátil nuevo",
     "behaviour": "Comportamiento",
     "autoReconnect": "Reconexión automática",
-    "gyroClickHint": "Toca para hacer clic, mantén pulsado para clic derecho"
+    "gyroClickHint": "Toca para hacer clic, toca dos veces para clic derecho, mantén pulsado para seleccionar",
+    "gyroSelecting": "Seleccionando… suelta para terminar"
 }

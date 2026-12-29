@@ -9,11 +9,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// Moves the pointer with the phone while this panel is shown. The whole
-/// surface clicks: tap for left, long press for right. The pointer holds
-/// still while a finger is down.
+/// Moves the pointer with the phone while this panel is shown. On the whole
+/// surface a tap is a left click, a double tap a right click, and press and
+/// hold selects: the left button stays down while the phone moves the
+/// pointer. The pointer holds still while a tap is being recognised.
 class GyroPanel extends StatefulWidget {
   const new({super.key});
+
+  /// Waits for a possible second tap before the pointer moves again.
+  static const resumeDelay = Duration(milliseconds: 350);
 
   @override
   State<GyroPanel> createState() => _GyroPanelState();
@@ -21,6 +25,23 @@ class GyroPanel extends StatefulWidget {
 
 class _GyroPanelState extends State<GyroPanel> {
   late final PointerCubit _cubit;
+  Timer? _resume;
+
+  void _onDown() {
+    _resume?.cancel();
+    _cubit.pauseGyro();
+  }
+
+  void _onUp() {
+    if (_cubit.state.selecting) return;
+    _resume?.cancel();
+    _resume = Timer(GyroPanel.resumeDelay, _cubit.resumeGyro);
+  }
+
+  void _resumeNow() {
+    _resume?.cancel();
+    _cubit.resumeGyro();
+  }
 
   @override
   void initState() {
@@ -31,6 +52,7 @@ class _GyroPanelState extends State<GyroPanel> {
 
   @override
   void dispose() {
+    _resume?.cancel();
     unawaited(_cubit.stopGyro());
     super.dispose();
   }
@@ -41,6 +63,7 @@ class _GyroPanelState extends State<GyroPanel> {
     final theme = UnaTheme.of(context);
     final state = context.watch<PointerCubit>().state;
     final moving = state.gyroActive && !state.gyroPaused;
+    final selecting = state.selecting;
 
     return UnaColumn(
       gap: GapSize.md,
@@ -49,18 +72,31 @@ class _GyroPanelState extends State<GyroPanel> {
         Expanded(
           child: TouchSurface(
             child: Listener(
-              onPointerDown: (_) => _cubit.pauseGyro(),
-              onPointerUp: (_) => _cubit.resumeGyro(),
-              onPointerCancel: (_) => _cubit.resumeGyro(),
+              onPointerDown: (_) => _onDown(),
+              onPointerUp: (_) => _onUp(),
+              onPointerCancel: (_) {
+                _cubit.endSelection();
+                _resumeNow();
+              },
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   Haptics.impact(context);
                   _cubit.click(PointerButton.left);
+                  _resumeNow();
                 },
-                onLongPress: () {
+                onDoubleTap: () {
                   unawaited(HapticPatterns.rightClick(context));
                   _cubit.click(PointerButton.right);
+                  _resumeNow();
+                },
+                onLongPressStart: (_) {
+                  Haptics.selection(context);
+                  _cubit.beginSelection();
+                },
+                onLongPressEnd: (_) {
+                  Haptics.selection(context);
+                  _cubit.endSelection();
                 },
                 child: Center(
                   child: UnaColumn(
@@ -74,7 +110,10 @@ class _GyroPanelState extends State<GyroPanel> {
                             ? theme.colorScheme.primary
                             : theme.colorScheme.mutedForeground,
                       ),
-                      Text(l10n.gyroHint, style: theme.textTheme.large),
+                      Text(
+                        selecting ? l10n.gyroSelecting : l10n.gyroHint,
+                        style: theme.textTheme.large,
+                      ),
                       Text(
                         l10n.gyroClickHint,
                         textAlign: TextAlign.center,
@@ -94,8 +133,8 @@ class _GyroPanelState extends State<GyroPanel> {
             Expanded(
               child: UnaSlider(
                 value: state.sensitivity,
-                min: 0.1,
-                max: 1,
+                min: PointerState.minSensitivity,
+                max: PointerState.maxSensitivity,
                 onChanged: _cubit.setSensitivity,
               ),
             ),

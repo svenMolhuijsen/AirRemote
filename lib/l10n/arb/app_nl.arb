@@ -32,5 +32,6 @@
     "pairNewLaptop": "Nieuwe laptop koppelen",
     "behaviour": "Gedrag",
     "autoReconnect": "Automatisch opnieuw verbinden",
-    "gyroClickHint": "Tik om te klikken, houd ingedrukt voor rechtsklikken"
+    "gyroClickHint": "Tik om te klikken, tik twee keer voor rechtsklikken, houd ingedrukt om te selecteren",
+    "gyroSelecting": "Selecteren… laat los om te stoppen"
 }

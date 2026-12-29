@@ -6,7 +6,9 @@ import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/remote/presentation/widgets/gyro_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -90,36 +92,82 @@ void main() {
       verify(mocks.pointer.stopGyro).called(1);
     });
 
-    testWidgets('tap is a left click, long press a right click', (
+    Finder surface() => find.text('Tilt to move the cursor');
+
+    testWidgets('a tap is a left click and moves on right after', (
+      tester,
+    ) async {
+      await pumpRemote(tester, RemoteMode.gyro);
+      await tester.tap(surface());
+      await tester.pump(kDoubleTapTimeout);
+
+      verify(mocks.pointer.pauseGyro).called(1);
+      verify(() => mocks.pointer.click(PointerButton.left)).called(1);
+      verify(mocks.pointer.resumeGyro).called(1);
+      await tester.pump(GyroPanel.resumeDelay);
+    });
+
+    testWidgets('a double tap is a right click', (tester) async {
+      await pumpRemote(tester, RemoteMode.gyro);
+      await tester.tap(surface());
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.tap(surface());
+      await tester.pump(HapticPatterns.doubleTickGap);
+
+      verify(() => mocks.pointer.click(PointerButton.right)).called(1);
+      verifyNever(() => mocks.pointer.click(PointerButton.left));
+      await tester.pump(GyroPanel.resumeDelay);
+    });
+
+    testWidgets('press and hold selects until released', (tester) async {
+      await pumpRemote(tester, RemoteMode.gyro);
+      final hold = await tester.startGesture(tester.getCenter(surface()));
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      verify(mocks.pointer.beginSelection).called(1);
+
+      await hold.up();
+      verify(mocks.pointer.endSelection).called(1);
+      verifyNever(() => mocks.pointer.click(any()));
+      await tester.pump(GyroPanel.resumeDelay);
+    });
+
+    testWidgets('shows the selection and keeps moving while selecting', (
       tester,
     ) async {
       when(() => mocks.pointer.state)
-          .thenReturn(const PointerState(gyroActive: true));
+          .thenReturn(const PointerState(gyroActive: true, selecting: true));
       await pumpRemote(tester, RemoteMode.gyro);
-      final surface = find.text('Tilt to move the cursor');
+      expect(find.text('Selecting… let go to drop'), findsOneWidget);
 
-      await tester.tap(surface);
-      verify(() => mocks.pointer.click(PointerButton.left)).called(1);
-
-      await tester.longPress(surface);
-      verify(() => mocks.pointer.click(PointerButton.right)).called(1);
-      verifyNever(() => mocks.pointer.click(PointerButton.left));
+      // Letting go after a hold ends the selection without a delayed
+      // resume: the pointer kept moving the whole time.
+      final hold = await tester.startGesture(
+        tester.getCenter(find.text('Selecting… let go to drop')),
+      );
+      await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+      await hold.up();
+      await tester.pump(GyroPanel.resumeDelay);
+      verify(mocks.pointer.endSelection).called(1);
+      verifyNever(mocks.pointer.resumeGyro);
     });
 
-    testWidgets('holds the pointer still while a finger is down', (
-      tester,
-    ) async {
+    testWidgets('moves again a moment after a finger lifts', (tester) async {
       await pumpRemote(tester, RemoteMode.gyro);
-      final center = tester.getCenter(find.text('Tilt to move the cursor'));
+      final center = tester.getCenter(surface());
 
+      // A drag is no tap, so only the delayed resume runs.
       final touch = await tester.startGesture(center);
-      verify(mocks.pointer.pauseGyro).called(1);
+      await touch.moveBy(const Offset(60, 0));
       await touch.up();
+      verifyNever(mocks.pointer.resumeGyro);
+      await tester.pump(GyroPanel.resumeDelay);
       verify(mocks.pointer.resumeGyro).called(1);
 
       final cancelled = await tester.startGesture(center);
       await cancelled.cancel();
+      verify(mocks.pointer.endSelection).called(1);
       verify(mocks.pointer.resumeGyro).called(1);
+      await tester.pump(kLongPressTimeout);
     });
 
     testWidgets('changes sensitivity', (tester) async {
