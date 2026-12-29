@@ -1,92 +1,54 @@
-import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
-import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
 import 'package:air_remote/features/remote/presentation/widgets/type_field.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-class KeyboardPanel extends StatelessWidget {
+/// Types with the phone's own full keyboard, which opens as soon as this
+/// page is shown. The keys it lacks sit in a bar right on top of it; when
+/// the keyboard is closed they are on the page instead.
+class KeyboardPanel extends StatefulWidget {
   const new({super.key});
 
   @override
+  State<KeyboardPanel> createState() => _KeyboardPanelState();
+}
+
+class _KeyboardPanelState extends State<KeyboardPanel>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// The keyboard opening or closing changes the view's insets.
+  @override
+  void didChangeMetrics() => setState(() {});
+
+  @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final theme = UnaTheme.of(context);
-    final cubit = context.read<KeyboardCubit>();
-    final modifiers = context.watch<KeyboardCubit>().state;
-
-    Widget key(String label, SpecialKey special) => UnaButton.outline(
-      onPressed: () {
-        Haptics.selection(context);
-        cubit.pressKey(special);
-      },
-      child: Text(label),
-    );
-
-    Widget modifier(String label, KeyModifier value) {
-      final on = modifiers.contains(value);
-      return on
-          ? UnaButton(
-              onPressed: () {
-                Haptics.selection(context);
-                cubit.toggleModifier(value);
-              },
-              child: Text(label),
-            )
-          : UnaButton.outline(
-              onPressed: () {
-                Haptics.selection(context);
-                cubit.toggleModifier(value);
-              },
-              child: Text(label),
-            );
-    }
+    // Read from the view: the scaffold takes the keyboard out of the
+    // body's MediaQuery once it has made room for it.
+    final keyboardOpen = View.of(context).viewInsets.bottom > 0;
 
     return UnaColumn(
       gap: GapSize.md,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.keyboardHint, style: theme.textTheme.muted),
-        const TypeField(),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            modifier('Ctrl', KeyModifier.ctrl),
-            modifier('Alt', KeyModifier.alt),
-            modifier('Shift', KeyModifier.shift),
-            modifier('Meta', KeyModifier.meta),
-          ],
+        Text(context.l10n.keyboardHint, style: theme.textTheme.muted),
+        TypeField(
+          autofocus: true,
+          keyboardToolbarBuilder: (_) => const KeyboardToolbar(),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            key('Esc', SpecialKey.escape),
-            key('Tab', SpecialKey.tab),
-            key('Enter', SpecialKey.enter),
-            key('⌫', SpecialKey.backspace),
-          ],
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            key('↑', SpecialKey.arrowUp),
-            key('↓', SpecialKey.arrowDown),
-            key('←', SpecialKey.arrowLeft),
-            key('→', SpecialKey.arrowRight),
-          ],
-        ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (var n = 1; n <= 12; n++)
-              key('F$n', SpecialKey.values[SpecialKey.f1.index + n - 1]),
-          ],
-        ),
+        if (!keyboardOpen) const KeyStrip(),
       ],
     );
   }
