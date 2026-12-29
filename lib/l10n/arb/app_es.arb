@@ -32,5 +32,8 @@
     "pointerHint": "Inclina o arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar.",
     "selecting": "Seleccionando… suelta para terminar",
     "gyroToggle": "Mover con el teléfono",
-    "hideKeyboard": "Ocultar teclado"
+    "hideKeyboard": "Ocultar teclado",
+    "modeRemote": "Mando",
+    "remoteOk": "OK",
+    "remoteBack": "Atrás"
 }

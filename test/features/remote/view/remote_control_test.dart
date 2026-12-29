@@ -1,0 +1,71 @@
+import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
+import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:una/una.dart';
+
+import '../../../helpers/helpers.dart';
+
+void main() {
+  late Mocks mocks;
+
+  setUpAll(() {
+    registerFallbackValue(SpecialKey.enter);
+    registerFallbackValue(MediaKey.mute);
+  });
+
+  setUp(() => mocks = Mocks());
+
+  Future<void> pumpRemote(WidgetTester tester) {
+    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
+  }
+
+  testWidgets('the D-pad, OK and Back send keys', (tester) async {
+    await pumpRemote(tester);
+    await tester.tap(find.byIcon(PhosphorIconsBold.caretUp));
+    await tester.tap(find.byIcon(PhosphorIconsBold.caretDown));
+    await tester.tap(find.byIcon(PhosphorIconsBold.caretLeft));
+    await tester.tap(find.byIcon(PhosphorIconsBold.caretRight));
+    await tester.tap(find.text('OK'));
+    await tester.tap(find.byIcon(PhosphorIconsBold.arrowUUpLeft));
+    for (final key in [
+      SpecialKey.arrowUp,
+      SpecialKey.arrowDown,
+      SpecialKey.arrowLeft,
+      SpecialKey.arrowRight,
+      SpecialKey.enter,
+      SpecialKey.escape,
+    ]) {
+      verify(() => mocks.keyboard.pressKey(key)).called(1);
+    }
+  });
+
+  testWidgets('the media keys send consumer controls', (tester) async {
+    await pumpRemote(tester);
+    final keys = {
+      PhosphorIconsFill.playPause: MediaKey.playPause,
+      PhosphorIconsFill.skipForward: MediaKey.next,
+      PhosphorIconsFill.skipBack: MediaKey.previous,
+      PhosphorIconsBold.plus: MediaKey.volumeUp,
+      PhosphorIconsBold.minus: MediaKey.volumeDown,
+      PhosphorIconsBold.speakerSlash: MediaKey.mute,
+    };
+    for (final MapEntry(key: icon, value: key) in keys.entries) {
+      await tester.tap(find.byIcon(icon));
+      verify(() => mocks.media.press(key)).called(1);
+    }
+  });
+
+  testWidgets('a cancelled touch sends nothing', (tester) async {
+    await pumpRemote(tester);
+    final touch = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsFill.playPause)),
+    );
+    await touch.cancel();
+    await tester.pump();
+    verifyNever(() => mocks.media.press(any<MediaKey>()));
+  });
+}

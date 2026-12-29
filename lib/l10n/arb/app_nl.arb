@@ -32,5 +32,8 @@
     "pointerHint": "Kantel of sleep om te bewegen. Tik om te klikken, houd vast om te selecteren, scroll met twee vingers.",
     "selecting": "Selecteren… laat los om te stoppen",
     "gyroToggle": "Bewegen met de telefoon",
-    "hideKeyboard": "Toetsenbord verbergen"
+    "hideKeyboard": "Toetsenbord verbergen",
+    "modeRemote": "Remote",
+    "remoteOk": "OK",
+    "remoteBack": "Terug"
 }

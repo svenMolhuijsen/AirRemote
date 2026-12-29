@@ -1,0 +1,256 @@
+import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
+import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
+import 'package:air_remote/l10n/l10n.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:una/una.dart';
+
+/// A TV-style remote, held upright: Back and Mute on top, a round D-pad
+/// with OK in the middle, the volume rocker and the media keys below.
+///
+/// The D-pad sends the arrow keys, OK is Enter and Back is Escape, which
+/// work in video players, slides and menus. The media keys are HID
+/// consumer controls, so they act like a keyboard's media keys.
+class RemoteControlPanel extends StatelessWidget {
+  const new({super.key});
+
+  /// The diameter of the D-pad.
+  static const pad = 260.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final scheme = UnaTheme.of(context).colorScheme;
+    final keys = context.read<KeyboardCubit>();
+    final media = context.read<MediaCubit>();
+
+    Widget arrow(IconData icon, SpecialKey key, Alignment where) => Align(
+      alignment: where,
+      child: Padding(
+        padding: const EdgeInsets.all(10),
+        child: RemoteButton(
+          size: 64,
+          semanticLabel: key.name,
+          onPressed: () => keys.pressKey(key),
+          child: Icon(icon, size: 28),
+        ),
+      ),
+    );
+
+    final dpad = SizedBox.square(
+      dimension: pad,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: scheme.muted,
+          border: Border.all(color: scheme.border),
+        ),
+        child: Stack(
+          children: [
+            arrow(
+              PhosphorIconsBold.caretUp,
+              SpecialKey.arrowUp,
+              Alignment.topCenter,
+            ),
+            arrow(
+              PhosphorIconsBold.caretDown,
+              SpecialKey.arrowDown,
+              Alignment.bottomCenter,
+            ),
+            arrow(
+              PhosphorIconsBold.caretLeft,
+              SpecialKey.arrowLeft,
+              Alignment.centerLeft,
+            ),
+            arrow(
+              PhosphorIconsBold.caretRight,
+              SpecialKey.arrowRight,
+              Alignment.centerRight,
+            ),
+            Center(
+              child: RemoteButton(
+                size: 96,
+                primary: true,
+                onPressed: () => keys.pressKey(SpecialKey.enter),
+                child: Text(l10n.remoteOk),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    Widget mediaKey(
+      IconData icon,
+      MediaKey key, {
+      double size = 64,
+      bool primary = false,
+    }) => RemoteButton(
+      size: size,
+      primary: primary,
+      semanticLabel: key.name,
+      onPressed: () => media.press(key),
+      child: Icon(icon, size: size * .4),
+    );
+
+    final volume = DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.muted,
+        borderRadius: const BorderRadius.all(Radius.circular(40)),
+        border: Border.all(color: scheme.border),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(6),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            mediaKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
+            Icon(
+              PhosphorIconsRegular.speakerHigh,
+              size: 18,
+              color: scheme.mutedForeground,
+            ),
+            mediaKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
+          ],
+        ),
+      ),
+    );
+
+    final remote = Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 28,
+      children: [
+        SizedBox(
+          width: pad,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              RemoteButton(
+                size: 56,
+                semanticLabel: l10n.remoteBack,
+                onPressed: () => keys.pressKey(SpecialKey.escape),
+                child: const Icon(PhosphorIconsBold.arrowUUpLeft, size: 24),
+              ),
+              mediaKey(PhosphorIconsBold.speakerSlash, MediaKey.mute, size: 56),
+            ],
+          ),
+        ),
+        dpad,
+        SizedBox(
+          width: pad,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              volume,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: [
+                  mediaKey(
+                    PhosphorIconsFill.playPause,
+                    MediaKey.playPause,
+                    size: 84,
+                    primary: true,
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 16,
+                    children: [
+                      mediaKey(PhosphorIconsFill.skipBack, MediaKey.previous),
+                      mediaKey(PhosphorIconsFill.skipForward, MediaKey.next),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    return Center(child: FittedBox(child: remote));
+  }
+}
+
+/// A round remote button: ticks and springs in under the finger and fires
+/// [onPressed] when the finger lifts on it. A cancelled touch does nothing.
+class RemoteButton extends StatefulWidget {
+  const new({
+    required this.onPressed,
+    required this.child,
+    required this.size,
+    this.primary = false,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final VoidCallback onPressed;
+  final Widget child;
+  final double size;
+  final bool primary;
+  final String? semanticLabel;
+
+  @override
+  State<RemoteButton> createState() => _RemoteButtonState();
+}
+
+class _RemoteButtonState extends State<RemoteButton> {
+  bool _down = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = UnaTheme.of(context);
+    final scheme = theme.colorScheme;
+    final Color fill;
+    final Color foreground;
+    if (widget.primary) {
+      fill = _down ? scheme.primary.withValues(alpha: .8) : scheme.primary;
+      foreground = scheme.primaryForeground;
+    } else {
+      fill = _down ? scheme.primary : scheme.card;
+      foreground = _down ? scheme.primaryForeground : scheme.foreground;
+    }
+
+    return Listener(
+      onPointerDown: (_) {
+        Haptics.selection(context);
+        setState(() => _down = true);
+      },
+      onPointerUp: (_) {
+        setState(() => _down = false);
+        widget.onPressed();
+      },
+      onPointerCancel: (_) => setState(() => _down = false),
+      child: Semantics(
+        button: true,
+        label: widget.semanticLabel,
+        child: PressScale(
+          pressed: _down,
+          scale: .9,
+          child: SizedBox.square(
+            dimension: widget.size,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: fill,
+                border: Border.all(color: scheme.border),
+              ),
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(color: foreground),
+                  child: DefaultTextStyle(
+                    style: theme.textTheme.large.copyWith(color: foreground),
+                    child: widget.child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

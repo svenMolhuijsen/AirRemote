@@ -4,6 +4,7 @@ import 'package:air_remote/features/remote/data/datasources/platform_hid_transpo
 import 'package:air_remote/features/remote/data/hid/hid_report_encoder.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -68,6 +69,18 @@ void main() {
     expect(sent.map((r) => r.$2.sublist(0, 3)), [
       [0x02, 0, 0x0B],
       [0, 0, 0],
+    ]);
+  });
+
+  test('a media key is pressed and released', () async {
+    await transport.pressMedia(MediaKey.volumeUp);
+    expect(sent.map((r) => r.$1), [
+      HidReportEncoder.consumerId,
+      HidReportEncoder.consumerId,
+    ]);
+    expect(sent.map((r) => r.$2), [
+      [0xE9, 0],
+      [0, 0],
     ]);
   });
 

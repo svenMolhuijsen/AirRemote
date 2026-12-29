@@ -3,6 +3,7 @@ import 'dart:developer';
 import 'package:air_remote/features/remote/data/datasources/hid_transport.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 
 /// Logs events instead of sending them, until the HID link exists.
@@ -33,6 +34,9 @@ class FakeHidTransport implements HidTransport {
 
   @override
   Future<void> typeText(String text) async => log('type "$text"');
+
+  @override
+  Future<void> pressMedia(MediaKey key) async => log('media ${key.name}');
 
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) async =>

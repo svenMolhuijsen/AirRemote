@@ -32,10 +32,10 @@ void main() {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
     await tester.pump(const Duration(milliseconds: 60));
     // Part way: both ends of the strip are on screen.
-    expect(page(tester), inExclusiveRange(0, 2));
+    expect(page(tester), inExclusiveRange(2, 3));
 
     await tester.pump(settle);
-    expect(page(tester), 2);
+    expect(page(tester), 3);
     expect(find.byType(KeyboardPanel), findsOneWidget);
     expect(find.byType(PointerPanel), findsNothing);
   });
@@ -43,25 +43,29 @@ void main() {
   testWidgets('a finger on the bar takes the strip along', (tester) async {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
     final bar = tester.getRect(find.byType(UnaTabBar<RemoteMode>));
+    final tabs = RemoteMode.values.length;
+    // The centre of tab i, and the point between tabs i and i + 1.
+    Offset centre(double i) =>
+        Offset(bar.left + bar.width * (i + .5) / tabs, bar.center.dy);
 
     final finger = await tester.startGesture(
-      Offset(bar.left + bar.width / 6, bar.center.dy),
+      centre(RemoteMode.pointer.index.toDouble()),
     );
-    await finger.moveTo(Offset(bar.center.dx, bar.center.dy));
+    await finger.moveTo(centre(RemoteMode.gamepad.index.toDouble()));
     await tester.pump();
-    // The middle of the bar is the middle page.
-    expect(page(tester), moreOrLessEquals(1, epsilon: .01));
+    // Over a tab is that tab's page.
+    expect(page(tester), moreOrLessEquals(0, epsilon: .01));
     expect(find.byType(GamepadPanel), findsOneWidget);
 
-    await finger.moveTo(Offset(bar.right - bar.width / 3, bar.center.dy));
+    await finger.moveTo(centre(1.5));
     await tester.pump();
-    expect(page(tester), inExclusiveRange(1, 2));
+    expect(page(tester), moreOrLessEquals(1.5, epsilon: .01));
 
     // The mock keeps the mouse chosen, so the strip springs back to it.
     await finger.up();
     await tester.pump();
     await tester.pump(settle);
-    expect(page(tester), 0);
+    expect(page(tester), RemoteMode.pointer.index);
   });
 
   testWidgets('a cancelled drag on the bar springs back too', (tester) async {
@@ -72,12 +76,12 @@ void main() {
     );
     await finger.moveTo(Offset(bar.right - 10, bar.center.dy));
     await tester.pump();
-    expect(page(tester), greaterThan(1));
+    expect(page(tester), greaterThan(RemoteMode.pointer.index));
 
     await finger.cancel();
     await tester.pump();
     await tester.pump(settle);
-    expect(page(tester), 0);
+    expect(page(tester), RemoteMode.pointer.index);
   });
 
   testWidgets('a tap on the bar is no drag', (tester) async {
@@ -86,7 +90,7 @@ void main() {
     await tester.pump();
     verify(() => mocks.mode.select(RemoteMode.keyboard)).called(1);
     // Nothing moved the strip by hand: it waits for the cubit.
-    expect(page(tester), 0);
+    expect(page(tester), RemoteMode.pointer.index);
   });
 
   testWidgets('jumps at once under reduced motion', (tester) async {
@@ -101,6 +105,6 @@ void main() {
       theme: UnaThemeData(motion: Motion.none),
     );
     await tester.pump();
-    expect(page(tester), 1);
+    expect(page(tester), RemoteMode.gamepad.index);
   });
 }

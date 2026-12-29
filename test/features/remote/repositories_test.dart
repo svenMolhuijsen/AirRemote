@@ -5,6 +5,7 @@ import 'package:air_remote/features/remote/data/repositories/remote_input_reposi
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/gyro_sample.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -19,6 +20,7 @@ void main() {
     registerFallbackValue(GamepadButton.a);
     registerFallbackValue(GamepadStick.left);
     registerFallbackValue(SpecialKey.enter);
+    registerFallbackValue(MediaKey.mute);
   });
 
   test('RemoteInputRepositoryImpl forwards every event', () async {
@@ -34,6 +36,7 @@ void main() {
     when(() => transport.moveStick(any(), any(), any()))
         .thenAnswer((_) async {});
     when(() => transport.typeText(any())).thenAnswer((_) async {});
+    when(() => transport.pressMedia(any())).thenAnswer((_) async {});
     when(() => transport.pressKey(any(), any())).thenAnswer((_) async {});
 
     final repository = RemoteInputRepositoryImpl(transport);
@@ -43,6 +46,7 @@ void main() {
     await repository.setGamepadButton(GamepadButton.b, pressed: false);
     await repository.moveStick(GamepadStick.right, 0.1, 0.2);
     await repository.typeText('x');
+    await repository.pressMedia(MediaKey.mute);
     await repository.pressKey(SpecialKey.tab, modifiers: {KeyModifier.alt});
 
     verify(() => transport.movePointer(1, 2)).called(1);
@@ -53,6 +57,7 @@ void main() {
         .called(1);
     verify(() => transport.moveStick(GamepadStick.right, 0.1, 0.2)).called(1);
     verify(() => transport.typeText('x')).called(1);
+    verify(() => transport.pressMedia(MediaKey.mute)).called(1);
     verify(() => transport.pressKey(SpecialKey.tab, {KeyModifier.alt}))
         .called(1);
   });

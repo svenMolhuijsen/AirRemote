@@ -76,6 +76,10 @@ void main() {
       await tester.pump();
       await tester.pump(slide);
       expect(find.text('LB'), findsOneWidget);
+      await tester.tap(find.text('Remote'));
+      await tester.pump();
+      await tester.pump(slide);
+      expect(find.text('OK'), findsOneWidget);
       await tester.tap(find.text('Keyboard'));
       await tester.pump();
       await tester.pump(slide);
