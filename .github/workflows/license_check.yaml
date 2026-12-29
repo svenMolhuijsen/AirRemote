@@ -24,3 +24,6 @@ jobs:
     with:
       flutter_version_file: .fvmrc
       allowed: "MIT,BSD-3-Clause,BSD-2-Clause,Apache-2.0"
+      # Apache-2.0 (checked by hand), but its LICENSE holds only the short
+      # header, so the checker reports it as unknown. Comes in via bloc_lint.
+      skip_packages: "pubspec_lock_parse"
