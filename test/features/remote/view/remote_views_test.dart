@@ -4,6 +4,7 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
@@ -150,6 +151,42 @@ void main() {
 
       verify(() => mocks.pointer.click(PointerButton.left)).called(1);
       verify(() => mocks.pointer.click(PointerButton.right)).called(1);
+    });
+
+    testWidgets('the gyro switch turns moving with the phone off', (
+      tester,
+    ) async {
+      await pumpRemote(tester, RemoteMode.pointer);
+      await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
+      verify(() => mocks.pointer.setGyroEnabled(enabled: false)).called(1);
+    });
+
+    testWidgets('a switched-off gyro stays off when the mouse opens', (
+      tester,
+    ) async {
+      when(() => mocks.pointer.state)
+          .thenReturn(const PointerState(gyroEnabled: false));
+      await pumpRemote(tester, RemoteMode.pointer);
+      verifyNever(mocks.pointer.startGyro);
+
+      await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
+      verify(() => mocks.pointer.setGyroEnabled(enabled: true)).called(1);
+    });
+
+    testWidgets('the keyboard switch shows a small keyboard', (tester) async {
+      await pumpRemote(tester, RemoteMode.pointer);
+      expect(find.byType(EditableText), findsNothing);
+
+      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).last);
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText), 'ok');
+      verify(() => mocks.keyboard.onTextChanged('', 'ok')).called(1);
+      await tester.tap(find.text('Esc'));
+      verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
+
+      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).last);
+      await tester.pump();
+      expect(find.byType(EditableText), findsNothing);
     });
 
     testWidgets('changes sensitivity', (tester) async {

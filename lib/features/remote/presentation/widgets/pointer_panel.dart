@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -15,8 +16,9 @@ import 'package:una/una.dart';
 /// and a finger on the surface moves it too, at the same time.
 ///
 /// On the surface a touch is a click only when the finger did not move and
-/// is lifted; holding still selects, two fingers scroll. Left and right
-/// click buttons sit below it.
+/// is lifted; holding still selects, two fingers scroll. Below it sit the
+/// left and right click buttons, a switch for the gyro, a switch for a
+/// small keyboard and the sensitivity.
 class PointerPanel extends StatefulWidget {
   const new({super.key});
 
@@ -41,13 +43,14 @@ class _PointerPanelState extends State<PointerPanel> {
   bool _moved = false;
   bool _multiTouch = false;
   bool _selecting = false;
+  bool _keyboardOpen = false;
   Timer? _hold;
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<PointerCubit>();
-    unawaited(_cubit.startGyro());
+    if (_cubit.state.gyroEnabled) unawaited(_cubit.startGyro());
   }
 
   @override
@@ -184,10 +187,32 @@ class _PointerPanelState extends State<PointerPanel> {
             ),
           ),
         ),
+        if (_keyboardOpen) const CompactKeyboard(),
         const PointerButtons(),
         UnaRow(
-          gap: GapSize.md,
+          gap: GapSize.sm,
           children: [
+            UnaToggle(
+              variant: UnaToggleVariant.outline,
+              value: state.gyroEnabled,
+              semanticLabel: l10n.gyroToggle,
+              onChanged: (enabled) {
+                Haptics.selection(context);
+                unawaited(_cubit.setGyroEnabled(enabled: enabled));
+              },
+              child: const Icon(PhosphorIconsRegular.compass),
+            ),
+            UnaToggle(
+              variant: UnaToggleVariant.outline,
+              value: _keyboardOpen,
+              semanticLabel: l10n.modeKeyboard,
+              onChanged: (open) {
+                Haptics.selection(context);
+                setState(() => _keyboardOpen = open);
+              },
+              child: const Icon(PhosphorIconsRegular.keyboard),
+            ),
+            const SizedBox(width: 4),
             Text(l10n.sensitivity, style: theme.textTheme.small),
             Expanded(
               child: UnaSlider(

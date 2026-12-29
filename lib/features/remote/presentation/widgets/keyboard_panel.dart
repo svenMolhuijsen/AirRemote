@@ -1,31 +1,13 @@
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/type_field.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-class KeyboardPanel extends StatefulWidget {
+class KeyboardPanel extends StatelessWidget {
   const new({super.key});
-
-  @override
-  State<KeyboardPanel> createState() => _KeyboardPanelState();
-}
-
-class _KeyboardPanelState extends State<KeyboardPanel> {
-  final _controller = TextEditingController();
-  String _previous = '';
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onChanged(String value) {
-    context.read<KeyboardCubit>().onTextChanged(_previous, value);
-    _previous = value;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,13 +48,7 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.keyboardHint, style: theme.textTheme.muted),
-        UnaTextField(
-          controller: _controller,
-          placeholder: Text(l10n.keyboardPlaceholder),
-          autocorrect: false,
-          enableSuggestions: false,
-          onChanged: _onChanged,
-        ),
+        const TypeField(),
         Wrap(
           spacing: 8,
           runSpacing: 8,

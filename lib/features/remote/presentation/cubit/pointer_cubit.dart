@@ -56,6 +56,16 @@ class PointerCubit extends Cubit<PointerState> {
     });
   }
 
+  /// Turns moving with the phone on or off, and remembers the choice.
+  Future<void> setGyroEnabled({required bool enabled}) async {
+    emit(state.copyWith(gyroEnabled: enabled));
+    if (enabled) {
+      await startGyro();
+    } else {
+      await stopGyro();
+    }
+  }
+
   Future<void> stopGyro() async {
     await _gyro?.cancel();
     _gyro = null;

@@ -123,5 +123,9 @@
     "selecting": "Selecting… let go to drop",
     "@selecting": {
         "description": "selecting"
+    },
+    "gyroToggle": "Move with the phone",
+    "@gyroToggle": {
+        "description": "gyroToggle"
     }
 }

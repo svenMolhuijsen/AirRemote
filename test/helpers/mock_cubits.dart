@@ -54,6 +54,8 @@ class Mocks {
     when(() => keyboard.state).thenReturn(const {});
     when(pointer.startGyro).thenAnswer((_) async {});
     when(pointer.stopGyro).thenAnswer((_) async {});
+    when(() => pointer.setGyroEnabled(enabled: any(named: 'enabled')))
+        .thenAnswer((_) async {});
   }
 
   final scan = MockHostScanCubit();

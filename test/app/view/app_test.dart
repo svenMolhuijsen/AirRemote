@@ -76,7 +76,8 @@ void main() {
       await tester.tap(find.byIcon(PhosphorIconsRegular.gameController));
       await tester.pump();
       expect(find.text('L1'), findsOneWidget);
-      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard));
+      // The tab, not the small keyboard switch in the mouse.
+      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).first);
       await tester.pump();
       expect(find.text('Esc'), findsOneWidget);
     });

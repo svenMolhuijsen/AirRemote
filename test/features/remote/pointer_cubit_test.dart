@@ -98,6 +98,20 @@ void main() {
             .called(1),
   );
 
+  blocTest<PointerCubit, PointerState>(
+    'switching the gyro off stops it and is remembered',
+    build: build,
+    act: (cubit) async {
+      await cubit.setGyroEnabled(enabled: false);
+      await cubit.setGyroEnabled(enabled: true);
+    },
+    expect: () => const [
+      PointerState(gyroEnabled: false),
+      PointerState(),
+      PointerState(gyroActive: true),
+    ],
+  );
+
   test('click presses and releases the button', () async {
     build().click(PointerButton.right);
     await Future<void>.delayed(Duration.zero);
