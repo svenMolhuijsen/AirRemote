@@ -74,9 +74,11 @@ void main() {
       // Opening each mode creates its cubit.
       await tester.tap(find.text('Gamepad'));
       await tester.pump();
+      await tester.pump(slide);
       expect(find.text('L1'), findsOneWidget);
       await tester.tap(find.text('Keyboard'));
       await tester.pump();
+      await tester.pump(slide);
       expect(find.text('Esc'), findsOneWidget);
     });
   });

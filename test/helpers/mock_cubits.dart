@@ -84,7 +84,11 @@ class Mocks {
 
 extension PumpScreen on WidgetTester {
   /// Pumps [screen] at phone size with all cubits provided by [mocks].
-  Future<void> pumpScreen(Mocks mocks, Widget screen) async {
+  Future<void> pumpScreen(
+    Mocks mocks,
+    Widget screen, {
+    UnaThemeData? theme,
+  }) async {
     view
       ..physicalSize = const Size(1170, 2532)
       ..devicePixelRatio = 3;
@@ -93,7 +97,7 @@ extension PumpScreen on WidgetTester {
     await pumpWidget(
       mocks.wrap(
         UnaApp(
-          theme: UnaThemeData(),
+          theme: theme ?? UnaThemeData(),
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
