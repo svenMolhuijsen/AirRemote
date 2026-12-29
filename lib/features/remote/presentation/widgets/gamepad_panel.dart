@@ -13,7 +13,7 @@ import 'package:una/una.dart';
 ///
 /// The screen does not rotate, so nothing else on it moves. The controller
 /// is drawn a quarter turn clockwise instead: turn the phone sideways, top
-/// to the left, and it stands upright with the tab bar along the side.
+/// to the left, and it stands upright with the mode bar along the side.
 class GamepadPanel extends StatelessWidget {
   const new({super.key});
 
@@ -21,7 +21,7 @@ class GamepadPanel extends StatelessWidget {
   static const cell = 50.0;
 
   /// Marks the controller body, for tests.
-  static const bodyKey = ValueKey('gamepad-body');
+  static const Key bodyKey = ValueKey('gamepad-body');
 
   /// The height of the L1 and R1 keys.
   static const shoulderHeight = 36.0;

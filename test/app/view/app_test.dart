@@ -3,7 +3,6 @@ import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:una/una.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -73,11 +72,10 @@ void main() {
       expect(find.byType(RemotePage), findsOneWidget);
 
       // Opening each mode creates its cubit.
-      await tester.tap(find.byIcon(PhosphorIconsRegular.gameController));
+      await tester.tap(find.text('Gamepad'));
       await tester.pump();
       expect(find.text('L1'), findsOneWidget);
-      // The tab, not the small keyboard switch in the mouse.
-      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).first);
+      await tester.tap(find.text('Keyboard'));
       await tester.pump();
       expect(find.text('Esc'), findsOneWidget);
     });

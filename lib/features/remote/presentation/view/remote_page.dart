@@ -34,36 +34,39 @@ class RemotePage extends StatelessWidget {
           ),
         ],
       ),
+      // Una's floating bar: a glass pill whose indicator glides to the
+      // chosen mode.
+      bottomNavigationBar: UnaBottomNavigationBar(
+        floating: true,
+        showLabels: true,
+        selectedIndex: mode.index,
+        onDestinationSelected: (index) {
+          Haptics.selection(context);
+          context.read<RemoteModeCubit>().select(RemoteMode.values[index]);
+        },
+        destinations: [
+          UnaNavigationDestination(
+            icon: const PhosphorIcon(PhosphorIconsRegular.cursor),
+            selectedIcon: const PhosphorIcon(PhosphorIconsFill.cursor),
+            label: l10n.modePointer,
+          ),
+          UnaNavigationDestination(
+            icon: const PhosphorIcon(PhosphorIconsRegular.gameController),
+            selectedIcon: const PhosphorIcon(PhosphorIconsFill.gameController),
+            label: l10n.modeGamepad,
+          ),
+          UnaNavigationDestination(
+            icon: const PhosphorIcon(PhosphorIconsRegular.keyboard),
+            selectedIcon: const PhosphorIcon(PhosphorIconsFill.keyboard),
+            label: l10n.modeKeyboard,
+          ),
+        ],
+      ),
       body: UnaPageContainer(
         child: UnaColumn(
           gap: GapSize.md,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            UnaSegmentedControl<RemoteMode>(
-              expands: true,
-              value: mode,
-              onChanged: (mode) {
-                Haptics.selection(context);
-                context.read<RemoteModeCubit>().select(mode);
-              },
-              segments: [
-                UnaSegment(
-                  value: RemoteMode.pointer,
-                  icon: const Icon(PhosphorIconsRegular.cursor),
-                  semanticLabel: l10n.modePointer,
-                ),
-                UnaSegment(
-                  value: RemoteMode.gamepad,
-                  icon: const Icon(PhosphorIconsRegular.gameController),
-                  semanticLabel: l10n.modeGamepad,
-                ),
-                UnaSegment(
-                  value: RemoteMode.keyboard,
-                  icon: const Icon(PhosphorIconsRegular.keyboard),
-                  semanticLabel: l10n.modeKeyboard,
-                ),
-              ],
-            ),
             Expanded(
               // Slides like a carousel, in the order of the tabs.
               child: CarouselSwitcher(
