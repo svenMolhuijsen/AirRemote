@@ -9,6 +9,7 @@ environment:
 
 dependencies:
   bloc: ^9.2.1
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.1
@@ -16,6 +17,8 @@ dependencies:
     sdk: flutter
   intl: ^0.20.2
   material_ui: ^1.9.0
+  sensors_plus: ^7.1.1
+  una: ^0.1.5
 
 dev_dependencies:
   bloc_lint: ^0.4.3
@@ -24,6 +27,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
+  plugin_platform_interface: ^2.1.8
+  sensors_plus_platform_interface: ^2.0.2
   very_good_analysis: ^11.0.0
 
 flutter:

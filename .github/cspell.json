@@ -1,7 +1,10 @@
 {
   "version": "0.2",
   "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
-  "dictionaries": ["vgv_allowed", "vgv_forbidden"],
+  "dictionaries": [
+    "vgv_allowed",
+    "vgv_forbidden"
+  ],
   "dictionaryDefinitions": [
     {
       "name": "vgv_allowed",
@@ -16,13 +19,34 @@
   ],
   "useGitignore": true,
   "words": [
+    "AirRemote",
     "Contador",
+    "HID",
+    "Hola",
+    "Mundo",
+    "Saludo",
+    "Serverpod",
+    "Texto",
+    "Waydroid",
+    "airremote",
+    "contador",
+    "cubit",
+    "cubits",
+    "fvm",
+    "fvmrc",
+    "gamepad",
+    "gamepads",
+    "gyro",
+    "gyroscope",
+    "joystick",
+    "joysticks",
     "localizable",
     "mostrado",
     "página",
-    "Texto",
-    "Hola",
-    "Mundo",
-    "Saludo"
+    "trackpad",
+    "trackpads",
+    "una",
+    "wireframe",
+    "wireframes"
   ]
 }

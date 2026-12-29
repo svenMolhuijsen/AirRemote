@@ -1,0 +1,29 @@
+part of 'connection_bloc.dart';
+
+sealed class ConnectionEvent extends Equatable {
+  const new();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class ConnectionRequested extends ConnectionEvent {
+  const new(this.host);
+
+  final HostDevice host;
+
+  @override
+  List<Object?> get props => [host];
+}
+
+class ConnectionConfirmed extends ConnectionEvent {
+  const new();
+}
+
+class ConnectionCancelled extends ConnectionEvent {
+  const new();
+}
+
+class DisconnectionRequested extends ConnectionEvent {
+  const new();
+}
