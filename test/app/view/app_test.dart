@@ -9,6 +9,35 @@ import '../../helpers/helpers.dart';
 
 void main() {
   group('App', () {
+    testWidgets('development flavor runs on the fake Bluetooth', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        const App(config: AppConfig(flavor: Flavor.development)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Work laptop'), findsOneWidget);
+    });
+
+    testWidgets('staging flavor scans through the HID channel', (tester) async {
+      final channel = MockHidChannel();
+      when(channel.prepare).thenAnswer((_) async {});
+      when(channel.scan).thenAnswer(
+        (_) => Stream.value([
+          {'address': 'AA', 'name': 'Real laptop'},
+        ]),
+      );
+      await tester.pumpWidget(
+        App(
+          config: const AppConfig(flavor: Flavor.staging),
+          hidChannel: channel,
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Real laptop'), findsOneWidget);
+    });
+
     testWidgets('pairs with a laptop and opens the remote', (tester) async {
       final pairing = MockPairingRepository();
       when(pairing.scanForHosts).thenAnswer((_) => Stream.value([testHost]));

@@ -15,7 +15,7 @@ class FakeBluetoothDataSource implements BluetoothDataSource {
   }
 
   @override
-  Future<String> requestPairing(String address) async {
+  Future<String?> requestPairing(String address) async {
     await Future<void>.delayed(const Duration(milliseconds: 400));
     return '482913';
   }
