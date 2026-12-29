@@ -31,14 +31,18 @@ class CompactKeyboard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const TypeField(autofocus: true),
-        UnaRow(
-          gap: GapSize.sm,
-          children: [
-            key('Esc', SpecialKey.escape),
-            key('Tab', SpecialKey.tab),
-            key('Enter', SpecialKey.enter),
-            key('⌫', SpecialKey.backspace),
-          ],
+        // Taps on these keys count as taps on the field above, so the
+        // phone's keyboard stays open.
+        TextFieldTapRegion(
+          child: UnaRow(
+            gap: GapSize.sm,
+            children: [
+              key('Esc', SpecialKey.escape),
+              key('Tab', SpecialKey.tab),
+              key('Enter', SpecialKey.enter),
+              key('⌫', SpecialKey.backspace),
+            ],
+          ),
         ),
       ],
     );

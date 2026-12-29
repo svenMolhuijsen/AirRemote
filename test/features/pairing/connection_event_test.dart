@@ -20,5 +20,8 @@ void main() {
     // Non-const on purpose, as above.
     // ignore: prefer_const_constructors
     expect(ConnectionCancelled(), const ConnectionCancelled());
+    // Non-const on purpose, as above.
+    // ignore: prefer_const_constructors
+    expect(DisconnectionRequested(), const DisconnectionRequested());
   });
 }

@@ -89,6 +89,11 @@ class _RemotePageState extends State<RemotePage> {
 
     return BlocListener<RemoteModeCubit, RemoteMode>(
       listener: (context, mode) {
+        // Leaving the keyboard page puts the phone's keyboard away at once,
+        // not after the page has slid off.
+        if (mode != RemoteMode.keyboard) {
+          FocusManager.instance.primaryFocus?.unfocus();
+        }
         if (!_dragging) unawaited(_slideTo(mode));
       },
       child: UnaScaffold(

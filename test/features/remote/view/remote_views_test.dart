@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
@@ -9,6 +11,7 @@ import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -282,6 +285,42 @@ void main() {
       verify(() => mocks.keyboard.pressKey(SpecialKey.f12)).called(1);
     });
 
+    bool fieldFocused(WidgetTester tester) {
+      final field = find.byType(EditableText);
+      if (field.evaluate().isEmpty) return false;
+      return tester.widget<EditableText>(field).focusNode.hasFocus;
+    }
+
+    testWidgets('pressing a key keeps the keyboard open', (tester) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.pump();
+      expect(fieldFocused(tester), isTrue);
+
+      await tester.ensureVisible(find.text('Esc'));
+      await tester.pump();
+      await tester.tap(find.text('Esc'));
+      await tester.pump();
+      verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
+      expect(fieldFocused(tester), isTrue);
+    });
+
+    testWidgets('leaving the keyboard page puts the keyboard away', (
+      tester,
+    ) async {
+      final modes = StreamController<RemoteMode>();
+      addTearDown(modes.close);
+      whenListen(mocks.mode, modes.stream, initialState: RemoteMode.keyboard);
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.pump();
+      expect(fieldFocused(tester), isTrue);
+
+      modes.add(RemoteMode.pointer);
+      await tester.pump();
+      // At once, while the page is still sliding away.
+      expect(fieldFocused(tester), isFalse);
+      await tester.pump(const Duration(milliseconds: 600));
+    });
+
     testWidgets('with the keyboard open the keys leave the page', (
       tester,
     ) async {
@@ -318,8 +357,14 @@ void main() {
       await tester.tap(find.text('Esc'));
       verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
 
-      await tester.ensureVisible(find.byIcon(PhosphorIconsRegular.caretDown));
-      await tester.pump();
+      // The key to put the keyboard away sits outside the scrolling rows.
+      expect(
+        find.ancestor(
+          of: find.byIcon(PhosphorIconsRegular.caretDown),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
       await tester.tap(find.byIcon(PhosphorIconsRegular.caretDown));
       await tester.pump();
       expect(
