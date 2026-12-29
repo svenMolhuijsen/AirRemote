@@ -36,6 +36,12 @@ class RemoteInputRepositoryImpl implements RemoteInputRepository {
   Future<void> typeText(String text) => _transport.typeText(text);
 
   @override
+  Future<void> typeCharacter(
+    String character, {
+    Set<KeyModifier> modifiers = const {},
+  }) => _transport.typeCharacter(character, modifiers);
+
+  @override
   Future<void> pressKey(
     SpecialKey key, {
     Set<KeyModifier> modifiers = const {},

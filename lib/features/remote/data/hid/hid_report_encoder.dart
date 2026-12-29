@@ -101,6 +101,7 @@ class HidReportEncoder {
     SpecialKey.enter => 0x28,
     SpecialKey.escape => 0x29,
     SpecialKey.backspace => 0x2A,
+    SpecialKey.delete => 0x4C,
     SpecialKey.tab => 0x2B,
     SpecialKey.arrowRight => 0x4F,
     SpecialKey.arrowLeft => 0x50,

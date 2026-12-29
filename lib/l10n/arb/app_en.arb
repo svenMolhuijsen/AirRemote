@@ -84,10 +84,6 @@
     "@gamepadSelect": {
         "description": "gamepadSelect"
     },
-    "keyboardHint": "Type to send text to your laptop",
-    "@keyboardHint": {
-        "description": "keyboardHint"
-    },
     "keyboardPlaceholder": "Type here…",
     "@keyboardPlaceholder": {
         "description": "keyboardPlaceholder"

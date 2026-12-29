@@ -66,12 +66,13 @@ void main() {
     expect(body.center.dy, moreOrLessEquals(panel.center.dy, epsilon: 0.5));
   });
 
-  testWidgets('the keyboard stays upright', (tester) async {
+  testWidgets('the keyboard is drawn sideways too', (tester) async {
     await pumpRemote(tester, RemoteMode.keyboard);
-    expect(
+    final turned = tester.widget<RotatedBox>(
       find.ancestor(of: find.text('Esc'), matching: find.byType(RotatedBox)),
-      findsNothing,
     );
+    expect(turned.quarterTurns, 1);
+    expect(chrome, isEmpty);
   });
 
   testWidgets('face buttons carry their colour and fill when held', (

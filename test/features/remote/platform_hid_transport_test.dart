@@ -71,6 +71,18 @@ void main() {
     ]);
   });
 
+  test('types one character with extra modifiers', () async {
+    await transport.typeCharacter('c', {KeyModifier.ctrl});
+    await transport.typeCharacter('A', {KeyModifier.alt});
+    await transport.typeCharacter('é', {});
+    expect(sent.map((r) => r.$2.sublist(0, 3)), [
+      [0x01, 0, 0x06], // Ctrl+C
+      [0, 0, 0],
+      [0x06, 0, 0x04], // Alt+Shift+A
+      [0, 0, 0],
+    ]);
+  });
+
   test('presses special keys with modifiers', () async {
     await transport.pressKey(SpecialKey.tab, {KeyModifier.alt});
     expect(sent.first.$2.sublist(0, 3), [0x04, 0, 0x2B]);

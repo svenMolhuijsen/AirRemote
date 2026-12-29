@@ -34,6 +34,7 @@ void main() {
     when(() => transport.moveStick(any(), any(), any()))
         .thenAnswer((_) async {});
     when(() => transport.typeText(any())).thenAnswer((_) async {});
+    when(() => transport.typeCharacter(any(), any())).thenAnswer((_) async {});
     when(() => transport.pressKey(any(), any())).thenAnswer((_) async {});
 
     final repository = RemoteInputRepositoryImpl(transport);
@@ -43,6 +44,7 @@ void main() {
     await repository.setGamepadButton(GamepadButton.b, pressed: false);
     await repository.moveStick(GamepadStick.right, 0.1, 0.2);
     await repository.typeText('x');
+    await repository.typeCharacter('y', modifiers: {KeyModifier.meta});
     await repository.pressKey(SpecialKey.tab, modifiers: {KeyModifier.alt});
 
     verify(() => transport.movePointer(1, 2)).called(1);
@@ -53,6 +55,7 @@ void main() {
         .called(1);
     verify(() => transport.moveStick(GamepadStick.right, 0.1, 0.2)).called(1);
     verify(() => transport.typeText('x')).called(1);
+    verify(() => transport.typeCharacter('y', {KeyModifier.meta})).called(1);
     verify(() => transport.pressKey(SpecialKey.tab, {KeyModifier.alt}))
         .called(1);
   });

@@ -21,7 +21,6 @@
     "sensitivity": "Gevoeligheid",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
-    "keyboardHint": "Typ om tekst naar je laptop te sturen",
     "keyboardPlaceholder": "Typ hier…",
     "laptopsTitle": "Gekoppelde laptops",
     "noPairedLaptops": "Nog geen gekoppelde laptops.",

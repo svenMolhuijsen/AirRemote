@@ -16,5 +16,12 @@ abstract interface class RemoteInputRepository {
 
   Future<void> typeText(String text);
 
+  /// Types one character with the given modifiers held, so a shortcut such
+  /// as Ctrl+C reaches the laptop as one key stroke.
+  Future<void> typeCharacter(
+    String character, {
+    Set<KeyModifier> modifiers = const {},
+  });
+
   Future<void> pressKey(SpecialKey key, {Set<KeyModifier> modifiers});
 }

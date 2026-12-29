@@ -250,26 +250,57 @@ void main() {
   });
 
   group('keyboard', () {
-    testWidgets('sends typed text and special keys', (tester) async {
-      when(() => mocks.keyboard.state).thenReturn({KeyModifier.ctrl});
+    testWidgets('keys type characters and special keys', (tester) async {
       await pumpRemote(tester, RemoteMode.keyboard);
 
-      await tester.enterText(find.byType(EditableText), 'hi');
-      verify(() => mocks.keyboard.onTextChanged('', 'hi')).called(1);
-
-      await tester.tap(find.text('Ctrl'));
-      await tester.tap(find.text('Alt'));
-      verify(() => mocks.keyboard.toggleModifier(KeyModifier.ctrl)).called(1);
-      verify(() => mocks.keyboard.toggleModifier(KeyModifier.alt)).called(1);
+      await tester.tap(find.text('q'));
+      await tester.tap(find.text('1'));
+      verify(() => mocks.keyboard.typeCharacter('q')).called(1);
+      verify(() => mocks.keyboard.typeCharacter('1')).called(1);
 
       await tester.tap(find.text('Enter'));
-      verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
-
-      await tester.ensureVisible(find.text('F12'));
-      await tester.tap(find.text('F1'));
+      await tester.tap(find.text('Esc'));
       await tester.tap(find.text('F12'));
-      verify(() => mocks.keyboard.pressKey(SpecialKey.f1)).called(1);
-      verify(() => mocks.keyboard.pressKey(SpecialKey.f12)).called(1);
+      await tester.tap(find.text('Del'));
+      await tester.tap(find.byIcon(PhosphorIconsRegular.backspace));
+      await tester.tap(find.byIcon(PhosphorIconsBold.caretUp));
+      for (final key in [
+        SpecialKey.enter,
+        SpecialKey.escape,
+        SpecialKey.f12,
+        SpecialKey.delete,
+        SpecialKey.backspace,
+        SpecialKey.arrowUp,
+      ]) {
+        verify(() => mocks.keyboard.pressKey(key)).called(1);
+      }
+    });
+
+    testWidgets('modifiers stick and Shift shows the shifted keys', (
+      tester,
+    ) async {
+      when(() => mocks.keyboard.state).thenReturn({KeyModifier.shift});
+      await pumpRemote(tester, RemoteMode.keyboard);
+
+      // With Shift held the labels change, the key still sends its base
+      // character; the laptop applies Shift.
+      expect(find.text('Q'), findsOneWidget);
+      expect(find.text('!'), findsOneWidget);
+      await tester.tap(find.text('!'));
+      verify(() => mocks.keyboard.typeCharacter('1')).called(1);
+
+      await tester.tap(find.text('Ctrl'));
+      await tester.tap(find.text('Shift').first);
+      verify(() => mocks.keyboard.toggleModifier(KeyModifier.ctrl)).called(1);
+      verify(() => mocks.keyboard.toggleModifier(KeyModifier.shift)).called(1);
+    });
+
+    testWidgets('a cancelled touch types nothing', (tester) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      final touch = await tester.startGesture(tester.getCenter(find.text('w')));
+      await touch.cancel();
+      await tester.pump();
+      verifyNever(() => mocks.keyboard.typeCharacter(any()));
     });
   });
 }
