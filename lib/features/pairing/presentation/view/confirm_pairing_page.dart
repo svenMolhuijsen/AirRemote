@@ -47,7 +47,10 @@ class ConfirmPairingPage extends StatelessWidget {
                 Expanded(
                   child: UnaButton(
                     expands: true,
-                    onPressed: () => bloc.add(const ConnectionConfirmed()),
+                    onPressed: () {
+                      Haptics.impact(context);
+                      bloc.add(const ConnectionConfirmed());
+                    },
                     child: Text(l10n.confirmMatches),
                   ),
                 ),

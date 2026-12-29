@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
@@ -53,8 +54,14 @@ class _GyroPanelState extends State<GyroPanel> {
               onPointerCancel: (_) => _cubit.resumeGyro(),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => _cubit.click(PointerButton.left),
-                onLongPress: () => _cubit.click(PointerButton.right),
+                onTap: () {
+                  Haptics.impact(context);
+                  _cubit.click(PointerButton.left);
+                },
+                onLongPress: () {
+                  unawaited(HapticPatterns.rightClick(context));
+                  _cubit.click(PointerButton.right);
+                },
                 child: Center(
                   child: UnaColumn(
                     gap: GapSize.sm,

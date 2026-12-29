@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
@@ -12,7 +15,9 @@ class HomeGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ConnectionBloc, ConnectionState>(
+    return BlocConsumer<ConnectionBloc, ConnectionState>(
+      listenWhen: (_, current) => current is ConnectionEstablished,
+      listener: (context, _) => unawaited(HapticPatterns.connected(context)),
       builder: (context, state) => switch (state) {
         ConnectionIdle() || ConnectionFailed() => const ScanPage(),
         ConnectionInProgress(:final host) => ConnectingPage(

@@ -70,6 +70,7 @@ class GamepadPanel extends StatelessWidget {
           children: [
             Joystick(
               onChanged: (x, y) => cubit.moveStick(GamepadStick.left, x, y),
+              onEdge: () => Haptics.selection(context),
             ),
             UnaColumn(
               gap: GapSize.sm,
@@ -80,6 +81,7 @@ class GamepadPanel extends StatelessWidget {
             ),
             Joystick(
               onChanged: (x, y) => cubit.moveStick(GamepadStick.right, x, y),
+              onEdge: () => Haptics.selection(context),
             ),
           ],
         ),
@@ -105,7 +107,10 @@ class _PadButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Listener(
-      onPointerDown: (_) => onDown(),
+      onPointerDown: (_) {
+        Haptics.selection(context);
+        onDown();
+      },
       onPointerUp: (_) => onUp(),
       onPointerCancel: (_) => onUp(),
       child: held

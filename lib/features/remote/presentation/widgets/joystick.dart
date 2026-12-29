@@ -4,10 +4,13 @@ import 'package:una/una.dart';
 /// A touch joystick that reports its position in -1..1 on both axes and
 /// snaps back to the centre on release.
 class Joystick extends StatefulWidget {
-  const new({required this.onChanged, this.size = 112, super.key});
+  const new({required this.onChanged, this.onEdge, this.size = 112, super.key});
 
   final void Function(double x, double y) onChanged;
   final double size;
+
+  /// Called once each time the knob reaches the rim.
+  final VoidCallback? onEdge;
 
   @override
   State<Joystick> createState() => _JoystickState();
@@ -15,16 +18,21 @@ class Joystick extends StatefulWidget {
 
 class _JoystickState extends State<Joystick> {
   Offset _value = Offset.zero;
+  bool _atEdge = false;
 
   void _update(Offset local) {
     final radius = widget.size / 2;
     var v = (local - Offset(radius, radius)) / radius;
-    if (v.distance > 1) v = v / v.distance;
+    final atEdge = v.distance >= 1;
+    if (atEdge) v = v / v.distance;
+    if (atEdge && !_atEdge) widget.onEdge?.call();
+    _atEdge = atEdge;
     setState(() => _value = v);
     widget.onChanged(v.dx, v.dy);
   }
 
   void _reset() {
+    _atEdge = false;
     setState(() => _value = Offset.zero);
     widget.onChanged(0, 0);
   }

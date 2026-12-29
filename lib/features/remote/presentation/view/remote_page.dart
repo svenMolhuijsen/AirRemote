@@ -42,7 +42,10 @@ class RemotePage extends StatelessWidget {
             UnaSegmentedControl<RemoteMode>(
               expands: true,
               value: mode,
-              onChanged: context.read<RemoteModeCubit>().select,
+              onChanged: (mode) {
+                Haptics.selection(context);
+                context.read<RemoteModeCubit>().select(mode);
+              },
               segments: [
                 UnaSegment(
                   value: RemoteMode.trackpad,
