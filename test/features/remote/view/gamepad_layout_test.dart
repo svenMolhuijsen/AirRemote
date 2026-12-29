@@ -1,6 +1,7 @@
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/remote/presentation/widgets/gamepad_parts.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,18 +66,31 @@ void main() {
 
     final green = UnaChartPalette.green.light.first;
     final red = UnaChartPalette.red.light.first;
-    UnaButtonTheme? styleOf(String label) => tester
-        .widget<UnaButton>(
-          find.ancestor(of: find.text(label), matching: find.byType(UnaButton)),
-        )
-        .style;
+    GamepadKey keyOf(String label) => tester.widget<GamepadKey>(
+      find.ancestor(of: find.text(label), matching: find.byType(GamepadKey)),
+    );
+    Color fillOf(String label) {
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byWidget(keyOf(label)),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      return (box.decoration as BoxDecoration).color!;
+    }
 
-    // A is held: filled green. B is not: outline with a red label.
-    expect(styleOf('A')?.backgroundColor, green);
-    expect(styleOf('B')?.backgroundColor, isNull);
-    expect(styleOf('B')?.foregroundColor, red);
-    // The shoulders and the D-pad stay neutral, held or not.
-    expect(styleOf('L1'), isNull);
-    expect(styleOf('R1'), isNull);
+    // A is held: filled green. B is not: a light red tint.
+    expect(keyOf('A').color, green);
+    expect(keyOf('A').held, isTrue);
+    expect(fillOf('A'), green);
+    expect(keyOf('B').color, red);
+    expect(fillOf('B'), red.withValues(alpha: .14));
+    // The shoulders stay neutral: primary while held, muted at rest.
+    expect(keyOf('L1').color, isNull);
+    final scheme = UnaTheme.of(tester.element(find.text('L1'))).colorScheme;
+    expect(fillOf('L1'), scheme.primary);
+    expect(fillOf('R1'), scheme.muted);
   });
 }
