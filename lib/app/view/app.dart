@@ -43,7 +43,6 @@ class App extends StatelessWidget {
     this.remoteInputRepository,
     this.motionRepository,
     this.hidChannel,
-    this.liquidGlass = LiquidGlassMode.always,
     super.key,
   });
 
@@ -56,10 +55,6 @@ class App extends StatelessWidget {
 
   /// The Bluetooth HID channel used by the staging and production flavors.
   final HidChannel? hidChannel;
-
-  /// Apple's Liquid Glass on every platform by default. Widget tests pass
-  /// [LiquidGlassMode.auto], which draws frosted glass without shaders.
-  final LiquidGlassMode liquidGlass;
 
   @override
   Widget build(BuildContext context) {
@@ -124,11 +119,8 @@ class App extends StatelessWidget {
         },
         child: UnaApp(
           title: config.appName,
-          theme: UnaThemeData(liquidGlass: LiquidGlassTheme(mode: liquidGlass)),
-          darkTheme: UnaThemeData(
-            brightness: Brightness.dark,
-            liquidGlass: LiquidGlassTheme(mode: liquidGlass),
-          ),
+          theme: UnaThemeData(),
+          darkTheme: UnaThemeData(brightness: Brightness.dark),
           themeMode: UnaThemeMode.system,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

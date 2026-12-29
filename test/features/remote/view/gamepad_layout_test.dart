@@ -47,7 +47,7 @@ void main() {
     // No rotation and no hidden system bars: the app bar and the tabs stay.
     expect(chrome, isEmpty);
     expect(find.text('Lappy'), findsOneWidget);
-    expect(find.byType(UnaBottomNavigationBar), findsOneWidget);
+    expect(find.byType(UnaTabBar<RemoteMode>), findsOneWidget);
 
     final turned = tester.widget<RotatedBox>(
       find.ancestor(of: find.text('LB'), matching: find.byType(RotatedBox)),

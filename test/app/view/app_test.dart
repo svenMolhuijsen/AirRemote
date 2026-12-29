@@ -3,7 +3,6 @@ import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:una/una.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -13,10 +12,7 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        const App(
-          liquidGlass: LiquidGlassMode.auto,
-          config: AppConfig(flavor: Flavor.development),
-        ),
+        const App(config: AppConfig(flavor: Flavor.development)),
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
@@ -32,7 +28,6 @@ void main() {
       );
       await tester.pumpWidget(
         App(
-          liquidGlass: LiquidGlassMode.auto,
           config: const AppConfig(flavor: Flavor.staging),
           hidChannel: channel,
         ),
@@ -55,7 +50,6 @@ void main() {
 
       await tester.pumpWidget(
         App(
-          liquidGlass: LiquidGlassMode.auto,
           config: const AppConfig(flavor: Flavor.staging),
           pairingRepository: pairing,
           remoteInputRepository: MockRemoteInputRepository(),
