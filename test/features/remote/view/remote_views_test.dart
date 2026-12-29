@@ -79,23 +79,45 @@ void main() {
   });
 
   group('gyro', () {
-    testWidgets('holds to move and stops on release', (tester) async {
+    testWidgets('moves while shown and stops when leaving', (tester) async {
+      await pumpRemote(tester, RemoteMode.gyro);
+      verify(mocks.pointer.startGyro).called(1);
+      verifyNever(mocks.pointer.stopGyro);
+
+      await tester.pumpWidget(const SizedBox());
+      verify(mocks.pointer.stopGyro).called(1);
+    });
+
+    testWidgets('tap is a left click, long press a right click', (
+      tester,
+    ) async {
       when(() => mocks.pointer.state)
           .thenReturn(const PointerState(gyroActive: true));
       await pumpRemote(tester, RemoteMode.gyro);
+      final surface = find.text('Tilt to move the cursor');
 
-      final hold = await tester.startGesture(
-        tester.getCenter(find.text('Hold to move')),
-      );
-      verify(mocks.pointer.startGyro).called(1);
-      await hold.up();
-      verify(mocks.pointer.stopGyro).called(1);
+      await tester.tap(surface);
+      verify(() => mocks.pointer.click(PointerButton.left)).called(1);
 
-      final cancelled = await tester.startGesture(
-        tester.getCenter(find.text('Hold to move')),
-      );
+      await tester.longPress(surface);
+      verify(() => mocks.pointer.click(PointerButton.right)).called(1);
+      verifyNever(() => mocks.pointer.click(PointerButton.left));
+    });
+
+    testWidgets('holds the pointer still while a finger is down', (
+      tester,
+    ) async {
+      await pumpRemote(tester, RemoteMode.gyro);
+      final center = tester.getCenter(find.text('Tilt to move the cursor'));
+
+      final touch = await tester.startGesture(center);
+      verify(mocks.pointer.pauseGyro).called(1);
+      await touch.up();
+      verify(mocks.pointer.resumeGyro).called(1);
+
+      final cancelled = await tester.startGesture(center);
       await cancelled.cancel();
-      verify(mocks.pointer.stopGyro).called(1);
+      verify(mocks.pointer.resumeGyro).called(1);
     });
 
     testWidgets('changes sensitivity', (tester) async {

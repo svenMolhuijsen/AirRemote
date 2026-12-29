@@ -1,20 +1,45 @@
+import 'dart:async';
+
+import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
-import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-class GyroPanel extends StatelessWidget {
+/// Moves the pointer with the phone while this panel is shown. The whole
+/// surface clicks: tap for left, long press for right. The pointer holds
+/// still while a finger is down.
+class GyroPanel extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<GyroPanel> createState() => _GyroPanelState();
+}
+
+class _GyroPanelState extends State<GyroPanel> {
+  late final PointerCubit _cubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = context.read<PointerCubit>();
+    unawaited(_cubit.startGyro());
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.stopGyro());
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = UnaTheme.of(context);
     final state = context.watch<PointerCubit>().state;
-    final cubit = context.read<PointerCubit>();
+    final moving = state.gyroActive && !state.gyroPaused;
 
     return UnaColumn(
       gap: GapSize.md,
@@ -22,36 +47,37 @@ class GyroPanel extends StatelessWidget {
       children: [
         Expanded(
           child: TouchSurface(
-            child: Center(
-              child: UnaColumn(
-                gap: GapSize.sm,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    PhosphorIconsRegular.compass,
-                    size: 48,
-                    color: state.gyroActive
-                        ? theme.colorScheme.primary
-                        : theme.colorScheme.mutedForeground,
+            child: Listener(
+              onPointerDown: (_) => _cubit.pauseGyro(),
+              onPointerUp: (_) => _cubit.resumeGyro(),
+              onPointerCancel: (_) => _cubit.resumeGyro(),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => _cubit.click(PointerButton.left),
+                onLongPress: () => _cubit.click(PointerButton.right),
+                child: Center(
+                  child: UnaColumn(
+                    gap: GapSize.sm,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        PhosphorIconsRegular.compass,
+                        size: 48,
+                        color: moving
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.mutedForeground,
+                      ),
+                      Text(l10n.gyroHint, style: theme.textTheme.large),
+                      Text(
+                        l10n.gyroClickHint,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.muted,
+                      ),
+                    ],
                   ),
-                  Text(l10n.gyroHint, style: theme.textTheme.large),
-                  Text(l10n.gyroHoldHint, style: theme.textTheme.muted),
-                ],
+                ),
               ),
             ),
-          ),
-        ),
-        const PointerButtons(),
-        // Down and up events matter here, a tap callback is not enough.
-        Listener(
-          onPointerDown: (_) => cubit.startGyro(),
-          onPointerUp: (_) => cubit.stopGyro(),
-          onPointerCancel: (_) => cubit.stopGyro(),
-          child: UnaButton(
-            expands: true,
-            size: UnaButtonSize.lg,
-            onPressed: () {},
-            child: Text(l10n.holdToMove),
           ),
         ),
         UnaRow(
@@ -63,7 +89,7 @@ class GyroPanel extends StatelessWidget {
                 value: state.sensitivity,
                 min: 0.1,
                 max: 1,
-                onChanged: cubit.setSensitivity,
+                onChanged: _cubit.setSensitivity,
               ),
             ),
           ],

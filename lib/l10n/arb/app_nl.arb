@@ -22,8 +22,6 @@
     "rightClick": "Rechtermuisknop",
     "trackpadHint": "Sleep om te bewegen, tik om te klikken, twee vingers om te scrollen",
     "gyroHint": "Kantel om de cursor te bewegen",
-    "gyroHoldHint": "Houd je telefoon als een afstandsbediening en druk op de knop hieronder",
-    "holdToMove": "Ingedrukt houden om te bewegen",
     "sensitivity": "Gevoeligheid",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
@@ -33,5 +31,6 @@
     "noPairedLaptops": "Nog geen gekoppelde laptops.",
     "pairNewLaptop": "Nieuwe laptop koppelen",
     "behaviour": "Gedrag",
-    "autoReconnect": "Automatisch opnieuw verbinden"
+    "autoReconnect": "Automatisch opnieuw verbinden",
+    "gyroClickHint": "Tik om te klikken, houd ingedrukt voor rechtsklikken"
 }
