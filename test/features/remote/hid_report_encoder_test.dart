@@ -1,6 +1,7 @@
 import 'package:air_remote/features/remote/data/hid/hid_report_encoder.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -78,6 +79,25 @@ void main() {
         0x50, // left
         0x4F, // right
         for (var code = 0x3A; code <= 0x45; code++) code, // F1 to F12
+      ]);
+    });
+  });
+
+  group('consumer', () {
+    test('writes the usage as two bytes, low first', () {
+      final report = encoder.consumer(0x1E9);
+      expect(report.id, HidReportEncoder.consumerId);
+      expect(report.data, [0xE9, 0x01]);
+    });
+
+    test('maps media keys to consumer usages', () {
+      expect(MediaKey.values.map(encoder.mediaUsage), [
+        0xCD, // play/pause
+        0xB5, // next
+        0xB6, // previous
+        0xE9, // volume up
+        0xEA, // volume down
+        0xE2, // mute
       ]);
     });
   });

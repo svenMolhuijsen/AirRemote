@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 
 /// One HID input report: the report id from the descriptor and its bytes.
 class HidReport {
@@ -27,6 +28,7 @@ class HidReportEncoder {
   static const keyboardId = 1;
   static const mouseId = 2;
   static const gamepadId = 3;
+  static const consumerId = 4;
 
   static const leftShift = 0x02;
   static const _maxDelta = 127;
@@ -231,4 +233,22 @@ class HidReportEncoder {
       _ => 8,
     };
   }
+
+  // ------------------------------------------------------------- consumer
+
+  /// One consumer control report: a 16-bit usage, 0 for none pressed.
+  HidReport consumer(int usage) => HidReport(
+    consumerId,
+    Uint8List.fromList([usage & 0xFF, (usage >> 8) & 0xFF]),
+  );
+
+  /// The consumer page usage of a media key.
+  int mediaUsage(MediaKey key) => switch (key) {
+    MediaKey.playPause => 0xCD,
+    MediaKey.next => 0xB5,
+    MediaKey.previous => 0xB6,
+    MediaKey.volumeUp => 0xE9,
+    MediaKey.volumeDown => 0xEA,
+    MediaKey.mute => 0xE2,
+  };
 }

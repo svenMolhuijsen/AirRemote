@@ -4,9 +4,11 @@ import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.d
 import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
@@ -41,6 +43,8 @@ class MockGamepadCubit extends MockCubit<Set<GamepadButton>>
 class MockKeyboardCubit extends MockCubit<Set<KeyModifier>>
     implements KeyboardCubit;
 
+class MockMediaCubit extends MockCubit<MediaKey?> implements MediaCubit;
+
 /// Every app-level cubit as a mock with a neutral state.
 class Mocks {
   new() {
@@ -52,6 +56,7 @@ class Mocks {
     when(() => pointer.state).thenReturn(const PointerState());
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});
+    when(() => media.state).thenReturn(null);
     when(pointer.startGyro).thenAnswer((_) async {});
     when(pointer.stopGyro).thenAnswer((_) async {});
     when(() => pointer.setGyroEnabled(enabled: any(named: 'enabled')))
@@ -66,6 +71,7 @@ class Mocks {
   final pointer = MockPointerCubit();
   final gamepad = MockGamepadCubit();
   final keyboard = MockKeyboardCubit();
+  final media = MockMediaCubit();
 
   Widget wrap(Widget child) => MultiBlocProvider(
     providers: [
@@ -77,6 +83,7 @@ class Mocks {
       BlocProvider<PointerCubit>.value(value: pointer),
       BlocProvider<GamepadCubit>.value(value: gamepad),
       BlocProvider<KeyboardCubit>.value(value: keyboard),
+      BlocProvider<MediaCubit>.value(value: media),
     ],
     child: child,
   );

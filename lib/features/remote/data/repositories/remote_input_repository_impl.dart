@@ -1,6 +1,7 @@
 import 'package:air_remote/features/remote/data/datasources/hid_transport.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 
@@ -34,6 +35,9 @@ class RemoteInputRepositoryImpl implements RemoteInputRepository {
 
   @override
   Future<void> typeText(String text) => _transport.typeText(text);
+
+  @override
+  Future<void> pressMedia(MediaKey key) => _transport.pressMedia(key);
 
   @override
   Future<void> pressKey(

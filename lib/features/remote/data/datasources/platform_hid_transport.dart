@@ -3,6 +3,7 @@ import 'package:air_remote/features/remote/data/datasources/hid_transport.dart';
 import 'package:air_remote/features/remote/data/hid/hid_report_encoder.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 
 /// Turns input events into HID reports and sends them over Bluetooth.
@@ -108,6 +109,12 @@ class PlatformHidTransport implements HidTransport {
       if (stroke != null) await _send(_encoder.tap(stroke));
     }
   }
+
+  @override
+  Future<void> pressMedia(MediaKey key) => _send([
+    _encoder.consumer(_encoder.mediaUsage(key)),
+    _encoder.consumer(0),
+  ]);
 
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) => _send(

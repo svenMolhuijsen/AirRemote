@@ -6,6 +6,7 @@ import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:air_remote/features/remote/presentation/widgets/remote_control_panel.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -133,18 +134,25 @@ class _RemotePageState extends State<RemotePage> {
                     },
                     tabs: [
                       UnaTab(
-                        value: RemoteMode.pointer,
-                        leading: const PhosphorIcon(
-                          PhosphorIconsRegular.cursor,
-                        ),
-                        child: Text(l10n.modePointer),
-                      ),
-                      UnaTab(
                         value: RemoteMode.gamepad,
                         leading: const PhosphorIcon(
                           PhosphorIconsRegular.gameController,
                         ),
                         child: Text(l10n.modeGamepad),
+                      ),
+                      UnaTab(
+                        value: RemoteMode.remote,
+                        leading: const PhosphorIcon(
+                          PhosphorIconsRegular.television,
+                        ),
+                        child: Text(l10n.modeRemote),
+                      ),
+                      UnaTab(
+                        value: RemoteMode.pointer,
+                        leading: const PhosphorIcon(
+                          PhosphorIconsRegular.cursor,
+                        ),
+                        child: Text(l10n.modePointer),
                       ),
                       UnaTab(
                         value: RemoteMode.keyboard,
@@ -162,8 +170,9 @@ class _RemotePageState extends State<RemotePage> {
                   controller: _pages,
                   physics: const NeverScrollableScrollPhysics(),
                   children: const [
-                    PointerPanel(),
                     GamepadPanel(),
+                    RemoteControlPanel(),
+                    PointerPanel(),
                     KeyboardPanel(),
                   ],
                 ),

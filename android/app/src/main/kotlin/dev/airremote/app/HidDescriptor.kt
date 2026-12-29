@@ -1,13 +1,14 @@
 package dev.airremote.app
 
 /**
- * Composite HID report descriptor: keyboard (report 1), mouse (report 2) and
- * gamepad (report 3). The Dart HidReportEncoder writes reports in this layout.
+ * Composite HID report descriptor: keyboard (report 1), mouse (report 2),
+ * gamepad (report 3) and consumer control (report 4). The Dart HidReportEncoder writes reports in this layout.
  */
 object HidDescriptor {
     const val KEYBOARD_ID = 1
     const val MOUSE_ID = 2
     const val GAMEPAD_ID = 3
+    const val CONSUMER_ID = 4
 
     val BYTES: ByteArray = intArrayOf(
         // Keyboard: modifiers, reserved byte, six key codes.
@@ -38,6 +39,11 @@ object HidDescriptor {
         0x09, 0x39, 0x15, 0x00, 0x25, 0x07, 0x35, 0x00, 0x46, 0x3B, 0x01,
         0x65, 0x14, 0x75, 0x04, 0x95, 0x01, 0x81, 0x42,
         0x65, 0x00, 0x75, 0x04, 0x95, 0x01, 0x81, 0x01,
+        0xC0,
+        // Consumer control: one 16-bit usage (play, volume and so on).
+        0x05, 0x0C, 0x09, 0x01, 0xA1, 0x01, 0x85, CONSUMER_ID,
+        0x15, 0x00, 0x26, 0xFF, 0x03, 0x19, 0x00, 0x2A, 0xFF, 0x03,
+        0x75, 0x10, 0x95, 0x01, 0x81, 0x00,
         0xC0,
     ).map { it.toByte() }.toByteArray()
 }

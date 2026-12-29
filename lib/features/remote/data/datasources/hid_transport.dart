@@ -1,5 +1,6 @@
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
+import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 
 /// Boundary to the Bluetooth HID link (mouse, gamepad and keyboard reports).
@@ -15,6 +16,8 @@ abstract interface class HidTransport {
   Future<void> moveStick(GamepadStick stick, double x, double y);
 
   Future<void> typeText(String text);
+
+  Future<void> pressMedia(MediaKey key);
 
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers);
 }
