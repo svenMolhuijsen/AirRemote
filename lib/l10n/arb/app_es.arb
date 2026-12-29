@@ -22,8 +22,6 @@
     "rightClick": "Clic derecho",
     "trackpadHint": "Arrastra para mover, toca para hacer clic, dos dedos para desplazar",
     "gyroHint": "Inclina para mover el cursor",
-    "gyroHoldHint": "Sostén el móvil como un mando a distancia y pulsa el botón de abajo",
-    "holdToMove": "Mantén para mover",
     "sensitivity": "Sensibilidad",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
@@ -33,5 +31,7 @@
     "noPairedLaptops": "Aún no hay portátiles vinculados.",
     "pairNewLaptop": "Vincular un portátil nuevo",
     "behaviour": "Comportamiento",
-    "autoReconnect": "Reconexión automática"
+    "autoReconnect": "Reconexión automática",
+    "gyroClickHint": "Toca para hacer clic, toca dos veces para clic derecho, mantén pulsado para seleccionar",
+    "gyroSelecting": "Seleccionando… suelta para terminar"
 }

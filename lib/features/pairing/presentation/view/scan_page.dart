@@ -90,8 +90,10 @@ class _HostCard extends StatelessWidget {
       title: Text(host.name),
       description: Text(host.address),
       trailing: UnaButton(
-        onPressed: () =>
-            context.read<ConnectionBloc>().add(ConnectionRequested(host)),
+        onPressed: () {
+          Haptics.impact(context);
+          context.read<ConnectionBloc>().add(ConnectionRequested(host));
+        },
         child: Text(context.l10n.connect),
       ),
     );

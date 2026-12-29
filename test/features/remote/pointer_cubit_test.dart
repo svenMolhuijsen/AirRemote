@@ -37,13 +37,13 @@ void main() {
   setUpAll(() => registerFallbackValue(PointerButton.left));
 
   blocTest<PointerCubit, PointerState>(
-    'clamps sensitivity between 0.1 and 1.0',
+    'clamps sensitivity between 0.1 and 3.0',
     build: build,
     act: (cubit) => cubit
       ..setSensitivity(5)
       ..setSensitivity(0),
     expect: () => const [
-      PointerState(sensitivity: 1),
+      PointerState(sensitivity: 3),
       PointerState(sensitivity: 0.1),
     ],
   );
@@ -65,6 +65,62 @@ void main() {
       verify(() => input.movePointer(-24, -12)).called(1);
       verifyNever(() => input.movePointer(-48, -24));
     },
+  );
+
+  blocTest<PointerCubit, PointerState>(
+    'a paused gyro does not move the pointer',
+    build: build,
+    act: (cubit) async {
+      await cubit.startGyro();
+      cubit.pauseGyro();
+      gyro.add(const GyroSample(x: 1, y: 0, z: 1));
+      await Future<void>.delayed(Duration.zero);
+      cubit.resumeGyro();
+      gyro.add(const GyroSample(x: 0.5, y: 0, z: 1));
+      await Future<void>.delayed(Duration.zero);
+      await cubit.stopGyro();
+    },
+    expect: () => const [
+      PointerState(gyroActive: true),
+      PointerState(gyroActive: true, gyroPaused: true),
+      PointerState(gyroActive: true),
+      PointerState(),
+    ],
+    verify: (_) {
+      verify(() => input.movePointer(-24, -12)).called(1);
+      verifyNever(() => input.movePointer(-24, -24));
+    },
+  );
+
+  blocTest<PointerCubit, PointerState>(
+    'a selection holds the left button and lets the gyro move',
+    build: build,
+    seed: () => const PointerState(gyroActive: true, gyroPaused: true),
+    act: (cubit) => cubit
+      ..beginSelection()
+      ..endSelection()
+      ..endSelection(),
+    expect: () => const [
+      PointerState(gyroActive: true, selecting: true),
+      PointerState(gyroActive: true),
+    ],
+    verify: (_) {
+      verify(() => input.setPointerButton(PointerButton.left, pressed: true))
+          .called(1);
+      verify(() => input.setPointerButton(PointerButton.left, pressed: false))
+          .called(1);
+    },
+  );
+
+  blocTest<PointerCubit, PointerState>(
+    'leaving gyro mode lets go of a running selection',
+    build: build,
+    seed: () => const PointerState(gyroActive: true, selecting: true),
+    act: (cubit) => cubit.stopGyro(),
+    expect: () => const [PointerState()],
+    verify: (_) =>
+        verify(() => input.setPointerButton(PointerButton.left, pressed: false))
+            .called(1),
   );
 
   test('click presses and releases the button', () async {

@@ -114,8 +114,9 @@ class App extends StatelessWidget {
       ],
       child: BlocListener<ConnectionBloc, ConnectionState>(
         listenWhen: (_, current) => current is ConnectionEstablished,
-        listener: (context, _) =>
-            unawaited(context.read<PairedHostsCubit>().load()),
+        listener: (context, _) {
+          unawaited(context.read<PairedHostsCubit>().load());
+        },
         child: UnaApp(
           title: config.appName,
           theme: UnaThemeData(),

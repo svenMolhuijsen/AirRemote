@@ -35,7 +35,10 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
     final modifiers = context.watch<KeyboardCubit>().state;
 
     Widget key(String label, SpecialKey special) => UnaButton.outline(
-      onPressed: () => cubit.pressKey(special),
+      onPressed: () {
+        Haptics.selection(context);
+        cubit.pressKey(special);
+      },
       child: Text(label),
     );
 
@@ -43,11 +46,17 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
       final on = modifiers.contains(value);
       return on
           ? UnaButton(
-              onPressed: () => cubit.toggleModifier(value),
+              onPressed: () {
+                Haptics.selection(context);
+                cubit.toggleModifier(value);
+              },
               child: Text(label),
             )
           : UnaButton.outline(
-              onPressed: () => cubit.toggleModifier(value),
+              onPressed: () {
+                Haptics.selection(context);
+                cubit.toggleModifier(value);
+              },
               child: Text(label),
             );
     }

@@ -10,6 +10,12 @@ class SendPointerInput {
 
   Future<void> scroll(double dx, double dy) => _repository.scroll(dx, dy);
 
+  Future<void> press(PointerButton button) =>
+      _repository.setPointerButton(button, pressed: true);
+
+  Future<void> release(PointerButton button) =>
+      _repository.setPointerButton(button, pressed: false);
+
   Future<void> click(PointerButton button) async {
     await _repository.setPointerButton(button, pressed: true);
     await _repository.setPointerButton(button, pressed: false);

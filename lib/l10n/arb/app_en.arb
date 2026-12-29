@@ -88,14 +88,6 @@
     "@gyroHint": {
         "description": "gyroHint"
     },
-    "gyroHoldHint": "Hold your phone like a TV remote and press the button below",
-    "@gyroHoldHint": {
-        "description": "gyroHoldHint"
-    },
-    "holdToMove": "Hold to move",
-    "@holdToMove": {
-        "description": "holdToMove"
-    },
     "sensitivity": "Sensitivity",
     "@sensitivity": {
         "description": "sensitivity"
@@ -135,5 +127,13 @@
     "autoReconnect": "Auto-reconnect",
     "@autoReconnect": {
         "description": "autoReconnect"
+    },
+    "gyroClickHint": "Tap to click, double tap for a right click, press and hold to select",
+    "@gyroClickHint": {
+        "description": "gyroClickHint"
+    },
+    "gyroSelecting": "Selecting… let go to drop",
+    "@gyroSelecting": {
+        "description": "gyroSelecting"
     }
 }

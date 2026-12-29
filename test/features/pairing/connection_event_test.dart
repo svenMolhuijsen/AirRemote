@@ -13,5 +13,12 @@ void main() {
     expect(const ConnectionConfirmed().props, isEmpty);
     expect(const ConnectionCancelled(), const ConnectionCancelled());
     expect(const DisconnectionRequested(), const DisconnectionRequested());
+    // Non-const on purpose: builds the events at runtime, so the
+    // constructors run.
+    // ignore: prefer_const_constructors
+    expect(ConnectionConfirmed(), const ConnectionConfirmed());
+    // Non-const on purpose, as above.
+    // ignore: prefer_const_constructors
+    expect(ConnectionCancelled(), const ConnectionCancelled());
   });
 }

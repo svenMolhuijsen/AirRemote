@@ -27,8 +27,14 @@ class PointerCubit extends Cubit<PointerState> {
   final WatchGyroscope _watchGyroscope;
   StreamSubscription<GyroSample>? _gyro;
 
-  void setSensitivity(double value) =>
-      emit(state.copyWith(sensitivity: value.clamp(0.1, 1.0)));
+  void setSensitivity(double value) => emit(
+    state.copyWith(
+      sensitivity: value.clamp(
+        PointerState.minSensitivity,
+        PointerState.maxSensitivity,
+      ),
+    ),
+  );
 
   void dragBy(double dx, double dy) {
     final gain = trackpadGain * state.sensitivity * 2;
@@ -45,6 +51,7 @@ class PointerCubit extends Cubit<PointerState> {
     await _gyro?.cancel();
     emit(state.copyWith(gyroActive: true));
     _gyro = _watchGyroscope().listen((sample) {
+      if (state.gyroPaused) return;
       final gain = gyroGain * state.sensitivity;
       unawaited(_send.move(-sample.z * gain, -sample.x * gain));
     });
@@ -53,7 +60,30 @@ class PointerCubit extends Cubit<PointerState> {
   Future<void> stopGyro() async {
     await _gyro?.cancel();
     _gyro = null;
-    emit(state.copyWith(gyroActive: false));
+    if (state.selecting) unawaited(_send.release(PointerButton.left));
+    emit(
+      state.copyWith(gyroActive: false, gyroPaused: false, selecting: false),
+    );
+  }
+
+  /// Holds the pointer still while a finger is on the screen, so a click
+  /// lands where the pointer was.
+  void pauseGyro() => emit(state.copyWith(gyroPaused: true));
+
+  void resumeGyro() => emit(state.copyWith(gyroPaused: false));
+
+  /// Holds the left button down and lets the gyro move the pointer, to
+  /// select text or drag files.
+  void beginSelection() {
+    unawaited(_send.press(PointerButton.left));
+    emit(state.copyWith(selecting: true, gyroPaused: false));
+  }
+
+  /// Lets go of the left button. Does nothing when no selection is running.
+  void endSelection() {
+    if (!state.selecting) return;
+    unawaited(_send.release(PointerButton.left));
+    emit(state.copyWith(selecting: false, gyroPaused: false));
   }
 
   @override

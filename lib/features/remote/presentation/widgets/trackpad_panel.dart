@@ -1,3 +1,4 @@
+import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
@@ -7,8 +8,25 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-class TrackpadPanel extends StatelessWidget {
+class TrackpadPanel extends StatefulWidget {
   const new({super.key});
+
+  @override
+  State<TrackpadPanel> createState() => _TrackpadPanelState();
+}
+
+class _TrackpadPanelState extends State<TrackpadPanel> {
+  /// Two-finger travel since the last scroll detent tick.
+  double _scrollTravel = 0;
+
+  void _scroll(Offset delta) {
+    context.read<PointerCubit>().scrollBy(delta.dx, delta.dy);
+    _scrollTravel += delta.distance;
+    if (_scrollTravel >= HapticPatterns.scrollDetent) {
+      _scrollTravel %= HapticPatterns.scrollDetent;
+      Haptics.selection(context);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,11 +41,15 @@ class TrackpadPanel extends StatelessWidget {
           child: TouchSurface(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => cubit.click(PointerButton.left),
+              onTap: () {
+                Haptics.impact(context);
+                cubit.click(PointerButton.left);
+              },
+              onScaleStart: (_) => _scrollTravel = 0,
               onScaleUpdate: (details) {
                 final delta = details.focalPointDelta;
                 if (details.pointerCount >= 2) {
-                  cubit.scrollBy(delta.dx, delta.dy);
+                  _scroll(delta);
                 } else {
                   cubit.dragBy(delta.dx, delta.dy);
                 }
