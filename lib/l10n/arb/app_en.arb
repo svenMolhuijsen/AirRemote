@@ -56,14 +56,6 @@
     "@cancel": {
         "description": "cancel"
     },
-    "modeTrackpad": "Trackpad",
-    "@modeTrackpad": {
-        "description": "modeTrackpad"
-    },
-    "modeGyro": "Gyro",
-    "@modeGyro": {
-        "description": "modeGyro"
-    },
     "modeGamepad": "Gamepad",
     "@modeGamepad": {
         "description": "modeGamepad"
@@ -79,14 +71,6 @@
     "rightClick": "Right click",
     "@rightClick": {
         "description": "rightClick"
-    },
-    "trackpadHint": "Drag to move, tap to click, two fingers to scroll",
-    "@trackpadHint": {
-        "description": "trackpadHint"
-    },
-    "gyroHint": "Tilt to move the cursor",
-    "@gyroHint": {
-        "description": "gyroHint"
     },
     "sensitivity": "Sensitivity",
     "@sensitivity": {
@@ -128,12 +112,20 @@
     "@autoReconnect": {
         "description": "autoReconnect"
     },
-    "gyroClickHint": "Tap to click, double tap for a right click, press and hold to select",
-    "@gyroClickHint": {
-        "description": "gyroClickHint"
+    "modePointer": "Mouse",
+    "@modePointer": {
+        "description": "modePointer"
     },
-    "gyroSelecting": "Selecting… let go to drop",
-    "@gyroSelecting": {
-        "description": "gyroSelecting"
+    "pointerHint": "Tilt or drag to move. Tap to click, hold to select, two fingers to scroll.",
+    "@pointerHint": {
+        "description": "pointerHint"
+    },
+    "selecting": "Selecting… let go to drop",
+    "@selecting": {
+        "description": "selecting"
+    },
+    "gyroToggle": "Move with the phone",
+    "@gyroToggle": {
+        "description": "gyroToggle"
     }
 }

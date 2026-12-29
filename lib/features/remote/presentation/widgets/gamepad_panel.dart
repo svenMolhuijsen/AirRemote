@@ -1,49 +1,19 @@
-import 'dart:async';
-
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/l10n/l10n.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
 /// A landscape gamepad: D-pad and left stick on the left, face buttons and
-/// right stick on the right, Start and Select in the middle. While it is
-/// shown the phone turns sideways and hides the system bars.
-class GamepadPanel extends StatefulWidget {
+/// right stick on the right, Start and Select in the middle.
+///
+/// The screen does not rotate, so nothing else on it moves. The controller
+/// is drawn a quarter turn clockwise instead: turn the phone sideways, top
+/// to the left, and it stands upright with the tab bar along the side.
+class GamepadPanel extends StatelessWidget {
   const new({super.key});
-
-  static const List<DeviceOrientation> landscape = [
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ];
-
-  static const List<DeviceOrientation> portrait = [
-    DeviceOrientation.portraitUp,
-  ];
-
-  @override
-  State<GamepadPanel> createState() => _GamepadPanelState();
-}
-
-class _GamepadPanelState extends State<GamepadPanel> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(SystemChrome.setPreferredOrientations(GamepadPanel.landscape));
-    unawaited(
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
-    );
-  }
-
-  @override
-  void dispose() {
-    unawaited(SystemChrome.setPreferredOrientations(GamepadPanel.portrait));
-    unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -145,25 +115,26 @@ class _GamepadPanelState extends State<GamepadPanel> {
       ],
     );
 
-    // Scales down instead of overflowing, for example while the phone is
-    // still turning.
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: UnaRow(
-        gap: GapSize.xl,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          leftSide,
-          UnaColumn(
-            gap: GapSize.sm,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              pad(GamepadButton.select, Text(l10n.gamepadSelect)),
-              pad(GamepadButton.start, Text(l10n.gamepadStart)),
-            ],
-          ),
-          rightSide,
-        ],
+    // Turned a quarter, then scaled to fill the panel without overflowing.
+    return RotatedBox(
+      quarterTurns: 1,
+      child: FittedBox(
+        child: UnaRow(
+          gap: GapSize.xl,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            leftSide,
+            UnaColumn(
+              gap: GapSize.sm,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                pad(GamepadButton.select, Text(l10n.gamepadSelect)),
+                pad(GamepadButton.start, Text(l10n.gamepadStart)),
+              ],
+            ),
+            rightSide,
+          ],
+        ),
       ),
     );
   }

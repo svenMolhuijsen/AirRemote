@@ -68,34 +68,9 @@ void main() {
   );
 
   blocTest<PointerCubit, PointerState>(
-    'a paused gyro does not move the pointer',
-    build: build,
-    act: (cubit) async {
-      await cubit.startGyro();
-      cubit.pauseGyro();
-      gyro.add(const GyroSample(x: 1, y: 0, z: 1));
-      await Future<void>.delayed(Duration.zero);
-      cubit.resumeGyro();
-      gyro.add(const GyroSample(x: 0.5, y: 0, z: 1));
-      await Future<void>.delayed(Duration.zero);
-      await cubit.stopGyro();
-    },
-    expect: () => const [
-      PointerState(gyroActive: true),
-      PointerState(gyroActive: true, gyroPaused: true),
-      PointerState(gyroActive: true),
-      PointerState(),
-    ],
-    verify: (_) {
-      verify(() => input.movePointer(-24, -12)).called(1);
-      verifyNever(() => input.movePointer(-24, -24));
-    },
-  );
-
-  blocTest<PointerCubit, PointerState>(
     'a selection holds the left button and lets the gyro move',
     build: build,
-    seed: () => const PointerState(gyroActive: true, gyroPaused: true),
+    seed: () => const PointerState(gyroActive: true),
     act: (cubit) => cubit
       ..beginSelection()
       ..endSelection()
@@ -121,6 +96,20 @@ void main() {
     verify: (_) =>
         verify(() => input.setPointerButton(PointerButton.left, pressed: false))
             .called(1),
+  );
+
+  blocTest<PointerCubit, PointerState>(
+    'switching the gyro off stops it and is remembered',
+    build: build,
+    act: (cubit) async {
+      await cubit.setGyroEnabled(enabled: false);
+      await cubit.setGyroEnabled(enabled: true);
+    },
+    expect: () => const [
+      PointerState(gyroEnabled: false),
+      PointerState(),
+      PointerState(gyroActive: true),
+    ],
   );
 
   test('click presses and releases the button', () async {

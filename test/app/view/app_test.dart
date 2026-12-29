@@ -1,6 +1,5 @@
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
-import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -46,33 +45,39 @@ void main() {
           .thenAnswer((_) async => '123456');
       when(pairing.confirmPairing).thenAnswer((_) async {});
       when(pairing.pairedHosts).thenAnswer((_) async => [testHost]);
+      // The mouse starts the gyro as soon as the remote opens.
+      final motion = MockMotionRepository();
+      when(motion.gyroscope).thenAnswer((_) => const Stream.empty());
 
       await tester.pumpWidget(
         App(
           config: const AppConfig(flavor: Flavor.staging),
           pairingRepository: pairing,
           remoteInputRepository: MockRemoteInputRepository(),
-          motionRepository: MockMotionRepository(),
+          motionRepository: motion,
         ),
       );
       await tester.pump();
       expect(find.text('Test laptop'), findsOneWidget);
 
+      // Each step slides in as a carousel; let it settle before tapping.
+      const slide = Duration(milliseconds: 400);
       await tester.tap(find.text('Connect'));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(slide);
       expect(find.text('123 456'), findsOneWidget);
 
       await tester.tap(find.text('It matches'));
       await tester.pump();
-      await tester.pump(HapticPatterns.connectedGap);
+      await tester.pump(slide);
       expect(find.byType(RemotePage), findsOneWidget);
 
       // Opening each mode creates its cubit.
       await tester.tap(find.byIcon(PhosphorIconsRegular.gameController));
       await tester.pump();
       expect(find.text('L1'), findsOneWidget);
-      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard));
+      // The tab, not the small keyboard switch in the mouse.
+      await tester.tap(find.byIcon(PhosphorIconsRegular.keyboard).first);
       await tester.pump();
       expect(find.text('Esc'), findsOneWidget);
     });

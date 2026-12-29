@@ -14,14 +14,10 @@
     "confirmInstruction": "Comprueba este código en tu portátil",
     "confirmMatches": "Coincide",
     "cancel": "Cancelar",
-    "modeTrackpad": "Panel táctil",
-    "modeGyro": "Giroscopio",
     "modeGamepad": "Mando",
     "modeKeyboard": "Teclado",
     "leftClick": "Clic izquierdo",
     "rightClick": "Clic derecho",
-    "trackpadHint": "Arrastra para mover, toca para hacer clic, dos dedos para desplazar",
-    "gyroHint": "Inclina para mover el cursor",
     "sensitivity": "Sensibilidad",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
@@ -32,6 +28,8 @@
     "pairNewLaptop": "Vincular un portátil nuevo",
     "behaviour": "Comportamiento",
     "autoReconnect": "Reconexión automática",
-    "gyroClickHint": "Toca para hacer clic, toca dos veces para clic derecho, mantén pulsado para seleccionar",
-    "gyroSelecting": "Seleccionando… suelta para terminar"
+    "modePointer": "Ratón",
+    "pointerHint": "Inclina o arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar.",
+    "selecting": "Seleccionando… suelta para terminar",
+    "gyroToggle": "Mover con el teléfono"
 }

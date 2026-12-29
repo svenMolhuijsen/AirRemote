@@ -42,13 +42,13 @@ void main() {
   }
 
   testWidgets('left click is one light tap', (tester) async {
-    await pumpRemote(tester, RemoteMode.trackpad);
+    await pumpRemote(tester, RemoteMode.pointer);
     await tester.tap(find.text('Left click'));
     expect(ticks, [light]);
   });
 
   testWidgets('right click is two quick ticks', (tester) async {
-    await pumpRemote(tester, RemoteMode.trackpad);
+    await pumpRemote(tester, RemoteMode.pointer);
     await tester.tap(find.text('Right click'));
     expect(ticks, [selection]);
     await tester.pump(HapticPatterns.doubleTickGap);
@@ -56,8 +56,8 @@ void main() {
   });
 
   testWidgets('two-finger scrolling ticks once per detent', (tester) async {
-    await pumpRemote(tester, RemoteMode.trackpad);
-    final center = tester.getCenter(find.textContaining('Drag to move'));
+    await pumpRemote(tester, RemoteMode.pointer);
+    final center = tester.getCenter(find.textContaining('Tilt or drag'));
     final first = await tester.startGesture(center);
     final second = await tester.startGesture(center + const Offset(40, 0));
     await tester.pump();

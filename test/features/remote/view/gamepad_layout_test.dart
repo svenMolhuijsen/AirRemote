@@ -37,35 +37,22 @@ void main() {
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 
-  testWidgets('turns sideways and full screen, and back on leaving', (
+  testWidgets('draws the controller sideways without moving the screen', (
     tester,
   ) async {
     await pumpRemote(tester, RemoteMode.gamepad);
-    expect(chrome.map((c) => [c.method, c.arguments]).toList(), [
-      [
-        'SystemChrome.setPreferredOrientations',
-        ['DeviceOrientation.landscapeLeft', 'DeviceOrientation.landscapeRight'],
-      ],
-      ['SystemChrome.setEnabledSystemUIMode', 'SystemUiMode.immersiveSticky'],
-    ]);
-    // The app bar makes room for the controller; the mode switch stays.
-    expect(find.text('Lappy'), findsNothing);
+
+    // No rotation and no hidden system bars: the app bar and the tabs stay.
+    expect(chrome, isEmpty);
+    expect(find.text('Lappy'), findsOneWidget);
     expect(find.byType(UnaSegmentedControl<RemoteMode>), findsOneWidget);
 
-    chrome.clear();
-    await tester.pumpWidget(const SizedBox());
-    expect(chrome.map((c) => [c.method, c.arguments]).toList(), [
-      [
-        'SystemChrome.setPreferredOrientations',
-        ['DeviceOrientation.portraitUp'],
-      ],
-      ['SystemChrome.setEnabledSystemUIMode', 'SystemUiMode.edgeToEdge'],
-    ]);
-  });
+    final turned = tester.widget<RotatedBox>(
+      find.ancestor(of: find.text('L1'), matching: find.byType(RotatedBox)),
+    );
+    expect(turned.quarterTurns, 1);
 
-  testWidgets('other modes keep the app bar', (tester) async {
-    await pumpRemote(tester, RemoteMode.trackpad);
-    expect(find.text('Lappy'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
     expect(chrome, isEmpty);
   });
 
