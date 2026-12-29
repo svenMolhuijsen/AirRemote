@@ -127,5 +127,9 @@
     "gyroToggle": "Move with the phone",
     "@gyroToggle": {
         "description": "gyroToggle"
+    },
+    "hideKeyboard": "Hide keyboard",
+    "@hideKeyboard": {
+        "description": "hideKeyboard"
     }
 }

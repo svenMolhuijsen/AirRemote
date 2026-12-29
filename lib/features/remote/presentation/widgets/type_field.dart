@@ -6,9 +6,12 @@ import 'package:una/una.dart';
 
 /// A text field whose edits are typed on the laptop as they happen.
 class TypeField extends StatefulWidget {
-  const new({this.autofocus = false, super.key});
+  const new({this.autofocus = false, this.keyboardToolbarBuilder, super.key});
 
   final bool autofocus;
+
+  /// Builds a bar shown right above the phone's keyboard.
+  final WidgetBuilder? keyboardToolbarBuilder;
 
   @override
   State<TypeField> createState() => _TypeFieldState();
@@ -34,6 +37,7 @@ class _TypeFieldState extends State<TypeField> {
     return UnaTextField(
       controller: _controller,
       autofocus: widget.autofocus,
+      keyboardToolbarBuilder: widget.keyboardToolbarBuilder,
       placeholder: Text(context.l10n.keyboardPlaceholder),
       autocorrect: false,
       enableSuggestions: false,

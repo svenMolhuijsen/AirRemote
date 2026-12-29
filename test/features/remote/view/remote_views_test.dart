@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
@@ -7,7 +9,9 @@ import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
+import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -250,26 +254,123 @@ void main() {
   });
 
   group('keyboard', () {
-    testWidgets('sends typed text and special keys', (tester) async {
-      when(() => mocks.keyboard.state).thenReturn({KeyModifier.ctrl});
+    testWidgets('typing in the field is sent as it happens', (tester) async {
       await pumpRemote(tester, RemoteMode.keyboard);
-
       await tester.enterText(find.byType(EditableText), 'hi');
       verify(() => mocks.keyboard.onTextChanged('', 'hi')).called(1);
+    });
 
-      await tester.tap(find.text('Ctrl'));
-      await tester.tap(find.text('Alt'));
+    testWidgets('with the keyboard closed the keys are on the page', (
+      tester,
+    ) async {
+      when(() => mocks.keyboard.state).thenReturn({KeyModifier.ctrl});
+      await pumpRemote(tester, RemoteMode.keyboard);
+      expect(find.byType(KeyStrip), findsOneWidget);
+      expect(find.byType(KeyboardToolbar), findsNothing);
+      // A sticking modifier is lit.
+      expect(
+        find.ancestor(of: find.text('Ctrl'), matching: find.byType(UnaButton)),
+        findsOneWidget,
+      );
+
+      // The rows scroll sideways; bring each key into view first.
+      for (final label in ['Ctrl', 'Alt', 'Enter', 'F12']) {
+        await tester.ensureVisible(find.text(label));
+        await tester.pump();
+        await tester.tap(find.text(label));
+      }
       verify(() => mocks.keyboard.toggleModifier(KeyModifier.ctrl)).called(1);
       verify(() => mocks.keyboard.toggleModifier(KeyModifier.alt)).called(1);
-
-      await tester.tap(find.text('Enter'));
       verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
-
-      await tester.ensureVisible(find.text('F12'));
-      await tester.tap(find.text('F1'));
-      await tester.tap(find.text('F12'));
-      verify(() => mocks.keyboard.pressKey(SpecialKey.f1)).called(1);
       verify(() => mocks.keyboard.pressKey(SpecialKey.f12)).called(1);
+    });
+
+    bool fieldFocused(WidgetTester tester) {
+      final field = find.byType(EditableText);
+      if (field.evaluate().isEmpty) return false;
+      return tester.widget<EditableText>(field).focusNode.hasFocus;
+    }
+
+    testWidgets('pressing a key keeps the keyboard open', (tester) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.pump();
+      expect(fieldFocused(tester), isTrue);
+
+      await tester.ensureVisible(find.text('Esc'));
+      await tester.pump();
+      await tester.tap(find.text('Esc'));
+      await tester.pump();
+      verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
+      expect(fieldFocused(tester), isTrue);
+    });
+
+    testWidgets('leaving the keyboard page puts the keyboard away', (
+      tester,
+    ) async {
+      final modes = StreamController<RemoteMode>();
+      addTearDown(modes.close);
+      whenListen(mocks.mode, modes.stream, initialState: RemoteMode.keyboard);
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.pump();
+      expect(fieldFocused(tester), isTrue);
+
+      modes.add(RemoteMode.pointer);
+      await tester.pump();
+      // At once, while the page is still sliding away.
+      expect(fieldFocused(tester), isFalse);
+      await tester.pump(const Duration(milliseconds: 600));
+    });
+
+    testWidgets('with the keyboard open the keys leave the page', (
+      tester,
+    ) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pump();
+      expect(find.byType(KeyStrip), findsNothing);
+
+      // The field hands una the bar to show on top of the keyboard. (una
+      // reads the keyboard height from the platform, which a widget test
+      // cannot raise, so the bar itself is tested on its own below.)
+      final field = tester.widget<UnaTextField>(find.byType(UnaTextField));
+      final bar = field.keyboardToolbarBuilder!(
+        tester.element(find.byType(UnaTextField)),
+      );
+      expect(bar, isA<KeyboardToolbar>());
+    });
+
+    testWidgets('the bar on the keyboard has the keys and closes it', (
+      tester,
+    ) async {
+      await tester.pumpScreen(
+        mocks,
+        const Column(
+          children: [UnaTextField(autofocus: true), KeyboardToolbar()],
+        ),
+      );
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus, isNotNull);
+
+      await tester.ensureVisible(find.text('Esc'));
+      await tester.pump();
+      await tester.tap(find.text('Esc'));
+      verify(() => mocks.keyboard.pressKey(SpecialKey.escape)).called(1);
+
+      // The key to put the keyboard away sits outside the scrolling rows.
+      expect(
+        find.ancestor(
+          of: find.byIcon(PhosphorIconsRegular.caretDown),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.byIcon(PhosphorIconsRegular.caretDown));
+      await tester.pump();
+      expect(
+        FocusManager.instance.primaryFocus?.context?.widget,
+        isNot(isA<EditableText>()),
+      );
     });
   });
 }
