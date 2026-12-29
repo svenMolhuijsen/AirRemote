@@ -14,14 +14,10 @@
     "confirmInstruction": "Controleer deze code op je laptop",
     "confirmMatches": "Klopt",
     "cancel": "Annuleren",
-    "modeTrackpad": "Trackpad",
-    "modeGyro": "Gyro",
     "modeGamepad": "Gamepad",
     "modeKeyboard": "Toetsenbord",
     "leftClick": "Linkermuisknop",
     "rightClick": "Rechtermuisknop",
-    "trackpadHint": "Sleep om te bewegen, tik om te klikken, twee vingers om te scrollen",
-    "gyroHint": "Kantel om de cursor te bewegen",
     "sensitivity": "Gevoeligheid",
     "gamepadStart": "Start",
     "gamepadSelect": "Select",
@@ -32,6 +28,7 @@
     "pairNewLaptop": "Nieuwe laptop koppelen",
     "behaviour": "Gedrag",
     "autoReconnect": "Automatisch opnieuw verbinden",
-    "gyroClickHint": "Tik om te klikken, tik twee keer voor rechtsklikken, houd ingedrukt om te selecteren",
-    "gyroSelecting": "Selecteren… laat los om te stoppen"
+    "modePointer": "Muis",
+    "pointerHint": "Kantel of sleep om te bewegen. Tik om te klikken, houd vast om te selecteren, scroll met twee vingers.",
+    "selecting": "Selecteren… laat los om te stoppen"
 }

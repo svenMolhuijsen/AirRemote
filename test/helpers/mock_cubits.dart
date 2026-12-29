@@ -48,7 +48,7 @@ class Mocks {
     when(() => paired.state).thenReturn(const []);
     when(() => connection.state).thenReturn(const ConnectionIdle());
     when(() => settings.state).thenReturn(const SettingsState());
-    when(() => mode.state).thenReturn(RemoteMode.trackpad);
+    when(() => mode.state).thenReturn(RemoteMode.pointer);
     when(() => pointer.state).thenReturn(const PointerState());
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});

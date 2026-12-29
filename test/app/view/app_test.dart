@@ -46,13 +46,16 @@ void main() {
           .thenAnswer((_) async => '123456');
       when(pairing.confirmPairing).thenAnswer((_) async {});
       when(pairing.pairedHosts).thenAnswer((_) async => [testHost]);
+      // The mouse starts the gyro as soon as the remote opens.
+      final motion = MockMotionRepository();
+      when(motion.gyroscope).thenAnswer((_) => const Stream.empty());
 
       await tester.pumpWidget(
         App(
           config: const AppConfig(flavor: Flavor.staging),
           pairingRepository: pairing,
           remoteInputRepository: MockRemoteInputRepository(),
-          motionRepository: MockMotionRepository(),
+          motionRepository: motion,
         ),
       );
       await tester.pump();

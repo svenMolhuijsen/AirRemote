@@ -2,9 +2,8 @@ import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.da
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
-import 'package:air_remote/features/remote/presentation/widgets/gyro_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
-import 'package:air_remote/features/remote/presentation/widgets/trackpad_panel.dart';
+import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -53,14 +52,9 @@ class RemotePage extends StatelessWidget {
               },
               segments: [
                 UnaSegment(
-                  value: RemoteMode.trackpad,
-                  icon: const Icon(PhosphorIconsRegular.hand),
-                  semanticLabel: l10n.modeTrackpad,
-                ),
-                UnaSegment(
-                  value: RemoteMode.gyro,
-                  icon: const Icon(PhosphorIconsRegular.compass),
-                  semanticLabel: l10n.modeGyro,
+                  value: RemoteMode.pointer,
+                  icon: const Icon(PhosphorIconsRegular.cursor),
+                  semanticLabel: l10n.modePointer,
                 ),
                 UnaSegment(
                   value: RemoteMode.gamepad,
@@ -79,8 +73,7 @@ class RemotePage extends StatelessWidget {
               child: ContentSwitch(
                 value: mode.index,
                 child: switch (mode) {
-                  RemoteMode.trackpad => const TrackpadPanel(),
-                  RemoteMode.gyro => const GyroPanel(),
+                  RemoteMode.pointer => const PointerPanel(),
                   RemoteMode.gamepad => const GamepadPanel(),
                   RemoteMode.keyboard => const KeyboardPanel(),
                 },

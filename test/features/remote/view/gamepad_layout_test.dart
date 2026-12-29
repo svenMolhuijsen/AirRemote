@@ -64,7 +64,7 @@ void main() {
   });
 
   testWidgets('other modes keep the app bar', (tester) async {
-    await pumpRemote(tester, RemoteMode.trackpad);
+    await pumpRemote(tester, RemoteMode.pointer);
     expect(find.text('Lappy'), findsOneWidget);
     expect(chrome, isEmpty);
   });

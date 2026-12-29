@@ -1,1 +1,1 @@
-enum RemoteMode { trackpad, gyro, gamepad, keyboard }
+enum RemoteMode { pointer, gamepad, keyboard }
