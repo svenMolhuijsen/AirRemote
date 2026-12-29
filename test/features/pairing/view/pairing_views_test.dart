@@ -120,7 +120,9 @@ void main() {
     for (final MapEntry(key: state, value: page) in cases.entries) {
       testWidgets('shows $page for ${state.runtimeType}', (tester) async {
         when(() => mocks.connection.state).thenReturn(state);
-        await tester.pumpScreen(mocks, const HomeGate());
+        // Non-const on purpose, so the constructor runs at runtime.
+        // ignore: prefer_const_constructors
+        await tester.pumpScreen(mocks, HomeGate());
         expect(find.byType(page), findsOneWidget);
       });
     }

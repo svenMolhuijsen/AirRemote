@@ -4,6 +4,7 @@ import 'dart:developer';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:una/una.dart';
 
 class const AppBlocObserver() extends BlocObserver {
   @override
@@ -29,6 +30,8 @@ Future<void> bootstrap(FutureOr<Widget> Function() builder) async {
   // The remote is held upright; the gamepad turns itself sideways.
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  // Loads the Liquid Glass shaders before the first frame.
+  await LiquidGlass.initialize();
 
   runApp(await builder());
 }

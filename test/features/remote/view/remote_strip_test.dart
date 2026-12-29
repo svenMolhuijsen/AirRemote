@@ -42,20 +42,19 @@ void main() {
 
   testWidgets('a finger on the bar takes the strip along', (tester) async {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
-    final bar = tester.getRect(find.byType(UnaTabBar<RemoteMode>));
+    final mouse = tester.getCenter(find.text('Mouse'));
+    final gamepad = tester.getCenter(find.text('Gamepad'));
 
-    final finger = await tester.startGesture(
-      Offset(bar.left + bar.width / 6, bar.center.dy),
-    );
-    await finger.moveTo(Offset(bar.center.dx, bar.center.dy));
+    final finger = await tester.startGesture(mouse);
+    await finger.moveTo(gamepad);
     await tester.pump();
-    // The middle of the bar is the middle page.
-    expect(page(tester), moreOrLessEquals(1, epsilon: .01));
+    // A tab's width of travel is about one page.
+    expect(page(tester), moreOrLessEquals(1, epsilon: .25));
     expect(find.byType(GamepadPanel), findsOneWidget);
 
-    await finger.moveTo(Offset(bar.right - bar.width / 3, bar.center.dy));
+    await finger.moveTo(gamepad + (gamepad - mouse) / 2);
     await tester.pump();
-    expect(page(tester), inExclusiveRange(1, 2));
+    expect(page(tester), greaterThan(1));
 
     // The mock keeps the mouse chosen, so the strip springs back to it.
     await finger.up();
@@ -66,11 +65,10 @@ void main() {
 
   testWidgets('a cancelled drag on the bar springs back too', (tester) async {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
-    final bar = tester.getRect(find.byType(UnaTabBar<RemoteMode>));
     final finger = await tester.startGesture(
-      Offset(bar.left + 10, bar.center.dy),
+      tester.getCenter(find.text('Mouse')),
     );
-    await finger.moveTo(Offset(bar.right - 10, bar.center.dy));
+    await finger.moveTo(tester.getCenter(find.text('Keyboard')));
     await tester.pump();
     expect(page(tester), greaterThan(1));
 

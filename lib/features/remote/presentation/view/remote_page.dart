@@ -12,8 +12,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// The connected remote: the three modes side by side on one strip, and the
-/// mode bar at the bottom.
+/// The connected remote: the three modes side by side on one strip, and
+/// una's floating mode bar at the bottom.
 ///
 /// The strip moves with the bar's pill. A tap slides it on the same spring
 /// as the pill; a finger dragged along the bar takes it along live, and on
@@ -29,12 +29,16 @@ class RemotePage extends StatefulWidget {
 }
 
 class _RemotePageState extends State<RemotePage> {
+  /// The floating bar's margin on each side.
+  static const sideMargin = 16.0;
+
   late final PageController _pages = PageController(
     initialPage: context.read<RemoteModeCubit>().state.index,
   );
 
-  /// Where a finger went down on the bar, while it is there.
+  /// Where a finger went down on the bar, and the strip's page then.
   double? _dragStart;
+  double _startPage = 0;
   bool _dragging = false;
 
   @override
@@ -57,20 +61,18 @@ class _RemotePageState extends State<RemotePage> {
     );
   }
 
-  /// Follows a finger on the bar: its position over the tabs is the
-  /// position of the strip.
+  /// Follows a finger on the bar: one tab's width of travel is one page.
+  /// The floating bar centres its own pill, so the tab width is taken from
+  /// the bar's width less its side margins.
   void _follow(PointerMoveEvent event, double barWidth) {
     final start = _dragStart;
     if (start == null || !_pages.hasClients) return;
-    if (!_dragging && (event.localPosition.dx - start).abs() < kTouchSlop) {
-      return;
-    }
+    final dx = event.localPosition.dx - start;
+    if (!_dragging && dx.abs() < kTouchSlop) return;
     _dragging = true;
     final tabs = RemoteMode.values.length;
-    final page = (event.localPosition.dx / barWidth * tabs - .5).clamp(
-      0.0,
-      tabs - 1.0,
-    );
+    final tabWidth = (barWidth - 2 * sideMargin) / tabs;
+    final page = (_startPage + dx / tabWidth).clamp(0.0, tabs - 1.0);
     _pages.jumpTo(page * _pages.position.viewportDimension);
   }
 
@@ -105,6 +107,50 @@ class _RemotePageState extends State<RemotePage> {
             ),
           ],
         ),
+        // Una's floating bar: with Liquid Glass a lens slides between the
+        // modes, as on iOS 26.
+        bottomNavigationBar: LayoutBuilder(
+          builder: (context, constraints) => Listener(
+            // Only watches the finger; the bar handles the gesture.
+            onPointerDown: (event) {
+              _dragStart = event.localPosition.dx;
+              _startPage = _pages.page ?? mode.index.toDouble();
+            },
+            onPointerMove: (event) => _follow(event, constraints.maxWidth),
+            onPointerUp: (_) => _release(),
+            onPointerCancel: (_) => _release(),
+            child: UnaBottomNavigationBar(
+              floating: true,
+              showLabels: true,
+              selectedIndex: mode.index,
+              onDestinationSelected: (index) {
+                Haptics.selection(context);
+                context.read<RemoteModeCubit>().select(
+                  RemoteMode.values[index],
+                );
+              },
+              destinations: [
+                UnaNavigationDestination(
+                  icon: const PhosphorIcon(PhosphorIconsRegular.cursor),
+                  selectedIcon: const PhosphorIcon(PhosphorIconsFill.cursor),
+                  label: l10n.modePointer,
+                ),
+                UnaNavigationDestination(
+                  icon: const PhosphorIcon(PhosphorIconsRegular.gameController),
+                  selectedIcon: const PhosphorIcon(
+                    PhosphorIconsFill.gameController,
+                  ),
+                  label: l10n.modeGamepad,
+                ),
+                UnaNavigationDestination(
+                  icon: const PhosphorIcon(PhosphorIconsRegular.keyboard),
+                  selectedIcon: const PhosphorIcon(PhosphorIconsFill.keyboard),
+                  label: l10n.modeKeyboard,
+                ),
+              ],
+            ),
+          ),
+        ),
         body: UnaPageContainer(
           child: UnaColumn(
             gap: GapSize.md,
@@ -119,48 +165,6 @@ class _RemotePageState extends State<RemotePage> {
                     GamepadPanel(),
                     KeyboardPanel(),
                   ],
-                ),
-              ),
-              LayoutBuilder(
-                builder: (context, constraints) => Listener(
-                  // Only watches the finger; the bar handles the gesture.
-                  onPointerDown: (event) => _dragStart = event.localPosition.dx,
-                  onPointerMove: (event) =>
-                      _follow(event, constraints.maxWidth),
-                  onPointerUp: (_) => _release(),
-                  onPointerCancel: (_) => _release(),
-                  child: UnaTabBar<RemoteMode>(
-                    variant: UnaTabBarVariant.segmented,
-                    expandTabs: true,
-                    value: mode,
-                    onChanged: (mode) {
-                      Haptics.selection(context);
-                      context.read<RemoteModeCubit>().select(mode);
-                    },
-                    tabs: [
-                      UnaTab(
-                        value: RemoteMode.pointer,
-                        leading: const PhosphorIcon(
-                          PhosphorIconsRegular.cursor,
-                        ),
-                        child: Text(l10n.modePointer),
-                      ),
-                      UnaTab(
-                        value: RemoteMode.gamepad,
-                        leading: const PhosphorIcon(
-                          PhosphorIconsRegular.gameController,
-                        ),
-                        child: Text(l10n.modeGamepad),
-                      ),
-                      UnaTab(
-                        value: RemoteMode.keyboard,
-                        leading: const PhosphorIcon(
-                          PhosphorIconsRegular.keyboard,
-                        ),
-                        child: Text(l10n.modeKeyboard),
-                      ),
-                    ],
-                  ),
                 ),
               ),
             ],
