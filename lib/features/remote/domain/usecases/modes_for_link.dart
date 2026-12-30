@@ -1,5 +1,5 @@
 import 'package:air_remote/core/connection/host_link.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 
 /// The tabs that make sense over a link, from the ones the user shows.
 ///

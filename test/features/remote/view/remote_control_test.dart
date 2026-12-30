@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:air_remote/core/connection/host_link.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
-import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
-import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +29,8 @@ void main() {
   setUp(() => mocks = Mocks());
 
   Future<void> pumpRemote(WidgetTester tester) {
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    when(() => mocks.mode.state)
+        .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 
@@ -49,7 +49,16 @@ void main() {
       SpecialKey.arrowLeft,
       SpecialKey.arrowRight,
     ]) {
-      verify(() => mocks.keyboard.holdKey(key)).called(1);
+      final onRepeat =
+          verify(
+                () => mocks.keyboard.holdKey(
+                  key,
+                  onRepeat: captureAny(named: 'onRepeat'),
+                ),
+              ).captured.single
+              as void Function();
+      // Each repeat ticks under the finger; it must not throw.
+      onRepeat();
     }
     verify(mocks.keyboard.releaseKey).called(4);
     for (final key in [SpecialKey.enter, SpecialKey.escape]) {
@@ -144,15 +153,19 @@ void main() {
     expect(find.text('YouTube'), findsNothing);
     // A fresh page, as the app shows one per connection.
     await tester.pumpWidget(const SizedBox());
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    when(() => mocks.mode.state)
+        .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
     await tester.pumpScreen(
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
     );
-    // The Apps button opens a sheet with the TV's apps.
+    // The Apps button opens a sheet with the built-in apps only.
     await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
     await tester.pumpAndSettle();
-    expect(find.text('Plexapp (via Play Store)'), findsOneWidget);
+    for (final app in TvApp.known) {
+      expect(find.text(app.name), findsOneWidget);
+    }
+    expect(find.textContaining('Play Store'), findsNothing);
     await tester.tap(find.text('Netflix'));
     await tester.pumpAndSettle();
     verify(() => mocks.media.openApp(TvApp.netflix)).called(1);
@@ -171,7 +184,8 @@ void main() {
     (VoiceState.unavailable, 'No voice search on this TV'),
   ]) {
     testWidgets('the mic says when ${state.name}', (tester) async {
-      when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+      when(() => mocks.mode.state)
+          .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
       when(() => mocks.voice.state).thenReturn(state);
       await tester.pumpScreen(
         mocks,
@@ -181,63 +195,18 @@ void main() {
     });
   }
 
-  testWidgets('the TV keyboard opens the keyboard tab, and back', (
-    tester,
-  ) async {
-    registerFallbackValue(RemoteMode.remote);
-    final typing = StreamController<bool>();
-    addTearDown(typing.close);
+  testWidgets('the TV keyboard reaches the mode cubit', (tester) async {
     whenListen(
-      mocks.mode,
-      const Stream<RemoteMode>.empty(),
-      initialState: RemoteMode.remote,
-    );
-    whenListen(mocks.typing, typing.stream, initialState: false);
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
-    await tester.pumpScreen(
-      mocks,
-      const RemotePage(hostName: 'TV', link: HostLink.wifi),
-    );
-    typing.add(true);
-    await tester.pump();
-    verify(() => mocks.mode.select(RemoteMode.keyboard)).called(1);
-
-    // Already on the keyboard: no second switch.
-    when(() => mocks.mode.state).thenReturn(RemoteMode.keyboard);
-    typing.add(true);
-    await tester.pump();
-    verifyNever(() => mocks.mode.select(RemoteMode.keyboard));
-
-    typing.add(false);
-    await tester.pump();
-    verify(() => mocks.mode.select(RemoteMode.remote)).called(1);
-
-    // Closing again without an automatic switch does nothing.
-    typing.add(false);
-    await tester.pump();
-    verifyNever(() => mocks.mode.select(any()));
-  });
-
-  testWidgets('no keyboard tab: the TV keyboard changes nothing', (
-    tester,
-  ) async {
-    when(() => mocks.settings.state).thenReturn(
-      const SettingsState(
-        settings: AppSettings(hiddenModes: {RemoteMode.keyboard}),
-      ),
-    );
-    registerFallbackValue(RemoteMode.remote);
-    whenListen(mocks.typing, Stream.value(true), initialState: false);
-    whenListen(
-      mocks.mode,
-      const Stream<RemoteMode>.empty(),
-      initialState: RemoteMode.remote,
+      mocks.typing,
+      Stream.fromIterable([true, false]),
+      initialState: false,
     );
     await tester.pumpScreen(
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
     );
     await tester.pump();
-    verifyNever(() => mocks.mode.select(any()));
+    verify(() => mocks.mode.followTyping(typing: true)).called(1);
+    verify(() => mocks.mode.followTyping(typing: false)).called(1);
   });
 }
