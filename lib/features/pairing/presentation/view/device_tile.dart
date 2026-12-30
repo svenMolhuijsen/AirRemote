@@ -63,7 +63,8 @@ class DeviceTile extends StatelessWidget {
     final theme = UnaTheme.of(context);
     final kind = switch (device.host.kind) {
       HostKind.computer => l10n.kindComputer,
-      HostKind.tv => l10n.kindTv,
+      // A TV over Wi-Fi says what it is.
+      HostKind.tv => device.host.model ?? l10n.kindTv,
       HostKind.phone => l10n.kindPhone,
     };
 
