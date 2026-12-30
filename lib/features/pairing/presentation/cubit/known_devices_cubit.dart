@@ -19,6 +19,16 @@ class KnownDevicesState extends Equatable {
   /// The device used last, if any.
   KnownDevice? get last => devices.isEmpty ? null : devices.first;
 
+  /// The name to show for [host]: the one the user gave it, else the
+  /// clearest one it or an earlier connection gave.
+  String nameOf(HostDevice host) {
+    KnownDevice? known;
+    for (final device in devices) {
+      if (device.host.address == host.address) known = device;
+    }
+    return known?.label ?? host.platform ?? known?.host.platform ?? host.name;
+  }
+
   @override
   List<Object> get props => [devices, loaded];
 }
@@ -52,7 +62,11 @@ class KnownDevicesCubit extends Cubit<KnownDevicesState> {
           address: host.address,
           name: host.name,
           kind: host.kind,
+          link: host.link,
           paired: true,
+          // A connection that did not tell keeps what an earlier one did.
+          platform: host.platform ?? current?.host.platform,
+          model: host.model ?? current?.host.model,
         ),
         lastUsed: _now(),
         label: current?.label,

@@ -96,19 +96,33 @@ class _HostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final scheme = UnaTheme.of(context).colorScheme;
+    // The same row as in the settings: an icon tile, the name with a
+    // quieter line under it, and the action behind.
     return UnaCard(
-      leading: Icon(hostIcon(host)),
-      title: Text(host.name),
-      description: Text(host.paired ? l10n.paired : host.address),
-      trailing: UnaButton(
-        onPressed: () {
-          Haptics.impact(context);
-          final connection = context.read<ConnectionBloc>();
-          // Back to the start page, which follows the connection.
-          Navigator.of(context).pop();
-          connection.add(ConnectionRequested(host));
-        },
-        child: Text(l10n.connect),
+      style: const UnaCardTheme(padding: EdgeInsets.all(8)),
+      child: UnaListTile(
+        // Paired devices in the success colours; new ones in the accent.
+        leading: UnaIconTile(
+          size: 44,
+          iconSize: 22,
+          backgroundColor: host.paired ? scheme.successMuted : null,
+          foregroundColor: host.paired ? scheme.success : null,
+          icon: PhosphorIcon(hostIcon(host)),
+        ),
+        title: Text(host.name),
+        subtitle: Text(host.paired ? l10n.paired : host.address),
+        trailing: UnaButton(
+          size: UnaButtonSize.sm,
+          onPressed: () {
+            Haptics.impact(context);
+            final connection = context.read<ConnectionBloc>();
+            // Back to the start page, which follows the connection.
+            Navigator.of(context).pop();
+            connection.add(ConnectionRequested(host));
+          },
+          child: Text(l10n.connect),
+        ),
       ),
     );
   }

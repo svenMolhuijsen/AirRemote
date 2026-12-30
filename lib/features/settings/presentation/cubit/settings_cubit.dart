@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/usecases/load_settings.dart';
 import 'package:air_remote/features/settings/domain/usecases/save_settings.dart';
@@ -39,6 +39,9 @@ class SettingsCubit extends Cubit<SettingsState> {
 
   void setAppearance(Appearance value) =>
       _update(state.settings.copyWith(appearance: value));
+
+  void setTheme(AppTheme value) =>
+      _update(state.settings.copyWith(theme: value));
 
   void setHaptics({required bool value}) =>
       _update(state.settings.copyWith(haptics: value));

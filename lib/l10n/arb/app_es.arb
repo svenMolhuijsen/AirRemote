@@ -54,7 +54,7 @@
     "seekNext": "Siguiente",
     "seekPrevious": "Anterior",
     "homeHint": "Toca para conectar · mantén para renombrar o quitar",
-    "findDevices": "Buscar dispositivos cercanos",
+    "madeInEurope": "Hecho con ❤️ en Europa 🇪🇺",
     "addDevice": "Añadir",
     "noKnownDevices": "Aún no hay dispositivos. Busca un portátil o TV cercano para empezar.",
     "renameDevice": "Renombrar",
@@ -73,5 +73,17 @@
     "visibleHint": "Elígelo en la lista Bluetooth de tu portátil o TV.",
     "visibleRefused": "El teléfono no puede ser visible ahora. Inténtalo de nuevo.",
     "connectionLostTitle": "{name} cerró la conexión",
-    "connectionLostBody": "Algunos televisores solo aceptan un teclado o ratón que encuentran ellos mismos. Haz visible este teléfono en la página de búsqueda y añádelo desde el menú Bluetooth del televisor."
+    "connectionLostBody": "Algunos televisores solo aceptan un teclado o ratón que encuentran ellos mismos. Haz visible este teléfono en la página de búsqueda y añádelo desde el menú Bluetooth del televisor.",
+    "themeTitle": "Tema",
+    "shapeSharp": "Esquinas rectas",
+    "shapeCrisp": "Esquinas nítidas",
+    "shapeRounded": "Redondeado",
+    "shapeSoft": "Suave y redondo",
+    "enterCodeTitle": "Introduce el código",
+    "enterCodeInstruction": "Escribe el código que muestra ahora tu TV.",
+    "linkWifi": "Wi-Fi",
+    "tvAppsTitle": "Apps",
+    "voiceHold": "Mantén pulsado para hablar con la TV",
+    "voiceDenied": "Micrófono no permitido",
+    "voiceUnavailable": "Esta TV no tiene voz"
 }

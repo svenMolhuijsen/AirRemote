@@ -1,4 +1,4 @@
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
 import 'package:air_remote/features/settings/domain/usecases/load_settings.dart';
@@ -118,4 +118,13 @@ void main() {
     ]);
     expect(const AppSettings().copyWith(), const AppSettings());
   });
+
+  blocTest<SettingsCubit, SettingsState>(
+    'picks a theme and saves it',
+    build: build,
+    act: (cubit) => cubit.setTheme(AppTheme.ember),
+    expect: () => const [
+      SettingsState(settings: AppSettings(theme: AppTheme.ember)),
+    ],
+  );
 }

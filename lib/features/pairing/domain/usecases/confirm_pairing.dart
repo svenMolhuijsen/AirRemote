@@ -5,5 +5,5 @@ class ConfirmPairing {
 
   final PairingRepository _repository;
 
-  Future<void> call() => _repository.confirmPairing();
+  Future<void> call({String? code}) => _repository.confirmPairing(code: code);
 }

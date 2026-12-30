@@ -29,5 +29,6 @@ void main() {
     // Non-const on purpose, as above.
     // ignore: prefer_const_constructors
     expect(IncomingConnectionsWatched(), const IncomingConnectionsWatched());
+    expect(const ConnectionCodeEntered('A').props, ['A']);
   });
 }

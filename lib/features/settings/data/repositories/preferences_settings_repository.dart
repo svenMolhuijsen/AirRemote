@@ -1,4 +1,4 @@
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +11,7 @@ class PreferencesSettingsRepository implements SettingsRepository {
   final Future<SharedPreferences> _preferences;
 
   static const _appearance = 'settings.appearance';
+  static const _theme = 'settings.theme';
   static const _haptics = 'settings.haptics';
   static const _autoReconnect = 'settings.autoReconnect';
   static const _sensitivity = 'settings.sensitivity';
@@ -39,6 +40,7 @@ class PreferencesSettingsRepository implements SettingsRepository {
       appearance:
           pick(Appearance.values, prefs.getString(_appearance)) ??
           defaults.appearance,
+      theme: pick(AppTheme.values, prefs.getString(_theme)) ?? defaults.theme,
       haptics: prefs.getBool(_haptics) ?? defaults.haptics,
       autoReconnect: prefs.getBool(_autoReconnect) ?? defaults.autoReconnect,
       sensitivity: prefs.getDouble(_sensitivity) ?? defaults.sensitivity,
@@ -50,6 +52,7 @@ class PreferencesSettingsRepository implements SettingsRepository {
   Future<void> save(AppSettings settings) async {
     final prefs = await _preferences;
     await prefs.setString(_appearance, settings.appearance.name);
+    await prefs.setString(_theme, settings.theme.name);
     await prefs.setBool(_haptics, settings.haptics);
     await prefs.setBool(_autoReconnect, settings.autoReconnect);
     await prefs.setDouble(_sensitivity, settings.sensitivity);

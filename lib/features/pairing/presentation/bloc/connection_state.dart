@@ -30,6 +30,16 @@ class ConnectionAwaitingConfirmation extends ConnectionState {
   List<Object?> get props => [host, code];
 }
 
+/// The host shows a code the user has to type in.
+class ConnectionAwaitingCode extends ConnectionState {
+  const new(this.host);
+
+  final HostDevice host;
+
+  @override
+  List<Object?> get props => [host];
+}
+
 class ConnectionEstablished extends ConnectionState {
   const new(this.host);
 

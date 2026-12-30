@@ -1,15 +1,21 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 
 abstract interface class PairingRepository {
-  /// Emits the list of nearby hosts each time it changes.
+  /// Emits the list of nearby hosts each time it changes, over Bluetooth
+  /// and the home network together.
   Stream<List<HostDevice>> scanForHosts();
 
-  /// Starts pairing. Returns the code the user compares on the laptop, or
-  /// null when there is no code to show (for example when already paired).
-  Future<String?> requestPairing(HostDevice host);
+  /// Starts pairing with [host] and says what the user has to do first.
+  Future<PairingPrompt> requestPairing(HostDevice host);
 
-  /// Completes the pairing started by [requestPairing].
-  Future<void> confirmPairing();
+  /// Completes the pairing started by [requestPairing] and opens the
+  /// connection. [code] is what the user typed for an [EnterCode].
+  Future<void> confirmPairing({String? code});
+
+  /// [host] with what the connection just opened says about it, such as
+  /// the system a TV over Wi-Fi runs.
+  HostDevice describe(HostDevice host);
 
   /// Cancels a pending pairing or closes the active connection.
   Future<void> disconnect();

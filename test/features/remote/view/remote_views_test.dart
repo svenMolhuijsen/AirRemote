@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:air_remote/core/haptics/haptic_patterns.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
@@ -39,7 +39,7 @@ void main() {
   setUp(() => mocks = Mocks());
 
   Future<void> pumpRemote(WidgetTester tester, RemoteMode mode) {
-    when(() => mocks.mode.state).thenReturn(mode);
+    when(() => mocks.mode.state).thenReturn(RemoteModeState(mode: mode));
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 
@@ -167,7 +167,6 @@ void main() {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.tap(find.text('Left click'));
       await tester.tap(find.text('Right click'));
-      await tester.pump(HapticPatterns.doubleTickGap);
 
       verify(() => mocks.pointer.click(PointerButton.left)).called(1);
       verify(() => mocks.pointer.click(PointerButton.right)).called(1);
@@ -290,6 +289,13 @@ void main() {
       verify(() => mocks.keyboard.onTextChanged('', 'hi')).called(1);
     });
 
+    testWidgets("the keyboard's Enter is Enter on the host", (tester) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
+    });
+
     testWidgets('with the keyboard closed the keys are on the page', (
       tester,
     ) async {
@@ -337,14 +343,18 @@ void main() {
     testWidgets('leaving the keyboard page puts the keyboard away', (
       tester,
     ) async {
-      final modes = StreamController<RemoteMode>();
+      final modes = StreamController<RemoteModeState>();
       addTearDown(modes.close);
-      whenListen(mocks.mode, modes.stream, initialState: RemoteMode.keyboard);
+      whenListen(
+        mocks.mode,
+        modes.stream,
+        initialState: const RemoteModeState(mode: RemoteMode.keyboard),
+      );
       await pumpRemote(tester, RemoteMode.keyboard);
       await tester.pump();
       expect(fieldFocused(tester), isTrue);
 
-      modes.add(RemoteMode.pointer);
+      modes.add(const RemoteModeState());
       await tester.pump();
       // At once, while the page is still sliding away.
       expect(fieldFocused(tester), isFalse);

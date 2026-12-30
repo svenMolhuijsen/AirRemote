@@ -258,6 +258,13 @@ class HidReportEncoder {
     // Channel Increment and Decrement: TVs and boxes; computers ignore them.
     MediaKey.channelUp => 0x9C,
     MediaKey.channelDown => 0x9D,
+    // TV menu keys: best effort over Bluetooth, where most hosts have no
+    // such menus. Over Wi-Fi a Google TV gets its own key codes.
+    MediaKey.input => 0x89, // Media Select TV
+    MediaKey.info => 0x60, // Data On Screen
+    MediaKey.guide => 0x8D, // Media Select Program Guide
+    MediaKey.settings => 0x19F, // AL Control Panel
+    MediaKey.search => 0x221, // AC Search
     MediaKey.fastForward => 0xB3,
     MediaKey.rewind => 0xB4,
   };
