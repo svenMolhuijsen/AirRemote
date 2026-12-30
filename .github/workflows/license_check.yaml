@@ -6,8 +6,6 @@ concurrency:
 
 on:
   pull_request:
-    branches:
-      - main
     paths:
       - "pubspec.yaml"
       - ".github/workflows/license_check.yaml"
