@@ -16,7 +16,7 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
           HostDevice(
             address: item['address']! as String,
             name: item['name']! as String,
-            kind: item['kind'] == 'tv' ? HostKind.tv : HostKind.computer,
+            kind: HostKind.fromName(item['kind']),
             paired: item['paired'] == true,
           ),
       ],

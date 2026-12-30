@@ -98,14 +98,18 @@ void main() {
     ) async {
       final laptop = device('Work laptop');
       final tv = device('Living room', kind: HostKind.tv);
-      when(() => mocks.known.state)
-          .thenReturn(KnownDevicesState(devices: [laptop, tv], loaded: true));
+      final phone = device('Pixel', kind: HostKind.phone);
+      when(() => mocks.known.state).thenReturn(
+        KnownDevicesState(devices: [laptop, tv, phone], loaded: true),
+      );
       when(() => mocks.connection.state).thenReturn(const ConnectionFailed());
       await tester.pumpScreen(mocks, const HomePage());
 
       expect(find.text('Connection failed. Try again.'), findsOneWidget);
       expect(find.text('Last used'), findsOneWidget);
       expect(find.text('TV'), findsOneWidget);
+      expect(find.text('Phone'), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsRegular.deviceMobile), findsOneWidget);
       final cards = tester.widgetList<UnaCard>(find.byType(UnaCard)).toList();
       expect(cards.first.selected, isTrue);
       expect(cards.last.selected, isFalse);

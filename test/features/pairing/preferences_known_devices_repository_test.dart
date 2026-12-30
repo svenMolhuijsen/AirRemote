@@ -29,6 +29,15 @@ void main() {
         host: const HostDevice(address: 'L', name: 'Laptop', paired: true),
         lastUsed: DateTime(2026, 12, 29),
       ),
+      KnownDevice(
+        host: const HostDevice(
+          address: 'P',
+          name: 'Pixel',
+          kind: HostKind.phone,
+          paired: true,
+        ),
+        lastUsed: DateTime(2026, 12, 28),
+      ),
     ];
     await PreferencesKnownDevicesRepository().save(devices);
     expect(await PreferencesKnownDevicesRepository().load(), devices);

@@ -10,6 +10,7 @@ void main() {
   final cases = <(HostKind, List<RemoteMode>, RemoteMode)>[
     (HostKind.tv, all, RemoteMode.remote),
     (HostKind.computer, all, RemoteMode.pointer),
+    (HostKind.phone, all, RemoteMode.pointer),
     // The preferred tab is hidden: the first one shown.
     (
       HostKind.tv,

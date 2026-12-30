@@ -23,11 +23,16 @@ void main() {
       (_) => Stream.value([
         {'address': 'AA', 'name': 'Laptop', 'kind': 'computer', 'paired': true},
         {'address': 'BB', 'name': 'TV', 'kind': 'tv'},
+        {'address': 'CC', 'name': 'Pixel', 'kind': 'phone'},
+        {'address': 'DD', 'name': 'Odd', 'kind': 'toaster'},
       ]),
     );
     expect(await dataSource.scan().first, [
       const HostDevice(address: 'AA', name: 'Laptop', paired: true),
       const HostDevice(address: 'BB', name: 'TV', kind: HostKind.tv),
+      const HostDevice(address: 'CC', name: 'Pixel', kind: HostKind.phone),
+      // An unknown kind falls back to a computer.
+      const HostDevice(address: 'DD', name: 'Odd'),
     ]);
     verifyInOrder([channel.prepare, channel.scan]);
   });

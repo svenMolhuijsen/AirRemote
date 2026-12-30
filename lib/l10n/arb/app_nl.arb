@@ -62,5 +62,6 @@
     "save": "Opslaan",
     "paired": "Gekoppeld",
     "kindComputer": "Computer",
-    "kindTv": "Tv"
+    "kindTv": "Tv",
+    "kindPhone": "Telefoon"
 }

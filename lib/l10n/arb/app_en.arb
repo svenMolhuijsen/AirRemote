@@ -251,5 +251,9 @@
     "kindTv": "TV",
     "@kindTv": {
         "description": "kindTv"
+    },
+    "kindPhone": "Phone",
+    "@kindPhone": {
+        "description": "kindPhone"
     }
 }

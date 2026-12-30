@@ -159,6 +159,7 @@ class _DeviceTile extends StatelessWidget {
     final kind = switch (device.host.kind) {
       HostKind.computer => l10n.kindComputer,
       HostKind.tv => l10n.kindTv,
+      HostKind.phone => l10n.kindPhone,
     };
 
     return GestureDetector(

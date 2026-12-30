@@ -62,5 +62,6 @@
     "save": "Guardar",
     "paired": "Vinculado",
     "kindComputer": "Ordenador",
-    "kindTv": "TV"
+    "kindTv": "TV",
+    "kindPhone": "Teléfono"
 }

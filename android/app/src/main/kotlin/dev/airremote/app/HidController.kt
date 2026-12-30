@@ -335,7 +335,7 @@ class HidController(
                 mapOf(
                     "address" to it.address,
                     "name" to (it.name ?: it.address),
-                    "kind" to if (it.isTv()) "tv" else "computer",
+                    "kind" to it.hostKind(),
                     "paired" to (it.bondState == BluetoothDevice.BOND_BONDED),
                 )
             },
@@ -355,11 +355,28 @@ class HidController(
     // --------------------------------------------------------------- helpers
 
     /// Laptops and desktops, and TVs, set-top boxes and displays.
-    private fun BluetoothDevice.isHost() =
-        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER || isTv()
+    private fun BluetoothDevice.isHost() = hostKind() != null
 
-    private fun BluetoothDevice.isTv() =
-        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
+    /**
+     * What a device says it is, from its Bluetooth class: "computer", "phone"
+     * or "tv", or null for anything else. Only these kinds are offered, so
+     * earbuds, speakers, car kits and watches stay out of the list.
+     */
+    private fun BluetoothDevice.hostKind(): String? =
+        when (bluetoothClass?.deviceClass) {
+            BluetoothClass.Device.COMPUTER_LAPTOP,
+            BluetoothClass.Device.COMPUTER_DESKTOP,
+            BluetoothClass.Device.COMPUTER_SERVER,
+            -> "computer"
+            BluetoothClass.Device.PHONE_SMART,
+            BluetoothClass.Device.PHONE_CELLULAR,
+            -> "phone"
+            BluetoothClass.Device.AUDIO_VIDEO_VIDEO_DISPLAY_AND_LOUDSPEAKER,
+            BluetoothClass.Device.AUDIO_VIDEO_VIDEO_MONITOR,
+            BluetoothClass.Device.AUDIO_VIDEO_SET_TOP_BOX,
+            -> "tv"
+            else -> null
+        }
 
     private fun Intent.device(): BluetoothDevice? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
