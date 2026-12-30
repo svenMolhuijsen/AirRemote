@@ -207,9 +207,10 @@ class RemoteControlPanel extends StatelessWidget {
             ],
           ),
         ),
-        // Two rockers around the playback keys need a little more room.
+        // Volume and channel sit well apart from the playback keys, so a
+        // thumb on a rocker doesn't land on play or seek.
         SizedBox(
-          width: pad + 64,
+          width: pad + 112,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
