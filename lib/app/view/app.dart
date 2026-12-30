@@ -194,10 +194,11 @@ class App extends StatelessWidget {
             final haptics = state.settings.haptics;
             return UnaApp(
               title: config.appName,
-              theme: UnaThemeData(haptics: haptics),
+              theme: UnaThemeData(haptics: haptics, motion: Motion.lively),
               darkTheme: UnaThemeData(
                 brightness: Brightness.dark,
                 haptics: haptics,
+                motion: Motion.lively,
               ),
               themeMode: switch (state.settings.appearance) {
                 Appearance.system => UnaThemeMode.system,

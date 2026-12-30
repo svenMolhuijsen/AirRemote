@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/ui/appear.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
@@ -48,10 +49,12 @@ class HomePage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (failed)
-              Text(
-                l10n.connectionFailed,
-                style: theme.textTheme.small.copyWith(
-                  color: theme.colorScheme.destructive,
+              Appear(
+                child: Text(
+                  l10n.connectionFailed,
+                  style: theme.textTheme.small.copyWith(
+                    color: theme.colorScheme.destructive,
+                  ),
                 ),
               ),
             Text(l10n.knownDevices, style: theme.textTheme.large),
@@ -66,9 +69,21 @@ class HomePage extends StatelessWidget {
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.2,
                 children: [
-                  for (final device in known.devices)
-                    _DeviceTile(device: device, last: device == known.last),
-                  _AddTile(onTap: findDevices),
+                  // The tiles arrive one after another.
+                  for (final (i, device) in known.devices.indexed)
+                    Appear(
+                      key: ValueKey(device.host.address),
+                      index: i,
+                      child: _DeviceTile(
+                        device: device,
+                        last: device == known.last,
+                      ),
+                    ),
+                  Appear(
+                    key: const ValueKey('add'),
+                    index: known.devices.length,
+                    child: _AddTile(onTap: findDevices),
+                  ),
                 ],
               ),
               Text(

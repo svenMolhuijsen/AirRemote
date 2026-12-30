@@ -278,7 +278,10 @@ class _RemoteButtonState extends State<RemoteButton> {
           scale: .9,
           child: SizedBox.square(
             dimension: widget.size,
-            child: DecoratedBox(
+            // The fill fades with the press instead of jumping.
+            child: AnimatedContainer(
+              duration: Motion.of(context).fast,
+              curve: Motion.of(context).standard,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: fill,

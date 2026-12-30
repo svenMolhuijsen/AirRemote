@@ -65,7 +65,10 @@ class GamepadKey extends StatelessWidget {
           child: SizedBox(
             width: width,
             height: height,
-            child: DecoratedBox(
+            // The fill fades with the press instead of jumping.
+            child: AnimatedContainer(
+              duration: Motion.of(context).fast,
+              curve: Motion.of(context).standard,
               decoration: BoxDecoration(
                 color: fill,
                 shape: circle ? BoxShape.circle : BoxShape.rectangle,

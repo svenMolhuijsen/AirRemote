@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/ui/appear.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
@@ -60,7 +61,12 @@ class _ScanPageState extends State<ScanPage> {
               // stays, also once devices turn up.
               ScanRadar(label: l10n.scanning),
               if (scan case HostScanSuccess(:final hosts))
-                for (final host in hosts) _HostCard(host: host),
+                for (final host in hosts)
+                  // Each device arrives once, when it is first found.
+                  Appear(
+                    key: ValueKey(host.address),
+                    child: _HostCard(host: host),
+                  ),
             ],
             Text(l10n.scanHint, style: theme.textTheme.muted),
           ],
