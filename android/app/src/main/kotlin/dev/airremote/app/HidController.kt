@@ -42,6 +42,8 @@ class HidController(
         /** How long the phone stays visible to laptops looking for it. */
         const val VISIBLE_SECONDS = 120
         private const val CONNECT_TIMEOUT_MS = 15_000L
+        private val A2DP_SOURCE: java.util.UUID =
+            java.util.UUID.fromString("0000110A-0000-1000-8000-00805F9B34FB")
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -460,8 +462,18 @@ class HidController(
             BluetoothClass.Device.AUDIO_VIDEO_VIDEO_MONITOR,
             BluetoothClass.Device.AUDIO_VIDEO_SET_TOP_BOX,
             -> "tv"
-            else -> null
+            // Some Google TV and Android TV boxes report a wrong audio class
+            // (car audio, for one). One that sends audio is a player, not
+            // earbuds, a speaker or a car kit, which only receive it.
+            else -> if (isAudioVideo() && sendsAudio()) "tv" else null
         }
+
+    private fun BluetoothDevice.isAudioVideo() =
+        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
+
+    /** Whether the device's known services include A2DP Source (0x110A). */
+    private fun BluetoothDevice.sendsAudio() =
+        uuids?.any { it.uuid == A2DP_SOURCE } == true
 
     private fun Intent.device(): BluetoothDevice? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
