@@ -13,7 +13,11 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
     yield* _channel.scan().map(
       (items) => [
         for (final item in items)
-          HostDevice(address: item['address']!, name: item['name']!),
+          HostDevice(
+            address: item['address']!,
+            name: item['name']!,
+            kind: item['kind'] == 'tv' ? HostKind.tv : HostKind.computer,
+          ),
       ],
     );
   }

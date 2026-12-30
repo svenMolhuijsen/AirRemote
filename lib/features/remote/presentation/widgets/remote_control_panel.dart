@@ -12,7 +12,8 @@ import 'package:una/una.dart';
 ///
 /// The D-pad sends the arrow keys, OK is Enter and Back is Escape, which
 /// work in video players, slides and menus. The media keys are HID
-/// consumer controls, so they act like a keyboard's media keys.
+/// consumer controls, so they act like a keyboard's media keys; volume
+/// repeats while held.
 class RemoteControlPanel extends StatelessWidget {
   const new({super.key});
 
@@ -95,6 +96,15 @@ class RemoteControlPanel extends StatelessWidget {
       child: Icon(icon, size: size * .4),
     );
 
+    // Volume repeats while held, like a real remote.
+    Widget volumeKey(IconData icon, MediaKey key) => RemoteButton(
+      size: 64,
+      semanticLabel: key.name,
+      onHoldStart: () => media.hold(key),
+      onHoldEnd: media.release,
+      child: Icon(icon, size: 26),
+    );
+
     final volume = DecoratedBox(
       decoration: BoxDecoration(
         color: scheme.muted,
@@ -107,13 +117,13 @@ class RemoteControlPanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            mediaKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
+            volumeKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
             Icon(
               PhosphorIconsRegular.speakerHigh,
               size: 18,
               color: scheme.mutedForeground,
             ),
-            mediaKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
+            volumeKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
           ],
         ),
       ),
@@ -179,15 +189,19 @@ class RemoteControlPanel extends StatelessWidget {
 /// [onPressed] when the finger lifts on it. A cancelled touch does nothing.
 class RemoteButton extends StatefulWidget {
   const new({
-    required this.onPressed,
     required this.child,
     required this.size,
+    this.onPressed,
+    this.onHoldStart,
+    this.onHoldEnd,
     this.primary = false,
     this.semanticLabel,
     super.key,
   });
 
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
+  final VoidCallback? onHoldStart;
+  final VoidCallback? onHoldEnd;
   final Widget child;
   final double size;
   final bool primary;
@@ -218,12 +232,17 @@ class _RemoteButtonState extends State<RemoteButton> {
       onPointerDown: (_) {
         Haptics.selection(context);
         setState(() => _down = true);
+        widget.onHoldStart?.call();
       },
       onPointerUp: (_) {
         setState(() => _down = false);
-        widget.onPressed();
+        widget.onHoldEnd?.call();
+        widget.onPressed?.call();
       },
-      onPointerCancel: (_) => setState(() => _down = false),
+      onPointerCancel: (_) {
+        setState(() => _down = false);
+        widget.onHoldEnd?.call();
+      },
       child: Semantics(
         button: true,
         label: widget.semanticLabel,

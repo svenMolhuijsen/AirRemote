@@ -1,5 +1,6 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/view/host_icon.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -32,7 +33,7 @@ class PairedLaptopsPage extends StatelessWidget {
             else
               for (final HostDevice host in hosts)
                 UnaCard(
-                  leading: const Icon(PhosphorIconsRegular.laptop),
+                  leading: Icon(hostIcon(host)),
                   title: Text(host.name),
                   description: Text(host.address),
                 ),

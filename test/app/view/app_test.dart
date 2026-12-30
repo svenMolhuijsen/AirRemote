@@ -1,8 +1,10 @@
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:una/una.dart';
 
 import '../../helpers/helpers.dart';
 
@@ -16,6 +18,30 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
+    });
+
+    testWidgets('a TV starts on the remote', (tester) async {
+      const tv = HostDevice(address: 'TV', name: 'TV', kind: HostKind.tv);
+      final pairing = MockPairingRepository();
+      when(pairing.scanForHosts).thenAnswer((_) => Stream.value([tv]));
+      when(() => pairing.requestPairing(tv)).thenAnswer((_) async => null);
+      when(pairing.confirmPairing).thenAnswer((_) async {});
+      when(pairing.pairedHosts).thenAnswer((_) async => [tv]);
+
+      await tester.pumpWidget(
+        App(
+          config: const AppConfig(flavor: Flavor.staging),
+          pairingRepository: pairing,
+          remoteInputRepository: MockRemoteInputRepository(),
+          motionRepository: MockMotionRepository(),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 600));
+      expect(find.text('OK'), findsOneWidget);
     });
 
     testWidgets('staging flavor scans through the HID channel', (tester) async {
@@ -72,15 +98,15 @@ void main() {
       expect(find.byType(RemotePage), findsOneWidget);
 
       // Opening each mode creates its cubit.
-      await tester.tap(find.text('Gamepad'));
+      await tester.tap(modeTab(PhosphorIconsRegular.gameController));
       await tester.pump();
       await tester.pump(slide);
       expect(find.text('LB'), findsOneWidget);
-      await tester.tap(find.text('Remote'));
+      await tester.tap(modeTab(PhosphorIconsRegular.television));
       await tester.pump();
       await tester.pump(slide);
       expect(find.text('OK'), findsOneWidget);
-      await tester.tap(find.text('Keyboard'));
+      await tester.tap(modeTab(PhosphorIconsRegular.keyboard));
       await tester.pump();
       await tester.pump(slide);
       expect(find.text('Esc'), findsOneWidget);

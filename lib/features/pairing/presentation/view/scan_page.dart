@@ -1,6 +1,7 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/view/host_icon.dart';
 import 'package:air_remote/features/pairing/presentation/view/paired_laptops_page.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
@@ -73,7 +74,10 @@ class _Scanning extends StatelessWidget {
   Widget build(BuildContext context) {
     return UnaRow(
       gap: GapSize.sm,
-      children: [const UnaSpinner(size: 16), Text(label)],
+      children: [
+        const UnaSpinner(size: 16),
+        Flexible(child: Text(label)),
+      ],
     );
   }
 }
@@ -86,7 +90,7 @@ class _HostCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return UnaCard(
-      leading: const Icon(PhosphorIconsRegular.laptop),
+      leading: Icon(hostIcon(host)),
       title: Text(host.name),
       description: Text(host.address),
       trailing: UnaButton(

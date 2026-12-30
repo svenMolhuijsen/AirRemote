@@ -49,8 +49,6 @@ void main() {
       PhosphorIconsFill.playPause: MediaKey.playPause,
       PhosphorIconsFill.skipForward: MediaKey.next,
       PhosphorIconsFill.skipBack: MediaKey.previous,
-      PhosphorIconsBold.plus: MediaKey.volumeUp,
-      PhosphorIconsBold.minus: MediaKey.volumeDown,
       PhosphorIconsBold.speakerSlash: MediaKey.mute,
     };
     for (final MapEntry(key: icon, value: key) in keys.entries) {
@@ -66,6 +64,24 @@ void main() {
     );
     await touch.cancel();
     await tester.pump();
+    verifyNever(() => mocks.media.press(any<MediaKey>()));
+  });
+
+  testWidgets('volume repeats while held and stops on release', (tester) async {
+    await pumpRemote(tester);
+    final up = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsBold.plus)),
+    );
+    verify(() => mocks.media.hold(MediaKey.volumeUp)).called(1);
+    await up.up();
+    verify(mocks.media.release).called(1);
+
+    final down = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsBold.minus)),
+    );
+    verify(() => mocks.media.hold(MediaKey.volumeDown)).called(1);
+    await down.cancel();
+    verify(mocks.media.release).called(1);
     verifyNever(() => mocks.media.press(any<MediaKey>()));
   });
 }

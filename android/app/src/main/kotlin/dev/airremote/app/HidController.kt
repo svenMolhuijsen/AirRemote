@@ -56,7 +56,7 @@ class HidController(
     private var pendingConnect: MethodChannel.Result? = null
 
     private var scanSink: EventChannel.EventSink? = null
-    private val found = linkedMapOf<String, String>()
+    private val found = linkedMapOf<String, BluetoothDevice>()
     private var pairingReceiverRegistered = false
 
     private val sdp = BluetoothHidDeviceAppSdpSettings(
@@ -298,8 +298,8 @@ class HidController(
     private val scanReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val device = intent.device() ?: return
-            if (!device.isComputer()) return
-            found[device.address] = device.name ?: device.address
+            if (!device.isHost()) return
+            found[device.address] = device
             emitScan()
         }
     }
@@ -307,8 +307,8 @@ class HidController(
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
         scanSink = events
         found.clear()
-        adapter?.bondedDevices?.filter { it.isComputer() }?.forEach {
-            found[it.address] = it.name ?: it.address
+        adapter?.bondedDevices?.filter { it.isHost() }?.forEach {
+            found[it.address] = it
         }
         emitScan()
         activity.registerSystemReceiver(scanReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
@@ -322,7 +322,15 @@ class HidController(
     }
 
     private fun emitScan() {
-        scanSink?.success(found.map { mapOf("address" to it.key, "name" to it.value) })
+        scanSink?.success(
+            found.values.map {
+                mapOf(
+                    "address" to it.address,
+                    "name" to (it.name ?: it.address),
+                    "kind" to if (it.isTv()) "tv" else "computer",
+                )
+            },
+        )
     }
 
     fun dispose() {
@@ -337,8 +345,12 @@ class HidController(
 
     // --------------------------------------------------------------- helpers
 
-    private fun BluetoothDevice.isComputer() =
-        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER
+    /// Laptops and desktops, and TVs, set-top boxes and displays.
+    private fun BluetoothDevice.isHost() =
+        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.COMPUTER || isTv()
+
+    private fun BluetoothDevice.isTv() =
+        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
 
     private fun Intent.device(): BluetoothDevice? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

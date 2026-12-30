@@ -1,14 +1,14 @@
 {
     "@@locale": "en",
-    "pairingTitle": "Pair with your laptop",
+    "pairingTitle": "Pair with a laptop or TV",
     "@pairingTitle": {
         "description": "pairingTitle"
     },
-    "pairingDescription": "Choose a laptop to control over Bluetooth.",
+    "pairingDescription": "Choose a laptop or TV to control over Bluetooth.",
     "@pairingDescription": {
         "description": "pairingDescription"
     },
-    "scanning": "Scanning for laptops…",
+    "scanning": "Scanning for laptops and TVs…",
     "@scanning": {
         "description": "scanning"
     },
@@ -16,7 +16,7 @@
     "@scanFailed": {
         "description": "scanFailed"
     },
-    "noHostsFound": "No laptops found nearby.",
+    "noHostsFound": "No laptops or TVs found nearby.",
     "@noHostsFound": {
         "description": "noHostsFound"
     },
@@ -28,7 +28,7 @@
     "@disconnect": {
         "description": "disconnect"
     },
-    "scanHint": "Can't find your laptop? Turn on Bluetooth pairing on it.",
+    "scanHint": "Can't find it? Turn on Bluetooth pairing on the laptop or TV.",
     "@scanHint": {
         "description": "scanHint"
     },
@@ -92,15 +92,15 @@
     "@keyboardPlaceholder": {
         "description": "keyboardPlaceholder"
     },
-    "laptopsTitle": "Paired laptops",
+    "laptopsTitle": "Paired devices",
     "@laptopsTitle": {
         "description": "laptopsTitle"
     },
-    "noPairedLaptops": "No paired laptops yet.",
+    "noPairedLaptops": "No paired devices yet.",
     "@noPairedLaptops": {
         "description": "noPairedLaptops"
     },
-    "pairNewLaptop": "Pair a new laptop",
+    "pairNewLaptop": "Pair a new device",
     "@pairNewLaptop": {
         "description": "pairNewLaptop"
     },

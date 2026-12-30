@@ -135,31 +135,33 @@ class _RemotePageState extends State<RemotePage> {
                     tabs: [
                       UnaTab(
                         value: RemoteMode.gamepad,
-                        leading: const PhosphorIcon(
+                        semanticLabel: l10n.modeGamepad,
+                        tooltip: l10n.modeGamepad,
+                        child: const PhosphorIcon(
                           PhosphorIconsRegular.gameController,
                         ),
-                        child: Text(l10n.modeGamepad),
                       ),
                       UnaTab(
                         value: RemoteMode.remote,
-                        leading: const PhosphorIcon(
+                        semanticLabel: l10n.modeRemote,
+                        tooltip: l10n.modeRemote,
+                        child: const PhosphorIcon(
                           PhosphorIconsRegular.television,
                         ),
-                        child: Text(l10n.modeRemote),
                       ),
                       UnaTab(
                         value: RemoteMode.pointer,
-                        leading: const PhosphorIcon(
-                          PhosphorIconsRegular.cursor,
-                        ),
-                        child: Text(l10n.modePointer),
+                        semanticLabel: l10n.modePointer,
+                        tooltip: l10n.modePointer,
+                        child: const PhosphorIcon(PhosphorIconsRegular.cursor),
                       ),
                       UnaTab(
                         value: RemoteMode.keyboard,
-                        leading: const PhosphorIcon(
+                        semanticLabel: l10n.modeKeyboard,
+                        tooltip: l10n.modeKeyboard,
+                        child: const PhosphorIcon(
                           PhosphorIconsRegular.keyboard,
                         ),
-                        child: Text(l10n.modeKeyboard),
                       ),
                     ],
                   ),

@@ -21,11 +21,13 @@ void main() {
   test('prepares Bluetooth before scanning and maps devices', () async {
     when(channel.scan).thenAnswer(
       (_) => Stream.value([
-        {'address': 'AA', 'name': 'Laptop'},
+        {'address': 'AA', 'name': 'Laptop', 'kind': 'computer'},
+        {'address': 'BB', 'name': 'TV', 'kind': 'tv'},
       ]),
     );
     expect(await dataSource.scan().first, [
       const HostDevice(address: 'AA', name: 'Laptop'),
+      const HostDevice(address: 'BB', name: 'TV', kind: HostKind.tv),
     ]);
     verifyInOrder([channel.prepare, channel.scan]);
   });

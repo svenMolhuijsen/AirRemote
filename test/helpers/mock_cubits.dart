@@ -89,6 +89,12 @@ class Mocks {
   );
 }
 
+/// The tab of the mode bar that shows [icon].
+Finder modeTab(IconData icon) => find.descendant(
+  of: find.byType(UnaTabBar<RemoteMode>),
+  matching: find.byIcon(icon),
+);
+
 extension PumpScreen on WidgetTester {
   /// Pumps [screen] at phone size with all cubits provided by [mocks].
   Future<void> pumpScreen(

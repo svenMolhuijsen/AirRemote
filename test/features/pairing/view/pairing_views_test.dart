@@ -24,7 +24,7 @@ void main() {
     testWidgets('shows progress while scanning', (tester) async {
       when(() => mocks.scan.state).thenReturn(const HostScanInProgress());
       await tester.pumpScreen(mocks, const ScanPage());
-      expect(find.text('Scanning for laptops…'), findsOneWidget);
+      expect(find.text('Scanning for laptops and TVs…'), findsOneWidget);
     });
 
     testWidgets('shows a failed scan', (tester) async {
@@ -39,7 +39,7 @@ void main() {
     testWidgets('shows that nothing was found', (tester) async {
       when(() => mocks.scan.state).thenReturn(const HostScanSuccess([]));
       await tester.pumpScreen(mocks, const ScanPage());
-      expect(find.text('No laptops found nearby.'), findsOneWidget);
+      expect(find.text('No laptops or TVs found nearby.'), findsOneWidget);
     });
 
     testWidgets('connects to a found laptop', (tester) async {
@@ -84,7 +84,7 @@ void main() {
   group('PairedLaptopsPage', () {
     testWidgets('shows an empty list', (tester) async {
       await tester.pumpScreen(mocks, const PairedLaptopsPage());
-      expect(find.text('No paired laptops yet.'), findsOneWidget);
+      expect(find.text('No paired devices yet.'), findsOneWidget);
     });
 
     testWidgets('lists laptops and toggles auto-reconnect', (tester) async {
@@ -100,7 +100,7 @@ void main() {
       await tester.pumpScreen(mocks, const ScanPage());
       await tester.tap(find.byIcon(PhosphorIconsRegular.laptop));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Pair a new laptop'));
+      await tester.tap(find.text('Pair a new device'));
       // The scan spinner keeps animating, so pump a fixed time.
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));

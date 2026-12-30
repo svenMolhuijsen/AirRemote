@@ -42,7 +42,7 @@ void main() {
   testWidgets('switches modes and disconnects', (tester) async {
     await pumpRemote(tester, RemoteMode.pointer);
 
-    await tester.tap(find.text('Gamepad'));
+    await tester.tap(modeTab(PhosphorIconsRegular.gameController));
     verify(() => mocks.mode.select(RemoteMode.gamepad)).called(1);
 
     await tester.tap(find.byIcon(PhosphorIconsRegular.power));

@@ -6,6 +6,7 @@ import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
@@ -20,6 +21,7 @@ import 'package:air_remote/features/remote/data/datasources/platform_hid_transpo
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
+import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_gamepad_input.dart';
@@ -119,8 +121,13 @@ class App extends StatelessWidget {
       ],
       child: BlocListener<ConnectionBloc, ConnectionState>(
         listenWhen: (_, current) => current is ConnectionEstablished,
-        listener: (context, _) {
+        listener: (context, state) {
           unawaited(context.read<PairedHostsCubit>().load());
+          // A TV starts on the remote, a computer on the mouse.
+          final host = (state as ConnectionEstablished).host;
+          context.read<RemoteModeCubit>().select(
+            host.kind == HostKind.tv ? RemoteMode.remote : RemoteMode.pointer,
+          );
         },
         child: UnaApp(
           title: config.appName,

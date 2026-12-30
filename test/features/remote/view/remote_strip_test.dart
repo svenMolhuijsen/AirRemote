@@ -86,7 +86,7 @@ void main() {
 
   testWidgets('a tap on the bar is no drag', (tester) async {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
-    await tester.tap(find.text('Keyboard'));
+    await tester.tap(modeTab(PhosphorIconsRegular.keyboard));
     await tester.pump();
     verify(() => mocks.mode.select(RemoteMode.keyboard)).called(1);
     // Nothing moved the strip by hand: it waits for the cubit.
