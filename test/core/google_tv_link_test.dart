@@ -14,6 +14,8 @@ class _MockPairing extends Mock implements GoogleTvPairing;
 
 class _MockSession extends Mock implements GoogleTvSession;
 
+class _MockVoice extends Mock implements GoogleTvVoice;
+
 void main() {
   const host = '192.168.1.20';
   late _MockClient client;
@@ -51,6 +53,7 @@ void main() {
     when(() => pairing.cancel()).thenAnswer((_) async {});
     when(() => session.ended).thenAnswer((_) => ended.future);
     when(() => session.close()).thenAnswer((_) async {});
+    when(() => session.typing).thenAnswer((_) => const Stream.empty());
     link = GoogleTvLink(client: client, store: store);
   });
 
@@ -70,9 +73,11 @@ void main() {
 
     link
       ..press(19)
-      ..type('hi');
+      ..type('hi')
+      ..openLink('https://www.youtube.com');
     verify(() => session.press(19)).called(1);
     verify(() => session.type('hi')).called(1);
+    verify(() => session.openLink('https://www.youtube.com')).called(1);
   });
 
   test('a TV paired before connects without a code', () async {
@@ -135,6 +140,7 @@ void main() {
     await link.open(host);
     final second = _MockSession();
     when(() => second.ended).thenAnswer((_) => Completer<bool>().future);
+    when(() => second.typing).thenAnswer((_) => const Stream.empty());
     when(
       () => client.connect(
         any(),
@@ -162,5 +168,29 @@ void main() {
     // Keys without a session go nowhere.
     link.press(3);
     verifyNever(() => session.press(any()));
+  });
+
+  test('typing and voice come from the open session', () async {
+    final voice = _MockVoice();
+    when(() => store.fingerprint(host)).thenAnswer((_) async => 'FP');
+    when(() => session.startVoice()).thenAnswer((_) async => voice);
+    when(() => session.typing).thenAnswer((_) => Stream.value(true));
+    final typing = <bool>[];
+    link.typing.listen(typing.add);
+    expect(await link.startVoice(), isNull);
+    await link.open(host);
+    await Future<void>.delayed(Duration.zero);
+    expect(typing, [true]);
+    expect(await link.startVoice(), voice);
+  });
+
+  test('what the TV says about itself comes from the open session', () async {
+    const info = GoogleTvInfo(vendor: 'Google', model: 'Chromecast');
+    when(() => store.fingerprint(host)).thenAnswer((_) async => 'FP');
+    when(() => session.info).thenReturn(info);
+    expect(link.info, isNull);
+    await link.open(host);
+    expect(link.info, info);
+    expect(link.info, isNot(const GoogleTvInfo(vendor: 'Sony')));
   });
 }

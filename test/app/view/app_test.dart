@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/flavor.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:flutter/widgets.dart';
@@ -31,7 +31,7 @@ void main() {
         const App(config: AppConfig(flavor: Flavor.development)),
       );
       await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Connect'));
@@ -81,7 +81,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Real laptop'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Test laptop'), findsOneWidget);
@@ -227,6 +227,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(UnaTabBar<RemoteMode>), findsOneWidget);
+      // The apps sheet lists the known apps.
+      await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
+      await tester.pumpAndSettle();
+      expect(find.text('YouTube'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
 
       // Hiding the keyboard leaves one tab: no bar any more.
       tester

@@ -31,12 +31,19 @@ class KeyboardCubit extends Cubit<Set<KeyModifier>> {
     emit(const {});
   }
 
-  void holdKey(SpecialKey key) {
+  /// Holds [key]; [onRepeat] runs with each repeated press, so the finger
+  /// feels every step it moves.
+  void holdKey(SpecialKey key, {void Function()? onRepeat}) {
     _repeat?.cancel();
     pressKey(key);
-    _repeat = Timer(repeatDelay, () {
+    void repeat() {
       pressKey(key);
-      _repeat = Timer.periodic(repeatInterval, (_) => pressKey(key));
+      onRepeat?.call();
+    }
+
+    _repeat = Timer(repeatDelay, () {
+      repeat();
+      _repeat = Timer.periodic(repeatInterval, (_) => repeat());
     });
   }
 

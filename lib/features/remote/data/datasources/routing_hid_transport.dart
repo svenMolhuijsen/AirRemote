@@ -49,4 +49,7 @@ class RoutingHidTransport implements HidTransport {
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) =>
       _current.pressKey(key, modifiers);
+
+  @override
+  Future<void> openLink(String link) => _current.openLink(link);
 }

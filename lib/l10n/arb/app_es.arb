@@ -54,7 +54,7 @@
     "seekNext": "Siguiente",
     "seekPrevious": "Anterior",
     "homeHint": "Toca para conectar · mantén para renombrar o quitar",
-    "findDevices": "Buscar dispositivos cercanos",
+    "madeInEurope": "Hecho con ❤️ en Europa 🇪🇺",
     "addDevice": "Añadir",
     "noKnownDevices": "Aún no hay dispositivos. Busca un portátil o TV cercano para empezar.",
     "renameDevice": "Renombrar",
@@ -81,5 +81,9 @@
     "shapeSoft": "Suave y redondo",
     "enterCodeTitle": "Introduce el código",
     "enterCodeInstruction": "Escribe el código que muestra ahora tu TV.",
-    "linkWifi": "Wi-Fi"
+    "linkWifi": "Wi-Fi",
+    "tvAppsTitle": "Apps",
+    "voiceHold": "Mantén pulsado para hablar con la TV",
+    "voiceDenied": "Micrófono no permitido",
+    "voiceUnavailable": "Esta TV no tiene voz"
 }

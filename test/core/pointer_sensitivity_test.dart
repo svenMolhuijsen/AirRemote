@@ -1,4 +1,4 @@
-import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
+import 'package:air_remote/core/input/pointer_sensitivity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

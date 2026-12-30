@@ -41,4 +41,8 @@ class FakeHidTransport implements HidTransport {
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) async =>
       log('key ${key.name} + ${modifiers.map((m) => m.name).join('+')}');
+
+  /// A Bluetooth keyboard and mouse have no apps to open.
+  @override
+  Future<void> openLink(String link) async {}
 }
