@@ -82,6 +82,7 @@ class _PointerPanelState extends State<PointerPanel> {
       children: [
         Expanded(
           child: TouchSurface(
+            dots: true,
             // A fading light follows the finger.
             child: FingerTrail(
               child: Listener(
