@@ -7,6 +7,7 @@ import 'package:air_remote/features/remote/presentation/gestures/pointer_gesture
 import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';
 import 'package:air_remote/features/remote/presentation/widgets/finger_trail.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
+import 'package:air_remote/features/remote/presentation/widgets/pointer_pad_hint.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -89,34 +90,10 @@ class _PointerPanelState extends State<PointerPanel> {
                 onPointerMove: (e) => _gestures.move(e.pointer, e.position),
                 onPointerUp: (e) => _gestures.up(e.pointer),
                 onPointerCancel: (e) => _gestures.cancel(e.pointer),
-                child: Center(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: UnaColumn(
-                      gap: GapSize.sm,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          PhosphorIconsRegular.cursor,
-                          size: 40,
-                          color: state.gyroActive
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.mutedForeground,
-                        ),
-                        Text(
-                          _gestures.selecting
-                              ? l10n.selecting
-                              : prefs.gyroEnabled
-                              ? l10n.pointerHint
-                              : l10n.pointerHintNoGyro,
-                          textAlign: TextAlign.center,
-                          style: _gestures.selecting
-                              ? theme.textTheme.large
-                              : theme.textTheme.muted,
-                        ),
-                      ],
-                    ),
-                  ),
+                child: PointerPadHint(
+                  selecting: _gestures.selecting,
+                  gyroEnabled: prefs.gyroEnabled,
+                  gyroActive: state.gyroActive,
                 ),
               ),
             ),
