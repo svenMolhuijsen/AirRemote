@@ -1,14 +1,4 @@
-/// What happened when the user started talking.
-enum VoiceStart {
-  /// The TV listens to the phone's microphone.
-  listening,
-
-  /// The user did not allow the microphone.
-  denied,
-
-  /// The TV has no voice search, or no TV is connected over Wi-Fi.
-  unavailable,
-}
+import 'package:air_remote/features/remote/domain/entities/voice_start.dart';
 
 /// Speaks to the TV's voice search through the phone's microphone.
 abstract interface class VoiceRepository {

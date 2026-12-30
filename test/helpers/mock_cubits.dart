@@ -1,4 +1,5 @@
 import 'package:air_remote/core/input/remote_mode.dart';
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
@@ -23,6 +24,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:una/una.dart';
 
+import 'fakes.dart';
+
 class MockHostScanCubit extends MockCubit<HostScanState>
     implements HostScanCubit;
 
@@ -38,7 +41,7 @@ class MockVisibilityCubit extends MockCubit<VisibilityState>
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;
 
-class MockRemoteModeCubit extends MockCubit<RemoteMode>
+class MockRemoteModeCubit extends MockCubit<RemoteModeState>
     implements RemoteModeCubit;
 
 class MockPointerCubit extends MockCubit<PointerState> implements PointerCubit;
@@ -64,11 +67,15 @@ class Mocks {
     when(scan.startScan).thenAnswer((_) async {});
     when(scan.stopScan).thenAnswer((_) async {});
     when(() => known.state).thenReturn(const KnownDevicesState());
+    registerFallbackValue(testHost);
+    when(() => known.nameOf(any())).thenAnswer(
+      (call) => (call.positionalArguments.single as HostDevice).title,
+    );
     when(() => connection.state).thenReturn(const ConnectionIdle());
     when(() => visibility.state).thenReturn(const VisibilityState());
     when(visibility.makeVisible).thenAnswer((_) async {});
     when(() => settings.state).thenReturn(const SettingsState());
-    when(() => mode.state).thenReturn(RemoteMode.pointer);
+    when(() => mode.state).thenReturn(const RemoteModeState());
     when(() => pointer.state).thenReturn(const PointerState());
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});
