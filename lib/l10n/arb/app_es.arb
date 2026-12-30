@@ -81,5 +81,11 @@
     "shapeSoft": "Suave y redondo",
     "enterCodeTitle": "Introduce el código",
     "enterCodeInstruction": "Escribe el código que muestra ahora tu TV.",
-    "linkWifi": "Wi-Fi"
+    "linkWifi": "Wi-Fi",
+    "tvAppsTitle": "Apps",
+    "tvAppsHint": "Las apps que abras en la TV también aparecen aquí.",
+    "tvAppViaStore": "{name} (vía Play Store)",
+    "voiceHold": "Mantén pulsado para hablar con la TV",
+    "voiceDenied": "Micrófono no permitido",
+    "voiceUnavailable": "Esta TV no tiene voz"
 }

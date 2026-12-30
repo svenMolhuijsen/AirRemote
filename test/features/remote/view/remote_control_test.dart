@@ -4,6 +4,7 @@ import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,7 +132,7 @@ void main() {
     verify(mocks.seek.end).called(1);
   });
 
-  testWidgets('a Google TV gets app buttons; Bluetooth hosts do not', (
+  testWidgets('a Google TV gets apps and talk; Bluetooth hosts do not', (
     tester,
   ) async {
     await pumpRemote(tester);
@@ -143,7 +144,35 @@ void main() {
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
     );
+    // The Apps button opens a sheet with the TV's apps.
+    await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
+    await tester.pumpAndSettle();
+    expect(find.text('Plexapp (via Play Store)'), findsOneWidget);
     await tester.tap(find.text('Netflix'));
+    await tester.pumpAndSettle();
     verify(() => mocks.media.openApp(TvApp.netflix)).called(1);
+
+    // Holding the mic talks to the TV; letting go sends it.
+    final mic = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsBold.microphone)),
+    );
+    verify(mocks.voice.hold).called(1);
+    await mic.up();
+    verify(mocks.voice.release).called(1);
   });
+
+  for (final (state, text) in [
+    (VoiceState.denied, 'Microphone not allowed'),
+    (VoiceState.unavailable, 'No voice search on this TV'),
+  ]) {
+    testWidgets('the mic says when ${state.name}', (tester) async {
+      when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+      when(() => mocks.voice.state).thenReturn(state);
+      await tester.pumpScreen(
+        mocks,
+        const RemotePage(hostName: 'TV', link: HostLink.wifi),
+      );
+      expect(find.text(text), findsOneWidget);
+    });
+  }
 }

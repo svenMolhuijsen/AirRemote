@@ -14,6 +14,8 @@ class _MockPairing extends Mock implements GoogleTvPairing;
 
 class _MockSession extends Mock implements GoogleTvSession;
 
+class _MockVoice extends Mock implements GoogleTvVoice;
+
 void main() {
   const host = '192.168.1.20';
   late _MockClient client;
@@ -51,6 +53,7 @@ void main() {
     when(() => pairing.cancel()).thenAnswer((_) async {});
     when(() => session.ended).thenAnswer((_) => ended.future);
     when(() => session.close()).thenAnswer((_) async {});
+    when(() => session.apps).thenAnswer((_) => const Stream.empty());
     link = GoogleTvLink(client: client, store: store);
   });
 
@@ -137,6 +140,7 @@ void main() {
     await link.open(host);
     final second = _MockSession();
     when(() => second.ended).thenAnswer((_) => Completer<bool>().future);
+    when(() => second.apps).thenAnswer((_) => const Stream.empty());
     when(
       () => client.connect(
         any(),
@@ -164,5 +168,20 @@ void main() {
     // Keys without a session go nowhere.
     link.press(3);
     verifyNever(() => session.press(any()));
+  });
+
+  test('apps in front and voice come from the open session', () async {
+    final voice = _MockVoice();
+    when(() => store.fingerprint(host)).thenAnswer((_) async => 'FP');
+    when(() => session.apps)
+        .thenAnswer((_) => Stream.value('com.netflix.ninja'));
+    when(() => session.startVoice()).thenAnswer((_) async => voice);
+    expect(await link.startVoice(), isNull);
+    final apps = <String>[];
+    link.foregroundApps.listen(apps.add);
+    await link.open(host);
+    await Future<void>.delayed(Duration.zero);
+    expect(apps, ['com.netflix.ninja']);
+    expect(await link.startVoice(), voice);
   });
 }

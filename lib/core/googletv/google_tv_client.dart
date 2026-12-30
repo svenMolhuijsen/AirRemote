@@ -47,6 +47,18 @@ abstract interface class GoogleTvPairing {
   Future<void> cancel();
 }
 
+/// Audio going to the TV's voice search.
+abstract interface class GoogleTvVoice {
+  /// The audio format the TV takes: 16-bit little-endian PCM, mono.
+  static const sampleRate = 8000;
+
+  /// Adds recorded [pcm] in that format.
+  Future<void> add(List<int> pcm);
+
+  /// Sends the rest; the TV answers on its screen.
+  Future<void> close();
+}
+
 /// An open remote session.
 abstract interface class GoogleTvSession {
   /// Presses and releases the Android key with [code].
@@ -57,6 +69,13 @@ abstract interface class GoogleTvSession {
 
   /// Opens [link] in the TV app that handles it.
   void openLink(String link);
+
+  /// The package of each app that comes to the front on the TV.
+  Stream<String> get apps;
+
+  /// Opens the TV's voice search and returns the session to feed it
+  /// audio. Throws when the TV has no voice search.
+  Future<GoogleTvVoice> startVoice();
 
   /// Completes when the session ends: true when the TV ended it, false
   /// after [close].

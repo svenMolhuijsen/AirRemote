@@ -6,7 +6,8 @@ import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/remote_rocker.dart';
 import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
-import 'package:air_remote/features/remote/presentation/widgets/tv_app_strip.dart';
+import 'package:air_remote/features/remote/presentation/widgets/tv_apps_sheet.dart';
+import 'package:air_remote/features/remote/presentation/widgets/voice_button.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -155,7 +156,16 @@ class RemoteControlPanel extends StatelessWidget {
                 MediaKey.input,
                 size: 48,
               ),
-              mediaKey(PhosphorIconsBold.microphone, MediaKey.search, size: 48),
+              // Over Wi-Fi the TV hears the phone while the mic is held;
+              // over Bluetooth it presses Search.
+              if (apps)
+                const VoiceButton()
+              else
+                mediaKey(
+                  PhosphorIconsBold.microphone,
+                  MediaKey.search,
+                  size: 48,
+                ),
               mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
             ],
           ),
@@ -191,6 +201,15 @@ class RemoteControlPanel extends StatelessWidget {
               mediaKey(PhosphorIconsBold.info, MediaKey.info, size: 48),
               mediaKey(PhosphorIconsBold.listBullets, MediaKey.guide, size: 48),
               mediaKey(PhosphorIconsBold.gear, MediaKey.settings, size: 48),
+              if (apps)
+                TvAppsButton(
+                  child: (open) => RemoteButton(
+                    size: 48,
+                    semanticLabel: l10n.tvAppsTitle,
+                    onPressed: open,
+                    child: const Icon(PhosphorIconsBold.squaresFour, size: 20),
+                  ),
+                ),
             ],
           ),
         ),
@@ -228,7 +247,6 @@ class RemoteControlPanel extends StatelessWidget {
             ],
           ),
         ),
-        if (apps) const SizedBox(width: pad + 48, child: TvAppStrip()),
       ],
     );
 

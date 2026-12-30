@@ -23,12 +23,17 @@ class GoogleTvLink {
   String? _pairingHost;
   GoogleTvSession? _session;
   final _dropped = StreamController<String>.broadcast();
+  final _apps = StreamController<String>.broadcast();
+  StreamSubscription<String>? _appReports;
 
   /// TVs on the network, each time the list changes.
   Stream<List<GoogleTvService>> browse() => _client.browse();
 
   /// Addresses of TVs that ended a working session themselves.
   Stream<String> get dropped => _dropped.stream;
+
+  /// The package of each app that comes to the front on the connected TV.
+  Stream<String> get foregroundApps => _apps.stream;
 
   /// Whether a session is open, so keys reach a TV.
   bool get isConnected => _session != null;
@@ -93,6 +98,8 @@ class GoogleTvLink {
 
   void _attach(String host, GoogleTvSession session) {
     _session = session;
+    unawaited(_appReports?.cancel());
+    _appReports = session.apps.listen(_apps.add);
     unawaited(
       session.ended.then((byTv) {
         if (!identical(_session, session)) return;
@@ -107,6 +114,9 @@ class GoogleTvLink {
 
   /// Types [text] into the TV's focused field on the open session.
   void type(String text) => _session?.type(text);
+
+  /// Opens the voice search of the connected TV; null without a session.
+  Future<GoogleTvVoice?> startVoice() async => await _session?.startVoice();
 
   /// Opens [link] on the TV of the open session.
   void openLink(String link) => _session?.openLink(link);

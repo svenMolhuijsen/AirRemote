@@ -81,5 +81,11 @@
     "shapeSoft": "Zacht en rond",
     "enterCodeTitle": "Voer de code in",
     "enterCodeInstruction": "Typ de code die je tv nu laat zien.",
-    "linkWifi": "Wifi"
+    "linkWifi": "Wifi",
+    "tvAppsTitle": "Apps",
+    "tvAppsHint": "Apps die je op de tv opent, komen hier ook bij.",
+    "tvAppViaStore": "{name} (via Play Store)",
+    "voiceHold": "Houd vast om tegen de tv te praten",
+    "voiceDenied": "Microfoon niet toegestaan",
+    "voiceUnavailable": "Geen spraak op deze tv"
 }

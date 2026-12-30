@@ -227,6 +227,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump(const Duration(milliseconds: 600));
       expect(find.byType(UnaTabBar<RemoteMode>), findsOneWidget);
+      // The apps sheet lists the known apps.
+      await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
+      await tester.pumpAndSettle();
+      expect(find.text('YouTube'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
 
       // Hiding the keyboard leaves one tab: no bar any more.
       tester

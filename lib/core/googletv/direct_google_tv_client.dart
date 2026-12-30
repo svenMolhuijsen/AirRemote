@@ -75,7 +75,7 @@ class DirectGoogleTvClient implements GoogleTvClient {
       host,
       identity: TvClientIdentity.fromPem(identity),
       fingerprint: fingerprint,
-      features: {...TvFeature.defaults, TvFeature.ime},
+      features: {...TvFeature.defaults, TvFeature.ime, TvFeature.voice},
     ),
   );
 }
@@ -108,8 +108,31 @@ class _Session implements GoogleTvSession {
   void openLink(String link) => _remote.openLink(link);
 
   @override
+  Future<GoogleTvVoice> startVoice() async =>
+      _Voice(await _remote.startVoice());
+
+  @override
+  Stream<String> get apps => _remote.changes
+      .map((state) => state.app)
+      .where((app) => app != null && app.isNotEmpty)
+      .cast<String>()
+      .distinct();
+
+  @override
   Future<bool> get ended => _remote.done.then((reason) => reason != null);
 
   @override
   Future<void> close() => _remote.close();
+}
+
+class _Voice implements GoogleTvVoice {
+  new(this._voice);
+
+  final TvVoiceSession _voice;
+
+  @override
+  Future<void> add(List<int> pcm) => _voice.add(pcm);
+
+  @override
+  Future<void> close() => _voice.close();
 }
