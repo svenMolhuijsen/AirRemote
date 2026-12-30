@@ -78,5 +78,8 @@
     "shapeSharp": "Scherpe hoeken",
     "shapeCrisp": "Strakke hoeken",
     "shapeRounded": "Afgerond",
-    "shapeSoft": "Zacht en rond"
+    "shapeSoft": "Zacht en rond",
+    "enterCodeTitle": "Voer de code in",
+    "enterCodeInstruction": "Typ de code die je tv nu laat zien.",
+    "linkWifi": "Wifi"
 }

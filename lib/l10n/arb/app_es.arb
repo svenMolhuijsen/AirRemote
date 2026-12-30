@@ -78,5 +78,8 @@
     "shapeSharp": "Esquinas rectas",
     "shapeCrisp": "Esquinas nítidas",
     "shapeRounded": "Redondeado",
-    "shapeSoft": "Suave y redondo"
+    "shapeSoft": "Suave y redondo",
+    "enterCodeTitle": "Introduce el código",
+    "enterCodeInstruction": "Escribe el código que muestra ahora tu TV.",
+    "linkWifi": "Wi-Fi"
 }

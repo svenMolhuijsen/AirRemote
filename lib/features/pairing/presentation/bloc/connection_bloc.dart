@@ -1,4 +1,5 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
@@ -22,6 +23,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   }) : super(const ConnectionIdle()) {
     on<ConnectionRequested>(_onConnectionRequested);
     on<ConnectionConfirmed>(_onConnectionConfirmed);
+    on<ConnectionCodeEntered>(_onConnectionCodeEntered);
     on<ConnectionCancelled>(_onDisconnect);
     on<DisconnectionRequested>(_onDisconnect);
     on<BluetoothSettingsRequested>(_onBluetoothSettingsRequested);
@@ -52,13 +54,30 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   ) async {
     emit(ConnectionInProgress(event.host));
     try {
-      final code = await _requestPairing(event.host);
-      if (code != null) {
-        emit(ConnectionAwaitingConfirmation(host: event.host, code: code));
-        return;
+      switch (await _requestPairing(event.host)) {
+        case CompareCode(:final code):
+          emit(ConnectionAwaitingConfirmation(host: event.host, code: code));
+        case EnterCode():
+          emit(ConnectionAwaitingCode(event.host));
+        case NoPrompt():
+          await _confirmPairing();
+          _connected(event.host, emit);
       }
-      await _confirmPairing();
-      _connected(event.host, emit);
+    } on Object {
+      _fail(emit);
+    }
+  }
+
+  Future<void> _onConnectionCodeEntered(
+    ConnectionCodeEntered event,
+    Emitter<ConnectionState> emit,
+  ) async {
+    final current = state;
+    if (current is! ConnectionAwaitingCode) return;
+    emit(ConnectionInProgress(current.host));
+    try {
+      await _confirmPairing(code: event.code);
+      _connected(current.host, emit);
     } on Object {
       _fail(emit);
     }

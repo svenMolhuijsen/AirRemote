@@ -52,6 +52,7 @@ class KnownDevicesCubit extends Cubit<KnownDevicesState> {
           address: host.address,
           name: host.name,
           kind: host.kind,
+          link: host.link,
           paired: true,
         ),
         lastUsed: _now(),

@@ -1,5 +1,6 @@
 import 'package:air_remote/app/view/app_view.dart';
 import 'package:air_remote/app/view/app_wiring.dart';
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
@@ -11,6 +12,7 @@ import 'package:air_remote/features/pairing/domain/repositories/pairing_reposito
 import 'package:air_remote/features/pairing/presentation/pairing_providers.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
+import 'package:air_remote/features/remote/data/datasources/routing_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
@@ -63,13 +65,16 @@ class App extends StatelessWidget {
 
     return MultiRepositoryProvider(
       providers: [
+        // Which link the connection uses; pairing sets it, input reads it.
+        RepositoryProvider(create: (_) => ActiveLink()),
         RepositoryProvider<PairingRepository>(
-          create: (_) =>
+          create: (context) =>
               pairingRepository ??
               PairingRepositoryImpl(
                 fake
                     ? FakeBluetoothDataSource()
                     : PlatformBluetoothDataSource(channel),
+                active: context.read<ActiveLink>(),
               ),
         ),
         RepositoryProvider<KnownDevicesRepository>(
@@ -77,10 +82,13 @@ class App extends StatelessWidget {
               knownDevicesRepository ?? PreferencesKnownDevicesRepository(),
         ),
         RepositoryProvider<RemoteInputRepository>(
-          create: (_) =>
+          create: (context) =>
               remoteInputRepository ??
               RemoteInputRepositoryImpl(
-                fake ? FakeHidTransport() : PlatformHidTransport(channel),
+                RoutingHidTransport(
+                  fake ? FakeHidTransport() : PlatformHidTransport(channel),
+                  active: context.read<ActiveLink>(),
+                ),
               ),
         ),
         RepositoryProvider<MotionRepository>(

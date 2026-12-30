@@ -5,6 +5,7 @@ import 'package:air_remote/core/ui/carousel_switcher.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
+import 'package:air_remote/features/pairing/presentation/view/enter_code_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/home_page.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
@@ -32,6 +33,9 @@ class HomeGate extends StatelessWidget {
           ),
           ConnectionAwaitingConfirmation(:final host, :final code) =>
             ConfirmPairingPage(hostName: host.name, code: code),
+          ConnectionAwaitingCode(:final host) => EnterCodePage(
+            hostName: host.name,
+          ),
           ConnectionEstablished(:final host) => RemotePage(hostName: host.name),
         },
       ),
@@ -41,7 +45,7 @@ class HomeGate extends StatelessWidget {
   static int _step(ConnectionState state) => switch (state) {
     ConnectionIdle() || ConnectionFailed() || ConnectionLost() => 0,
     ConnectionInProgress() => 1,
-    ConnectionAwaitingConfirmation() => 2,
+    ConnectionAwaitingConfirmation() || ConnectionAwaitingCode() => 2,
     ConnectionEstablished() => 3,
   };
 }

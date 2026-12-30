@@ -9,6 +9,7 @@ import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cub
 import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
+import 'package:air_remote/features/pairing/presentation/view/enter_code_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/home_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/scan_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/scan_radar.dart';
@@ -280,6 +281,23 @@ void main() {
     });
   });
 
+  group('EnterCodePage', () {
+    testWidgets('sends the code once all six are typed', (tester) async {
+      await tester.pumpScreen(mocks, const EnterCodePage(hostName: 'TV'));
+      expect(find.text('TV'), findsOneWidget);
+      await tester.enterText(find.byType(EditableText).first, 'a1b2c3');
+      await tester.pump();
+      verify(() => mocks.connection.add(const ConnectionCodeEntered('A1B2C3')))
+          .called(1);
+    });
+
+    testWidgets('cancel goes back', (tester) async {
+      await tester.pumpScreen(mocks, const EnterCodePage(hostName: 'TV'));
+      await tester.tap(find.text('Cancel'));
+      verify(() => mocks.connection.add(const ConnectionCancelled())).called(1);
+    });
+  });
+
   testWidgets('ConnectingPage shows the laptop name', (tester) async {
     await tester.pumpScreen(mocks, const ConnectingPage(hostName: 'Lappy'));
     expect(find.text('Connecting…'), findsOneWidget);
@@ -304,6 +322,7 @@ void main() {
       const ConnectionIdle(): HomePage,
       const ConnectionFailed(): HomePage,
       const ConnectionInProgress(testHost): ConnectingPage,
+      const ConnectionAwaitingCode(testHost): EnterCodePage,
       const ConnectionAwaitingConfirmation(host: testHost, code: '123456'):
           ConfirmPairingPage,
       const ConnectionEstablished(testHost): RemotePage,

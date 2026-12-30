@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
 import 'package:air_remote/features/pairing/domain/repositories/known_devices_repository.dart';
@@ -39,6 +40,7 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
     'address': device.host.address,
     'name': device.host.name,
     'kind': device.host.kind.name,
+    'link': device.host.link.name,
     'lastUsed': device.lastUsed.toIso8601String(),
     'label': device.label,
   };
@@ -59,6 +61,7 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
         address: address,
         name: name,
         kind: HostKind.fromName(item['kind']),
+        link: HostLink.fromName(item['link']),
         paired: true,
       ),
       lastUsed: lastUsed,

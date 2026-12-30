@@ -328,5 +328,17 @@
     "shapeSoft": "Soft and round",
     "@shapeSoft": {
         "description": "shapeSoft"
+    },
+    "enterCodeTitle": "Enter the code",
+    "enterCodeInstruction": "Type the code that your TV shows now.",
+    "linkWifi": "Wi-Fi",
+    "@enterCodeTitle": {
+        "description": "enterCodeTitle"
+    },
+    "@enterCodeInstruction": {
+        "description": "enterCodeInstruction"
+    },
+    "@linkWifi": {
+        "description": "linkWifi"
     }
 }

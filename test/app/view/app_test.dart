@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,8 +37,10 @@ void main() {
       const tv = HostDevice(address: 'TV', name: 'TV', kind: HostKind.tv);
       final pairing = MockPairingRepository();
       when(pairing.scanForHosts).thenAnswer((_) => Stream.value([tv]));
-      when(() => pairing.requestPairing(tv)).thenAnswer((_) async => null);
-      when(pairing.confirmPairing).thenAnswer((_) async {});
+      when(() => pairing.requestPairing(tv))
+          .thenAnswer((_) async => const NoPrompt());
+      when(() => pairing.confirmPairing(code: any(named: 'code')))
+          .thenAnswer((_) async {});
 
       await tester.pumpWidget(
         App(
@@ -84,8 +87,9 @@ void main() {
       final pairing = MockPairingRepository();
       when(pairing.scanForHosts).thenAnswer((_) => Stream.value([testHost]));
       when(() => pairing.requestPairing(testHost))
-          .thenAnswer((_) async => '123456');
-      when(pairing.confirmPairing).thenAnswer((_) async {});
+          .thenAnswer((_) async => const CompareCode('123456'));
+      when(() => pairing.confirmPairing(code: any(named: 'code')))
+          .thenAnswer((_) async {});
       // The mouse starts the gyro as soon as the remote opens.
       final motion = MockMotionRepository();
       when(motion.gyroscope).thenAnswer((_) => const Stream.empty());
@@ -151,8 +155,10 @@ void main() {
       );
       final pairing = MockPairingRepository();
       when(pairing.scanForHosts).thenAnswer((_) => const Stream.empty());
-      when(() => pairing.requestPairing(tv)).thenAnswer((_) async => null);
-      when(pairing.confirmPairing).thenAnswer((_) async {});
+      when(() => pairing.requestPairing(tv))
+          .thenAnswer((_) async => const NoPrompt());
+      when(() => pairing.confirmPairing(code: any(named: 'code')))
+          .thenAnswer((_) async {});
 
       await tester.pumpWidget(
         App(
