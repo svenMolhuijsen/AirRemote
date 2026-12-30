@@ -21,10 +21,7 @@ void main() {
       const SettingsState(settings: AppSettings(theme: AppTheme.forest)),
     );
     await tester.pumpScreen(mocks, const ThemePickerPage());
-    // The grid builds lazily: the last theme shows after a scroll.
-    expect(find.byType(ThemePreview), findsWidgets);
-    await tester.scrollUntilVisible(find.text(AppTheme.values.last.label), 200);
-    await tester.scrollUntilVisible(find.text(AppTheme.forest.label), -200);
+    expect(find.byType(ThemePreview), findsNWidgets(AppTheme.values.length));
     final chosen = tester.widget<ThemePreview>(
       find.byWidgetPredicate(
         (w) => w is ThemePreview && w.theme == AppTheme.forest,
@@ -32,11 +29,14 @@ void main() {
     );
     expect(chosen.selected, isTrue);
     expect(find.byIcon(PhosphorIconsBold.check), findsOneWidget);
-    for (final caption in ['Sharp corners', 'Crisp corners', 'Rounded']) {
+    for (final caption in [
+      'Sharp corners',
+      'Crisp corners',
+      'Rounded',
+      'Soft and round',
+    ]) {
       expect(find.text(caption), findsWidgets);
     }
-    await tester.scrollUntilVisible(find.text('Soft and round').first, 200);
-    expect(find.text('Soft and round'), findsWidgets);
   });
 
   testWidgets('a tap picks the theme', (tester) async {
@@ -71,5 +71,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ThemePickerPage), findsOneWidget);
+  });
+
+  testWidgets('the first row starts below the app bar', (tester) async {
+    await tester.pumpScreen(mocks, const ThemePickerPage());
+    final bar = tester.getBottomLeft(find.byType(UnaAppBar)).dy;
+    final first = tester.getTopLeft(find.byType(ThemePreview).first).dy;
+    expect(first, greaterThanOrEqualTo(bar));
   });
 }

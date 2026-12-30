@@ -28,24 +28,31 @@ class ThemePickerPage extends StatelessWidget {
 
     return UnaScaffold(
       appBar: UnaAppBar(title: Text(context.l10n.themeTitle)),
-      body: GridView.count(
-        padding: const EdgeInsets.all(16),
-        crossAxisCount: columns,
-        mainAxisSpacing: 16,
-        crossAxisSpacing: 16,
-        childAspectRatio: .8,
-        children: [
-          for (final theme in AppTheme.values)
-            ThemePreview(
-              theme: theme,
-              brightness: brightness,
-              selected: theme == settings.theme,
-              onTap: () {
-                Haptics.selection(context);
-                context.read<SettingsCubit>().setTheme(theme);
-              },
-            ),
-        ],
+      // The page container keeps the grid clear of the app bar, as on the
+      // other pages; the container scrolls, the grid only lays out.
+      body: UnaPageContainer(
+        scrollable: true,
+        child: GridView.count(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          crossAxisCount: columns,
+          mainAxisSpacing: 16,
+          crossAxisSpacing: 16,
+          childAspectRatio: .8,
+          children: [
+            for (final theme in AppTheme.values)
+              ThemePreview(
+                theme: theme,
+                brightness: brightness,
+                selected: theme == settings.theme,
+                onTap: () {
+                  Haptics.selection(context);
+                  context.read<SettingsCubit>().setTheme(theme);
+                },
+              ),
+          ],
+        ),
       ),
     );
   }
