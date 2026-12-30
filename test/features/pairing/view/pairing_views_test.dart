@@ -149,6 +149,14 @@ void main() {
       expect(find.textContaining('in Europe'), findsOneWidget);
     });
 
+    testWidgets('a host that did not answer says so', (tester) async {
+      when(() => mocks.connection.state)
+          .thenReturn(const ConnectionFailed(timedOut: true));
+      await tester.pumpScreen(mocks, const HomePage());
+      expect(find.textContaining('No answer in time'), findsOneWidget);
+      expect(find.text('Connection failed. Try again.'), findsNothing);
+    });
+
     testWidgets('devices are tiles, the last one marked, tap connects', (
       tester,
     ) async {

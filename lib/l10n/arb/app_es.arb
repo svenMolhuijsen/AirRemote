@@ -8,6 +8,7 @@
     "disconnect": "Desconectar",
     "scanHint": "¿No lo encuentras? Activa el emparejamiento Bluetooth en el portátil o TV.",
     "connectionFailed": "La conexión falló. Inténtalo de nuevo.",
+    "connectionTimedOut": "Sin respuesta a tiempo. Comprueba que el dispositivo esté encendido y cerca, y vuelve a intentarlo.",
     "connecting": "Conectando…",
     "confirmTitle": "Confirmar vinculación",
     "confirmInstruction": "Comprueba este código en tu portátil",

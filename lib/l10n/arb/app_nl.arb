@@ -8,6 +8,7 @@
     "disconnect": "Verbinding verbreken",
     "scanHint": "Niet gevonden? Zet Bluetooth-koppelen aan op de laptop of tv.",
     "connectionFailed": "Verbinden mislukt. Probeer opnieuw.",
+    "connectionTimedOut": "Geen antwoord op tijd. Kijk of het apparaat aan staat en in de buurt is, en probeer opnieuw.",
     "connecting": "Verbinden…",
     "confirmTitle": "Koppeling bevestigen",
     "confirmInstruction": "Controleer deze code op je laptop",

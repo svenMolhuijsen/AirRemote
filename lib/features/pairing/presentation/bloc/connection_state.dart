@@ -60,10 +60,13 @@ class ConnectionLost extends ConnectionState {
 }
 
 class ConnectionFailed extends ConnectionState {
-  const new({this.failures = 1});
+  const new({this.failures = 1, this.timedOut = false});
 
   /// The failed attempts in a row, since the last connection.
   final int failures;
+
+  /// Whether the host did not answer in time, rather than refusing.
+  final bool timedOut;
 
   /// After this many failures in a row the app suggests switching
   /// Bluetooth off and on.
@@ -73,5 +76,5 @@ class ConnectionFailed extends ConnectionState {
   bool get needsHelp => failures >= helpAfter;
 
   @override
-  List<Object?> get props => [failures];
+  List<Object?> get props => [failures, timedOut];
 }

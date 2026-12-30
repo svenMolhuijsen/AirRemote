@@ -28,6 +28,7 @@ class HomePage extends StatelessWidget {
     final connection = context.watch<ConnectionBloc>().state;
     final failed = connection is ConnectionFailed;
     final needsHelp = connection is ConnectionFailed && connection.needsHelp;
+    final timedOut = connection is ConnectionFailed && connection.timedOut;
 
     void findDevices() => Navigator.of(context).push(ScanPage.route());
 
@@ -83,7 +84,7 @@ class HomePage extends StatelessWidget {
             else if (failed)
               Appear(
                 child: Text(
-                  l10n.connectionFailed,
+                  timedOut ? l10n.connectionTimedOut : l10n.connectionFailed,
                   style: theme.textTheme.small.copyWith(
                     color: theme.colorScheme.destructive,
                   ),
