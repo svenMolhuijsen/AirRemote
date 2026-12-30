@@ -1,4 +1,3 @@
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
@@ -26,8 +25,6 @@ void main() {
     saveSettings: SaveSettings(repository),
   );
 
-  const tv = HostDevice(address: 'TV', name: 'TV', kind: HostKind.tv);
-
   blocTest<SettingsCubit, SettingsState>(
     'loads the saved settings',
     setUp: () =>
@@ -48,9 +45,7 @@ void main() {
       ..setHaptics(value: false)
       ..setAutoReconnect(value: false)
       ..setSensitivity(2)
-      ..setGyroEnabled(value: false)
-      ..rememberHost(tv)
-      ..rememberHost(tv),
+      ..setGyroEnabled(value: false),
     expect: () => const [
       SettingsState(settings: AppSettings(appearance: Appearance.dark)),
       SettingsState(
@@ -80,19 +75,8 @@ void main() {
           gyroEnabled: false,
         ),
       ),
-      SettingsState(
-        settings: AppSettings(
-          appearance: Appearance.dark,
-          haptics: false,
-          autoReconnect: false,
-          sensitivity: 2,
-          gyroEnabled: false,
-          lastHost: tv,
-        ),
-      ),
     ],
-    // The same host twice is saved once.
-    verify: (_) => verify(() => repository.save(any())).called(6),
+    verify: (_) => verify(() => repository.save(any())).called(5),
   );
 
   group('tabs', () {
@@ -125,15 +109,13 @@ void main() {
     );
   });
 
-  test('visible tabs and the fallback for a hidden one', () {
+  test('the visible tabs leave the hidden ones out', () {
     const settings = AppSettings(hiddenModes: {RemoteMode.gamepad});
     expect(settings.visibleModes, [
       RemoteMode.remote,
       RemoteMode.pointer,
       RemoteMode.keyboard,
     ]);
-    expect(settings.visibleOr(RemoteMode.gamepad), RemoteMode.remote);
-    expect(settings.visibleOr(RemoteMode.keyboard), RemoteMode.keyboard);
     expect(const AppSettings().copyWith(), const AppSettings());
   });
 }

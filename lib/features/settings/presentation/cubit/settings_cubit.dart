@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/usecases/load_settings.dart';
@@ -63,11 +62,5 @@ class SettingsCubit extends Cubit<SettingsState> {
       hidden.add(mode);
     }
     _update(state.settings.copyWith(hiddenModes: hidden));
-  }
-
-  /// Remembers [host] as the device to reconnect to next time.
-  void rememberHost(HostDevice host) {
-    if (state.settings.lastHost == host) return;
-    _update(state.settings.copyWith(lastHost: host));
   }
 }

@@ -1,49 +1,33 @@
-import 'dart:async';
-
-import 'package:air_remote/app/view/home_gate.dart';
+import 'package:air_remote/app/view/app_view.dart';
+import 'package:air_remote/app/view/app_wiring.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/data/repositories/preferences_known_devices_repository.dart';
+import 'package:air_remote/features/pairing/domain/repositories/known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
-import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
-import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
-import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
-import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
-import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
-import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/pairing_providers.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
-import 'package:air_remote/features/remote/domain/usecases/send_gamepad_input.dart';
-import 'package:air_remote/features/remote/domain/usecases/send_keyboard_input.dart';
-import 'package:air_remote/features/remote/domain/usecases/send_media_input.dart';
-import 'package:air_remote/features/remote/domain/usecases/send_pointer_input.dart';
-import 'package:air_remote/features/remote/domain/usecases/watch_gyroscope.dart';
-import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/remote_providers.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
-import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
-import 'package:air_remote/features/settings/domain/usecases/load_settings.dart';
-import 'package:air_remote/features/settings/domain/usecases/save_settings.dart';
-import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
-import 'package:air_remote/l10n/l10n.dart';
-import 'package:flutter/widgets.dart' hide ConnectionState;
+import 'package:air_remote/features/settings/presentation/settings_providers.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:una/una.dart';
 
+/// The composition root: picks the repositories for the flavor and stacks
+/// each feature's providers, the wiring between them and the app.
+///
+/// Each feature builds its own cubits ([PairingProviders],
+/// [SettingsProviders], [RemoteProviders]); [AppWiring] connects them.
 class App extends StatelessWidget {
   const new({
     required this.config,
@@ -52,6 +36,7 @@ class App extends StatelessWidget {
     this.motionRepository,
     this.hidChannel,
     this.settingsRepository,
+    this.knownDevicesRepository,
     super.key,
   });
 
@@ -68,154 +53,50 @@ class App extends StatelessWidget {
   /// Where the settings are kept; the platform's key-value store by default.
   final SettingsRepository? settingsRepository;
 
+  /// Where the start page's devices are kept.
+  final KnownDevicesRepository? knownDevicesRepository;
+
   @override
   Widget build(BuildContext context) {
     final fake = config.useFakeBluetooth;
     final channel = hidChannel ?? HidChannel();
-    final pairing =
-        pairingRepository ??
-        PairingRepositoryImpl(
-          fake
-              ? FakeBluetoothDataSource()
-              : PlatformBluetoothDataSource(channel),
-        );
-    final input =
-        remoteInputRepository ??
-        RemoteInputRepositoryImpl(
-          fake ? FakeHidTransport() : PlatformHidTransport(channel),
-        );
-    final motion =
-        motionRepository ?? MotionRepositoryImpl(SensorsMotionDataSource());
-    final settings = settingsRepository ?? PreferencesSettingsRepository();
 
-    return MultiBlocProvider(
+    return MultiRepositoryProvider(
       providers: [
-        BlocProvider(
-          create: (_) {
-            final cubit = HostScanCubit(scanForHosts: ScanForHosts(pairing));
-            unawaited(cubit.startScan());
-            return cubit;
-          },
-        ),
-        BlocProvider(
-          create: (_) => ConnectionBloc(
-            requestPairing: RequestPairing(pairing),
-            confirmPairing: ConfirmPairing(pairing),
-            disconnectFromHost: DisconnectFromHost(pairing),
-          ),
-        ),
-        BlocProvider(
-          create: (_) {
-            final cubit = SettingsCubit(
-              loadSettings: LoadSettings(settings),
-              saveSettings: SaveSettings(settings),
-            );
-            unawaited(cubit.load());
-            return cubit;
-          },
-        ),
-        BlocProvider(create: (_) => RemoteModeCubit()),
-        BlocProvider(
-          create: (_) => PointerCubit(
-            sendPointerInput: SendPointerInput(input),
-            watchGyroscope: WatchGyroscope(motion),
-          ),
-        ),
-        BlocProvider(
+        RepositoryProvider<PairingRepository>(
           create: (_) =>
-              GamepadCubit(sendGamepadInput: SendGamepadInput(input)),
+              pairingRepository ??
+              PairingRepositoryImpl(
+                fake
+                    ? FakeBluetoothDataSource()
+                    : PlatformBluetoothDataSource(channel),
+              ),
         ),
-        BlocProvider(
+        RepositoryProvider<KnownDevicesRepository>(
           create: (_) =>
-              KeyboardCubit(sendKeyboardInput: SendKeyboardInput(input)),
+              knownDevicesRepository ?? PreferencesKnownDevicesRepository(),
         ),
-        BlocProvider(
-          create: (_) => MediaCubit(sendMediaInput: SendMediaInput(input)),
+        RepositoryProvider<RemoteInputRepository>(
+          create: (_) =>
+              remoteInputRepository ??
+              RemoteInputRepositoryImpl(
+                fake ? FakeHidTransport() : PlatformHidTransport(channel),
+              ),
         ),
-        BlocProvider(
-          create: (_) => SeekCubit(sendMediaInput: SendMediaInput(input)),
+        RepositoryProvider<MotionRepository>(
+          create: (_) =>
+              motionRepository ??
+              MotionRepositoryImpl(SensorsMotionDataSource()),
+        ),
+        RepositoryProvider<SettingsRepository>(
+          create: (_) => settingsRepository ?? PreferencesSettingsRepository(),
         ),
       ],
-      child: MultiBlocListener(
-        listeners: [
-          BlocListener<ConnectionBloc, ConnectionState>(
-            listenWhen: (_, current) => current is ConnectionEstablished,
-            listener: (context, state) {
-              final host = (state as ConnectionEstablished).host;
-              final settings = context.read<SettingsCubit>()
-                ..rememberHost(host);
-              // A TV starts on the remote, a computer on the mouse, as far
-              // as those tabs are shown.
-              context.read<RemoteModeCubit>().select(
-                settings.state.settings.visibleOr(
-                  host.kind == HostKind.tv
-                      ? RemoteMode.remote
-                      : RemoteMode.pointer,
-                ),
-              );
-            },
+      child: SettingsProviders(
+        child: PairingProviders(
+          child: RemoteProviders(
+            child: AppWiring(child: AppView(title: config.appName)),
           ),
-          // Once the saved settings are in: reconnect to the last device.
-          BlocListener<SettingsCubit, SettingsState>(
-            listenWhen: (previous, current) =>
-                !previous.loaded && current.loaded,
-            listener: (context, state) {
-              final last = state.settings.lastHost;
-              final connection = context.read<ConnectionBloc>();
-              if (state.settings.autoReconnect &&
-                  last != null &&
-                  connection.state is ConnectionIdle) {
-                connection.add(ConnectionRequested(last));
-              }
-            },
-          ),
-          // The mouse follows the mouse settings.
-          BlocListener<SettingsCubit, SettingsState>(
-            listenWhen: (previous, current) =>
-                previous.settings.sensitivity != current.settings.sensitivity ||
-                previous.settings.gyroEnabled != current.settings.gyroEnabled ||
-                previous.loaded != current.loaded,
-            listener: (context, state) {
-              final pointer = context.read<PointerCubit>()
-                ..setSensitivity(state.settings.sensitivity);
-              unawaited(
-                pointer.setGyroEnabled(enabled: state.settings.gyroEnabled),
-              );
-            },
-          ),
-          // A tab that is put away is left for the first one shown.
-          BlocListener<SettingsCubit, SettingsState>(
-            listenWhen: (previous, current) =>
-                previous.settings.hiddenModes != current.settings.hiddenModes,
-            listener: (context, state) {
-              final modes = context.read<RemoteModeCubit>();
-              modes.select(state.settings.visibleOr(modes.state));
-            },
-          ),
-        ],
-        child: BlocBuilder<SettingsCubit, SettingsState>(
-          buildWhen: (previous, current) =>
-              previous.settings.appearance != current.settings.appearance ||
-              previous.settings.haptics != current.settings.haptics,
-          builder: (context, state) {
-            final haptics = state.settings.haptics;
-            return UnaApp(
-              title: config.appName,
-              theme: UnaThemeData(haptics: haptics),
-              darkTheme: UnaThemeData(
-                brightness: Brightness.dark,
-                haptics: haptics,
-              ),
-              themeMode: switch (state.settings.appearance) {
-                Appearance.system => UnaThemeMode.system,
-                Appearance.light => UnaThemeMode.light,
-                Appearance.dark => UnaThemeMode.dark,
-              },
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: const HomeGate(),
-            );
-          },
         ),
       ),
     );

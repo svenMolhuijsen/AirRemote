@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
@@ -24,6 +26,9 @@ void main() {
         const App(config: AppConfig(flavor: Flavor.development)),
       );
       await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
     });
 
@@ -43,6 +48,9 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Connect'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -66,6 +74,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Real laptop'), findsOneWidget);
     });
 
@@ -88,6 +99,9 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Test laptop'), findsOneWidget);
 
       // Each step slides in as a carousel; let it settle before tapping.
@@ -119,15 +133,21 @@ void main() {
 
     testWidgets('reconnects to the last device on start', (tester) async {
       SharedPreferences.setMockInitialValues({
-        'settings.lastHost.address': 'TV',
-        'settings.lastHost.name': 'Living room',
-        'settings.lastHost.kind': 'tv',
+        'devices.known': jsonEncode([
+          {
+            'address': 'TV',
+            'name': 'Living room',
+            'kind': 'tv',
+            'lastUsed': '2026-12-30T10:00:00.000',
+          },
+        ]),
         'settings.appearance': 'dark',
       });
       const tv = HostDevice(
         address: 'TV',
         name: 'Living room',
         kind: HostKind.tv,
+        paired: true,
       );
       final pairing = MockPairingRepository();
       when(pairing.scanForHosts).thenAnswer((_) => const Stream.empty());
@@ -159,8 +179,14 @@ void main() {
     testWidgets('without reconnect or a last device it waits', (tester) async {
       SharedPreferences.setMockInitialValues({
         'settings.autoReconnect': false,
-        'settings.lastHost.address': 'TV',
-        'settings.lastHost.name': 'Living room',
+        'devices.known': jsonEncode([
+          {
+            'address': 'TV',
+            'name': 'Living room',
+            'kind': 'tv',
+            'lastUsed': '2026-12-30T10:00:00.000',
+          },
+        ]),
         'settings.appearance': 'light',
       });
       final pairing = MockPairingRepository();
