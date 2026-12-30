@@ -107,6 +107,8 @@ void main() {
         0xB3, // fast forward
         0xB4, // rewind
         0x30, // power
+        0x9C, // channel up
+        0x9D, // channel down
       ]);
     });
   });

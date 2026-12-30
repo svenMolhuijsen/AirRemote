@@ -33,4 +33,13 @@ class FakeBluetoothDataSource implements BluetoothDataSource {
 
   @override
   Future<void> openBluetoothSettings() => Future<void>.value();
+
+  @override
+  Future<String> makeVisible() async => 'AirRemote phone';
+
+  @override
+  Stream<HostDevice> incomingConnections() => const Stream.empty();
+
+  @override
+  Stream<String> droppedConnections() => const Stream.empty();
 }

@@ -10,4 +10,6 @@ enum MediaKey {
   fastForward,
   rewind,
   power,
+  channelUp,
+  channelDown,
 }

@@ -4,6 +4,7 @@ import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/remote_rocker.dart';
 import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -103,15 +104,15 @@ class RemoteControlPanel extends StatelessWidget {
     // A press spools; held for three seconds it skips a track.
     final seek = context.read<SeekCubit>();
     Widget seekKey(IconData icon, SeekDirection direction) => RemoteButton(
-      size: 64,
+      size: 56,
       semanticLabel: direction.name,
       onHoldStart: () => seek.start(direction),
       onHoldEnd: seek.end,
       child: Icon(icon, size: 26),
     );
 
-    // Volume repeats while held, like a real remote.
-    Widget volumeKey(IconData icon, MediaKey key) => RemoteButton(
+    // Volume and channel repeat while held, like a real remote.
+    Widget holdKey(IconData icon, MediaKey key) => RemoteButton(
       size: 64,
       semanticLabel: key.name,
       onHoldStart: () => media.hold(key),
@@ -119,28 +120,16 @@ class RemoteControlPanel extends StatelessWidget {
       child: Icon(icon, size: 26),
     );
 
-    final volume = DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.muted,
-        borderRadius: const BorderRadius.all(Radius.circular(40)),
-        border: Border.all(color: scheme.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            volumeKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
-            Icon(
-              PhosphorIconsRegular.speakerHigh,
-              size: 18,
-              color: scheme.mutedForeground,
-            ),
-            volumeKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
-          ],
-        ),
-      ),
+    final volume = RemoteRocker(
+      up: holdKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
+      label: const Icon(PhosphorIconsRegular.speakerHigh),
+      down: holdKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
+    );
+
+    final channel = RemoteRocker(
+      up: holdKey(PhosphorIconsBold.caretDoubleUp, MediaKey.channelUp),
+      label: Text(l10n.remoteChannel),
+      down: holdKey(PhosphorIconsBold.caretDoubleDown, MediaKey.channelDown),
     );
 
     final remote = Column(
@@ -178,8 +167,9 @@ class RemoteControlPanel extends StatelessWidget {
           ),
         ),
         dpad,
+        // Two rockers around the playback keys need a little more room.
         SizedBox(
-          width: pad,
+          width: pad + 48,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -191,12 +181,12 @@ class RemoteControlPanel extends StatelessWidget {
                   mediaKey(
                     PhosphorIconsFill.playPause,
                     MediaKey.playPause,
-                    size: 84,
+                    size: 76,
                     primary: true,
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 16,
+                    spacing: 12,
                     children: [
                       seekKey(PhosphorIconsFill.rewind, SeekDirection.back),
                       seekKey(
@@ -207,6 +197,7 @@ class RemoteControlPanel extends StatelessWidget {
                   ),
                 ],
               ),
+              channel,
             ],
           ),
         ),
