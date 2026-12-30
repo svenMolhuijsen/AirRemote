@@ -89,6 +89,10 @@ class _RemotePageState extends State<RemotePage> {
     unawaited(_slideTo(context.read<RemoteModeCubit>().state));
   }
 
+  /// Ends the connection; the start page follows it.
+  void _leave() =>
+      context.read<ConnectionBloc>().add(const DisconnectionRequested());
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -135,73 +139,79 @@ class _RemotePageState extends State<RemotePage> {
       RemoteMode.keyboard => const KeyboardPanel(),
     };
 
-    return BlocListener<RemoteModeCubit, RemoteMode>(
-      listener: (context, mode) {
-        // Leaving the keyboard page puts the phone's keyboard away at once,
-        // not after the page has slid off.
-        if (mode != RemoteMode.keyboard) {
-          FocusManager.instance.primaryFocus?.unfocus();
-        }
-        if (!_dragging) unawaited(_slideTo(mode));
+    // Android's back does the same as the arrow, instead of closing the app.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _leave();
       },
-      child: UnaScaffold(
-        appBar: UnaAppBar(
-          title: Text(widget.hostName),
-          automaticallyImplyLeading: false,
-          actions: [
-            UnaIconButton.ghost(
-              icon: const Icon(PhosphorIconsRegular.gear),
-              semanticLabel: l10n.settingsTitle,
-              onPressed: () => Navigator.of(context).push(SettingsPage.route()),
-            ),
-            UnaIconButton.ghost(
-              icon: const Icon(PhosphorIconsRegular.power),
+      child: BlocListener<RemoteModeCubit, RemoteMode>(
+        listener: (context, mode) {
+          // Leaving the keyboard page puts the phone's keyboard away at once,
+          // not after the page has slid off.
+          if (mode != RemoteMode.keyboard) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          }
+          if (!_dragging) unawaited(_slideTo(mode));
+        },
+        child: UnaScaffold(
+          appBar: UnaAppBar(
+            // Back to the devices; that ends the connection.
+            leading: UnaIconButton.ghost(
+              icon: const Icon(PhosphorIconsRegular.arrowLeft),
               semanticLabel: l10n.disconnect,
-              onPressed: () => context.read<ConnectionBloc>().add(
-                const DisconnectionRequested(),
-              ),
+              onPressed: _leave,
             ),
-          ],
-        ),
-        body: UnaPageContainer(
-          child: UnaColumn(
-            gap: GapSize.md,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Only one tab left: no bar needed.
-              if (modes.length > 1)
-                LayoutBuilder(
-                  builder: (context, constraints) => Listener(
-                    // Only watches the finger; the bar handles the gesture.
-                    onPointerDown: (event) =>
-                        _dragStart = event.localPosition.dx,
-                    onPointerMove: (event) =>
-                        _follow(event, constraints.maxWidth),
-                    onPointerUp: (_) => _release(),
-                    onPointerCancel: (_) => _release(),
-                    child: UnaTabBar<RemoteMode>(
-                      variant: UnaTabBarVariant.segmented,
-                      expandTabs: true,
-                      value: mode,
-                      onChanged: (mode) {
-                        Haptics.selection(context);
-                        context.read<RemoteModeCubit>().select(mode);
-                      },
-                      tabs: [for (final value in modes) tabs[value]!],
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: PageView(
-                  controller: _pages,
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [
-                    for (final value in modes)
-                      KeyedSubtree(key: ValueKey(value), child: panel(value)),
-                  ],
-                ),
+            title: Text(widget.hostName),
+            actions: [
+              UnaIconButton.ghost(
+                icon: const Icon(PhosphorIconsRegular.gear),
+                semanticLabel: l10n.settingsTitle,
+                onPressed: () =>
+                    Navigator.of(context).push(SettingsPage.route()),
               ),
             ],
+          ),
+          body: UnaPageContainer(
+            child: UnaColumn(
+              gap: GapSize.md,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Only one tab left: no bar needed.
+                if (modes.length > 1)
+                  LayoutBuilder(
+                    builder: (context, constraints) => Listener(
+                      // Only watches the finger; the bar handles the gesture.
+                      onPointerDown: (event) =>
+                          _dragStart = event.localPosition.dx,
+                      onPointerMove: (event) =>
+                          _follow(event, constraints.maxWidth),
+                      onPointerUp: (_) => _release(),
+                      onPointerCancel: (_) => _release(),
+                      child: UnaTabBar<RemoteMode>(
+                        variant: UnaTabBarVariant.segmented,
+                        expandTabs: true,
+                        value: mode,
+                        onChanged: (mode) {
+                          Haptics.selection(context);
+                          context.read<RemoteModeCubit>().select(mode);
+                        },
+                        tabs: [for (final value in modes) tabs[value]!],
+                      ),
+                    ),
+                  ),
+                Expanded(
+                  child: PageView(
+                    controller: _pages,
+                    physics: const NeverScrollableScrollPhysics(),
+                    children: [
+                      for (final value in modes)
+                        KeyedSubtree(key: ValueKey(value), child: panel(value)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

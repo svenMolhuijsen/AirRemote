@@ -57,9 +57,13 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.power));
+    // The arrow and Android's back both end the connection.
+    expect(find.byIcon(PhosphorIconsRegular.power), findsNothing);
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowLeft));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
     verify(() => mocks.connection.add(const DisconnectionRequested()))
-        .called(1);
+        .called(2);
   });
 
   group('pointer', () {

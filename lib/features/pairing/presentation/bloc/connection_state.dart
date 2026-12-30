@@ -39,6 +39,29 @@ class ConnectionEstablished extends ConnectionState {
   List<Object?> get props => [host];
 }
 
+/// The host closed a working connection by itself.
+class ConnectionLost extends ConnectionState {
+  const new(this.host);
+
+  final HostDevice host;
+
+  @override
+  List<Object?> get props => [host];
+}
+
 class ConnectionFailed extends ConnectionState {
-  const new();
+  const new({this.failures = 1});
+
+  /// The failed attempts in a row, since the last connection.
+  final int failures;
+
+  /// After this many failures in a row the app suggests switching
+  /// Bluetooth off and on.
+  static const helpAfter = 3;
+
+  /// Whether to suggest switching Bluetooth off and on.
+  bool get needsHelp => failures >= helpAfter;
+
+  @override
+  List<Object?> get props => [failures];
 }
