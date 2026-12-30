@@ -16,10 +16,6 @@
     "@scanFailed": {
         "description": "scanFailed"
     },
-    "noHostsFound": "No laptops or TVs found nearby.",
-    "@noHostsFound": {
-        "description": "noHostsFound"
-    },
     "connect": "Connect",
     "@connect": {
         "description": "connect"
@@ -92,23 +88,7 @@
     "@keyboardPlaceholder": {
         "description": "keyboardPlaceholder"
     },
-    "laptopsTitle": "Paired devices",
-    "@laptopsTitle": {
-        "description": "laptopsTitle"
-    },
-    "noPairedLaptops": "No paired devices yet.",
-    "@noPairedLaptops": {
-        "description": "noPairedLaptops"
-    },
-    "pairNewLaptop": "Pair a new device",
-    "@pairNewLaptop": {
-        "description": "pairNewLaptop"
-    },
-    "behaviour": "Behaviour",
-    "@behaviour": {
-        "description": "behaviour"
-    },
-    "autoReconnect": "Auto-reconnect",
+    "autoReconnect": "Reconnect on start",
     "@autoReconnect": {
         "description": "autoReconnect"
     },
@@ -124,7 +104,7 @@
     "@selecting": {
         "description": "selecting"
     },
-    "gyroToggle": "Move with the phone",
+    "gyroToggle": "Air mouse",
     "@gyroToggle": {
         "description": "gyroToggle"
     },
@@ -143,5 +123,190 @@
     "remoteBack": "Back",
     "@remoteBack": {
         "description": "remoteBack"
+    },
+    "settingsTitle": "Settings",
+    "@settingsTitle": {
+        "description": "settingsTitle"
+    },
+    "appearance": "Appearance",
+    "@appearance": {
+        "description": "appearance"
+    },
+    "appearanceSystem": "System",
+    "@appearanceSystem": {
+        "description": "appearanceSystem"
+    },
+    "appearanceLight": "Light",
+    "@appearanceLight": {
+        "description": "appearanceLight"
+    },
+    "appearanceDark": "Dark",
+    "@appearanceDark": {
+        "description": "appearanceDark"
+    },
+    "hapticsToggle": "Vibration",
+    "@hapticsToggle": {
+        "description": "hapticsToggle"
+    },
+    "hapticsDescription": "A light tick when you press a key or a button.",
+    "@hapticsDescription": {
+        "description": "hapticsDescription"
+    },
+    "mouseSection": "Mouse",
+    "@mouseSection": {
+        "description": "mouseSection"
+    },
+    "tabsSection": "Tabs",
+    "@tabsSection": {
+        "description": "tabsSection"
+    },
+    "tabsDescription": "Pick the modes you use. One always stays.",
+    "@tabsDescription": {
+        "description": "tabsDescription"
+    },
+    "connectionSection": "Connection",
+    "@connectionSection": {
+        "description": "connectionSection"
+    },
+    "autoReconnectDescription": "Connect to the last device when the app opens.",
+    "@autoReconnectDescription": {
+        "description": "autoReconnectDescription"
+    },
+    "knownDevices": "Your devices",
+    "@knownDevices": {
+        "description": "knownDevices"
+    },
+    "lastUsed": "Last used",
+    "@lastUsed": {
+        "description": "lastUsed"
+    },
+    "gyroDescription": "Move the cursor by tilting the phone.",
+    "@gyroDescription": {
+        "description": "gyroDescription"
+    },
+    "gyroPause": "Pause air mouse",
+    "@gyroPause": {
+        "description": "gyroPause"
+    },
+    "pointerHintNoGyro": "Drag to move. Tap to click, hold to select, two fingers to scroll.",
+    "@pointerHintNoGyro": {
+        "description": "pointerHintNoGyro"
+    },
+    "remoteHome": "Home",
+    "@remoteHome": {
+        "description": "remoteHome"
+    },
+    "seekHoldNext": "Hold for 3 seconds for the next one",
+    "@seekHoldNext": {
+        "description": "seekHoldNext"
+    },
+    "seekHoldPrevious": "Hold for 3 seconds for the previous one",
+    "@seekHoldPrevious": {
+        "description": "seekHoldPrevious"
+    },
+    "seekNext": "Next",
+    "@seekNext": {
+        "description": "seekNext"
+    },
+    "seekPrevious": "Previous",
+    "@seekPrevious": {
+        "description": "seekPrevious"
+    },
+    "homeHint": "Tap to connect · hold to rename or remove",
+    "@homeHint": {
+        "description": "homeHint"
+    },
+    "findDevices": "Find devices nearby",
+    "@findDevices": {
+        "description": "findDevices"
+    },
+    "addDevice": "Add",
+    "@addDevice": {
+        "description": "addDevice"
+    },
+    "noKnownDevices": "No devices yet. Find a laptop or TV nearby to start.",
+    "@noKnownDevices": {
+        "description": "noKnownDevices"
+    },
+    "renameDevice": "Rename",
+    "@renameDevice": {
+        "description": "renameDevice"
+    },
+    "removeDevice": "Remove",
+    "@removeDevice": {
+        "description": "removeDevice"
+    },
+    "save": "Save",
+    "@save": {
+        "description": "save"
+    },
+    "paired": "Paired",
+    "@paired": {
+        "description": "paired"
+    },
+    "kindComputer": "Computer",
+    "@kindComputer": {
+        "description": "kindComputer"
+    },
+    "kindTv": "TV",
+    "@kindTv": {
+        "description": "kindTv"
+    },
+    "kindPhone": "Phone",
+    "@kindPhone": {
+        "description": "kindPhone"
+    },
+    "bluetoothHelpTitle": "Connecting keeps failing",
+    "@bluetoothHelpTitle": {
+        "description": "bluetoothHelpTitle"
+    },
+    "bluetoothHelpBody": "Switch Bluetooth on this phone off and on again, then tap the device once more. Android doesn't let apps do this themselves.",
+    "@bluetoothHelpBody": {
+        "description": "bluetoothHelpBody"
+    },
+    "openBluetoothSettings": "Open Bluetooth settings",
+    "@openBluetoothSettings": {
+        "description": "openBluetoothSettings"
+    },
+    "remoteChannel": "CH",
+    "@remoteChannel": {
+        "description": "Short label on the channel up/down rocker"
+    },
+    "findMe": "Let a laptop find this phone",
+    "visibleAs": "Visible as {name} · {time}",
+    "visibleHint": "Pick it in the Bluetooth list on your laptop or TV.",
+    "visibleRefused": "The phone may not be visible now. Try again.",
+    "@findMe": {
+        "description": "findMe"
+    },
+    "@visibleAs": {
+        "description": "Countdown while the phone is discoverable",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "@visibleHint": {
+        "description": "visibleHint"
+    },
+    "@visibleRefused": {
+        "description": "visibleRefused"
+    },
+    "connectionLostTitle": "{name} closed the connection",
+    "connectionLostBody": "Some TVs only accept a keyboard or mouse they find themselves. Make this phone visible on the find page, then add it from the TV's Bluetooth menu.",
+    "@connectionLostTitle": {
+        "description": "The host ended the connection",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "@connectionLostBody": {
+        "description": "connectionLostBody"
     }
 }

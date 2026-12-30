@@ -1,14 +1,23 @@
+import 'dart:convert';
+
 import 'package:air_remote/app/app.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:una/una.dart';
 
 import '../../helpers/helpers.dart';
 
 void main() {
+  setUpAll(() => registerFallbackValue(testHost));
+
+  // A fresh, empty settings store for every test.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('App', () {
     testWidgets('development flavor runs on the fake Bluetooth', (
       tester,
@@ -16,6 +25,9 @@ void main() {
       await tester.pumpWidget(
         const App(config: AppConfig(flavor: Flavor.development)),
       );
+      await tester.pump(const Duration(seconds: 1));
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
     });
@@ -26,7 +38,6 @@ void main() {
       when(pairing.scanForHosts).thenAnswer((_) => Stream.value([tv]));
       when(() => pairing.requestPairing(tv)).thenAnswer((_) async => null);
       when(pairing.confirmPairing).thenAnswer((_) async {});
-      when(pairing.pairedHosts).thenAnswer((_) async => [tv]);
 
       await tester.pumpWidget(
         App(
@@ -37,6 +48,9 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Connect'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
@@ -60,6 +74,9 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Real laptop'), findsOneWidget);
     });
 
@@ -69,7 +86,6 @@ void main() {
       when(() => pairing.requestPairing(testHost))
           .thenAnswer((_) async => '123456');
       when(pairing.confirmPairing).thenAnswer((_) async {});
-      when(pairing.pairedHosts).thenAnswer((_) async => [testHost]);
       // The mouse starts the gyro as soon as the remote opens.
       final motion = MockMotionRepository();
       when(motion.gyroscope).thenAnswer((_) => const Stream.empty());
@@ -83,6 +99,9 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
       expect(find.text('Test laptop'), findsOneWidget);
 
       // Each step slides in as a carousel; let it settle before tapping.
@@ -110,6 +129,80 @@ void main() {
       await tester.pump();
       await tester.pump(slide);
       expect(find.text('Esc'), findsOneWidget);
+    });
+
+    testWidgets('reconnects to the last device on start', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'devices.known': jsonEncode([
+          {
+            'address': 'TV',
+            'name': 'Living room',
+            'kind': 'tv',
+            'lastUsed': '2026-12-30T10:00:00.000',
+          },
+        ]),
+        'settings.appearance': 'dark',
+      });
+      const tv = HostDevice(
+        address: 'TV',
+        name: 'Living room',
+        kind: HostKind.tv,
+        paired: true,
+      );
+      final pairing = MockPairingRepository();
+      when(pairing.scanForHosts).thenAnswer((_) => const Stream.empty());
+      when(() => pairing.requestPairing(tv)).thenAnswer((_) async => null);
+      when(pairing.confirmPairing).thenAnswer((_) async {});
+
+      await tester.pumpWidget(
+        App(
+          config: const AppConfig(flavor: Flavor.staging),
+          pairingRepository: pairing,
+          remoteInputRepository: MockRemoteInputRepository(),
+          motionRepository: MockMotionRepository(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(milliseconds: 600));
+
+      verify(() => pairing.requestPairing(tv)).called(1);
+      // A TV opens on the remote, in the saved dark look.
+      expect(find.text('OK'), findsOneWidget);
+      expect(
+        UnaTheme.of(tester.element(find.text('OK'))).brightness,
+        Brightness.dark,
+      );
+    });
+
+    testWidgets('without reconnect or a last device it waits', (tester) async {
+      SharedPreferences.setMockInitialValues({
+        'settings.autoReconnect': false,
+        'devices.known': jsonEncode([
+          {
+            'address': 'TV',
+            'name': 'Living room',
+            'kind': 'tv',
+            'lastUsed': '2026-12-30T10:00:00.000',
+          },
+        ]),
+        'settings.appearance': 'light',
+      });
+      final pairing = MockPairingRepository();
+      when(pairing.scanForHosts).thenAnswer((_) => const Stream.empty());
+
+      await tester.pumpWidget(
+        App(
+          config: const AppConfig(flavor: Flavor.staging),
+          pairingRepository: pairing,
+          remoteInputRepository: MockRemoteInputRepository(),
+          motionRepository: MockMotionRepository(),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      verifyNever(() => pairing.requestPairing(any()));
     });
   });
 }

@@ -6,35 +6,29 @@ class PairingRepositoryImpl implements PairingRepository {
   new(this._dataSource);
 
   final BluetoothDataSource _dataSource;
-  final List<HostDevice> _paired = [];
-  HostDevice? _pending;
 
   @override
   Stream<List<HostDevice>> scanForHosts() => _dataSource.scan();
 
   @override
-  Future<String?> requestPairing(HostDevice host) async {
-    final code = await _dataSource.requestPairing(host.address);
-    _pending = host;
-    return code;
-  }
+  Future<String?> requestPairing(HostDevice host) =>
+      _dataSource.requestPairing(host.address);
 
   @override
-  Future<void> confirmPairing() async {
-    await _dataSource.confirmPairing();
-    final host = _pending;
-    if (host != null && !_paired.contains(host)) {
-      _paired.add(host);
-    }
-    _pending = null;
-  }
+  Future<void> confirmPairing() => _dataSource.confirmPairing();
 
   @override
-  Future<void> disconnect() async {
-    _pending = null;
-    await _dataSource.disconnect();
-  }
+  Future<void> disconnect() => _dataSource.disconnect();
 
   @override
-  Future<List<HostDevice>> pairedHosts() async => List.unmodifiable(_paired);
+  Future<void> openBluetoothSettings() => _dataSource.openBluetoothSettings();
+
+  @override
+  Future<String> makePhoneVisible() => _dataSource.makeVisible();
+
+  @override
+  Stream<HostDevice> incomingConnections() => _dataSource.incomingConnections();
+
+  @override
+  Stream<String> droppedConnections() => _dataSource.droppedConnections();
 }

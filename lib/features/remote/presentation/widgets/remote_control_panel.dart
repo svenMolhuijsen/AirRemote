@@ -1,14 +1,19 @@
+import 'package:air_remote/core/ui/press_key.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/remote_rocker.dart';
+import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// A TV-style remote, held upright: Back and Mute on top, a round D-pad
-/// with OK in the middle, the volume rocker and the media keys below.
+/// A TV-style remote, held upright: Back, Home and Mute on top, a round D-pad
+/// with OK in the middle, the volume rocker and the media keys below. The
+/// seek keys spool; held for three seconds they skip a track.
 ///
 /// The D-pad sends the arrow keys, OK is Enter and Back is Escape, which
 /// work in video players, slides and menus. The media keys are HID
@@ -96,8 +101,18 @@ class RemoteControlPanel extends StatelessWidget {
       child: Icon(icon, size: size * .4),
     );
 
-    // Volume repeats while held, like a real remote.
-    Widget volumeKey(IconData icon, MediaKey key) => RemoteButton(
+    // A press spools; held for three seconds it skips a track.
+    final seek = context.read<SeekCubit>();
+    Widget seekKey(IconData icon, SeekDirection direction) => RemoteButton(
+      size: 56,
+      semanticLabel: direction.name,
+      onHoldStart: () => seek.start(direction),
+      onHoldEnd: seek.end,
+      child: Icon(icon, size: 26),
+    );
+
+    // Volume and channel repeat while held, like a real remote.
+    Widget holdKey(IconData icon, MediaKey key) => RemoteButton(
       size: 64,
       semanticLabel: key.name,
       onHoldStart: () => media.hold(key),
@@ -105,34 +120,31 @@ class RemoteControlPanel extends StatelessWidget {
       child: Icon(icon, size: 26),
     );
 
-    final volume = DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.muted,
-        borderRadius: const BorderRadius.all(Radius.circular(40)),
-        border: Border.all(color: scheme.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            volumeKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
-            Icon(
-              PhosphorIconsRegular.speakerHigh,
-              size: 18,
-              color: scheme.mutedForeground,
-            ),
-            volumeKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
-          ],
-        ),
-      ),
+    final volume = RemoteRocker(
+      up: holdKey(PhosphorIconsBold.plus, MediaKey.volumeUp),
+      label: const Icon(PhosphorIconsRegular.speakerHigh),
+      down: holdKey(PhosphorIconsBold.minus, MediaKey.volumeDown),
+    );
+
+    final channel = RemoteRocker(
+      up: holdKey(PhosphorIconsBold.caretDoubleUp, MediaKey.channelUp),
+      label: Text(l10n.remoteChannel),
+      down: holdKey(PhosphorIconsBold.caretDoubleDown, MediaKey.channelDown),
     );
 
     final remote = Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 28,
       children: [
+        // Off (or sleep) for whatever is connected, on its own at the top
+        // like on a real remote.
+        SizedBox(
+          width: pad,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
+          ),
+        ),
         SizedBox(
           width: pad,
           child: Row(
@@ -144,13 +156,20 @@ class RemoteControlPanel extends StatelessWidget {
                 onPressed: () => keys.pressKey(SpecialKey.escape),
                 child: const Icon(PhosphorIconsBold.arrowUUpLeft, size: 24),
               ),
+              RemoteButton(
+                size: 64,
+                semanticLabel: l10n.remoteHome,
+                onPressed: () => media.press(MediaKey.home),
+                child: const Icon(PhosphorIconsBold.house, size: 26),
+              ),
               mediaKey(PhosphorIconsBold.speakerSlash, MediaKey.mute, size: 56),
             ],
           ),
         ),
         dpad,
+        // Two rockers around the playback keys need a little more room.
         SizedBox(
-          width: pad,
+          width: pad + 48,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -162,26 +181,35 @@ class RemoteControlPanel extends StatelessWidget {
                   mediaKey(
                     PhosphorIconsFill.playPause,
                     MediaKey.playPause,
-                    size: 84,
+                    size: 76,
                     primary: true,
                   ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 16,
+                    spacing: 12,
                     children: [
-                      mediaKey(PhosphorIconsFill.skipBack, MediaKey.previous),
-                      mediaKey(PhosphorIconsFill.skipForward, MediaKey.next),
+                      seekKey(PhosphorIconsFill.rewind, SeekDirection.back),
+                      seekKey(
+                        PhosphorIconsFill.fastForward,
+                        SeekDirection.forward,
+                      ),
                     ],
                   ),
                 ],
               ),
+              channel,
             ],
           ),
         ),
       ],
     );
 
-    return Center(child: FittedBox(child: remote));
+    return Stack(
+      children: [
+        Center(child: FittedBox(child: remote)),
+        const Positioned(top: 0, left: 0, right: 0, child: SeekBanner()),
+      ],
+    );
   }
 }
 
@@ -228,48 +256,29 @@ class _RemoteButtonState extends State<RemoteButton> {
       foreground = _down ? scheme.primaryForeground : scheme.foreground;
     }
 
-    return Listener(
-      onPointerDown: (_) {
-        Haptics.selection(context);
+    return PressKey(
+      pressed: _down,
+      fill: fill,
+      foreground: foreground,
+      border: scheme.border,
+      circle: true,
+      width: widget.size,
+      height: widget.size,
+      semanticLabel: widget.semanticLabel,
+      onDown: () {
         setState(() => _down = true);
         widget.onHoldStart?.call();
       },
-      onPointerUp: (_) {
+      onUp: () {
         setState(() => _down = false);
         widget.onHoldEnd?.call();
         widget.onPressed?.call();
       },
-      onPointerCancel: (_) {
+      onCancel: () {
         setState(() => _down = false);
         widget.onHoldEnd?.call();
       },
-      child: Semantics(
-        button: true,
-        label: widget.semanticLabel,
-        child: PressScale(
-          pressed: _down,
-          scale: .9,
-          child: SizedBox.square(
-            dimension: widget.size,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: fill,
-                border: Border.all(color: scheme.border),
-              ),
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(color: foreground),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.large.copyWith(color: foreground),
-                    child: widget.child,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: widget.child,
     );
   }
 }

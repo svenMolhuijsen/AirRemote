@@ -1,5 +1,6 @@
 package dev.airremote.app
 
+import android.content.Intent
 import android.content.pm.PackageManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -24,6 +25,12 @@ class MainActivity : FlutterActivity() {
                     grantResults.all { it == PackageManager.PERMISSION_GRANTED },
             )
         }
+    }
+
+    @Deprecated("Still the way to hear back from ACTION_REQUEST_DISCOVERABLE")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == HidController.VISIBLE_REQUEST) hid?.onVisibleResult(resultCode)
     }
 
     override fun onDestroy() {
