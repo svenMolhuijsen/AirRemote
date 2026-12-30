@@ -16,7 +16,7 @@ import 'package:una/una.dart';
 
 /// The start page: the devices the phone was connected to before, as
 /// tiles, the last used first. A tap connects; a long press renames or
-/// removes. New devices are found from the button at the bottom.
+/// removes. New devices are found from the Add tile after them.
 class HomePage extends StatelessWidget {
   const new({super.key});
 
@@ -94,49 +94,48 @@ class HomePage extends StatelessWidget {
               ),
             Text(l10n.knownDevices, style: theme.textTheme.large),
             if (known.loaded && known.devices.isEmpty)
-              Text(l10n.noKnownDevices, style: theme.textTheme.muted)
-            else ...[
-              GridView.count(
-                crossAxisCount: columns,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 1.2,
-                children: [
-                  // The tiles arrive one after another.
-                  for (final (i, device) in known.devices.indexed)
-                    Appear(
-                      key: ValueKey(device.host.address),
-                      index: i,
-                      child: _DeviceTile(
-                        device: device,
-                        last: device == known.last,
-                      ),
-                    ),
+              Text(l10n.noKnownDevices, style: theme.textTheme.muted),
+            // The Add tile is always there: it is the way to new devices.
+            GridView.count(
+              crossAxisCount: columns,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 1.2,
+              children: [
+                // The tiles arrive one after another.
+                for (final (i, device) in known.devices.indexed)
                   Appear(
-                    key: const ValueKey('add'),
-                    index: known.devices.length,
-                    child: _AddTile(onTap: findDevices),
+                    key: ValueKey(device.host.address),
+                    index: i,
+                    child: _DeviceTile(
+                      device: device,
+                      last: device == known.last,
+                    ),
                   ),
-                ],
-              ),
+                Appear(
+                  key: const ValueKey('add'),
+                  index: known.devices.length,
+                  child: _AddTile(onTap: findDevices),
+                ),
+              ],
+            ),
+            if (known.devices.isNotEmpty)
               Text(
                 l10n.homeHint,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.muted,
               ),
-            ],
           ],
         ),
       ),
       footer: Padding(
         padding: const EdgeInsets.all(16),
-        child: UnaButton(
-          expands: true,
-          leading: const Icon(PhosphorIconsRegular.magnifyingGlass),
-          onPressed: withTap(context, findDevices),
-          child: Text(l10n.findDevices),
+        child: Text(
+          l10n.madeInEurope,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.muted,
         ),
       ),
     );

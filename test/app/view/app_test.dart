@@ -31,7 +31,7 @@ void main() {
         const App(config: AppConfig(flavor: Flavor.development)),
       );
       await tester.pump(const Duration(seconds: 1));
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Work laptop'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.tap(find.text('Connect'));
@@ -81,7 +81,7 @@ void main() {
       );
       await tester.pump();
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Real laptop'), findsOneWidget);
@@ -107,7 +107,7 @@ void main() {
         ),
       );
       await tester.pump();
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Test laptop'), findsOneWidget);
