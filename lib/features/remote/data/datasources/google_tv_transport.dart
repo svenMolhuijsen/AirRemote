@@ -52,6 +52,11 @@ class GoogleTvTransport implements HidTransport {
     MediaKey.power: 26,
     MediaKey.channelUp: 166,
     MediaKey.channelDown: 167,
+    MediaKey.input: 178,
+    MediaKey.info: 165,
+    MediaKey.guide: 172,
+    MediaKey.settings: 176,
+    MediaKey.search: 84,
   };
 
   static const Map<GamepadButton, int> gamepad = {
@@ -96,4 +101,7 @@ class GoogleTvTransport implements HidTransport {
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) async =>
       _link.press(keys[key]!);
+
+  @override
+  Future<void> openLink(String link) async => _link.openLink(link);
 }

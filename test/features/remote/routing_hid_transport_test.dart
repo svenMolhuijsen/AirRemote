@@ -35,6 +35,7 @@ void main() {
     when(() => t.typeText(any())).thenAnswer((_) async {});
     when(() => t.pressMedia(any())).thenAnswer((_) async {});
     when(() => t.pressKey(any(), any())).thenAnswer((_) async {});
+    when(() => t.openLink(any())).thenAnswer((_) async {});
     return t;
   }
 
@@ -53,6 +54,7 @@ void main() {
     await t.typeText('hi');
     await t.pressMedia(MediaKey.home);
     await t.pressKey(SpecialKey.enter, const {});
+    await t.openLink('l');
   }
 
   void verifyAll(_MockTransport t) {
@@ -65,6 +67,7 @@ void main() {
     verify(() => t.typeText('hi')).called(1);
     verify(() => t.pressMedia(MediaKey.home)).called(1);
     verify(() => t.pressKey(SpecialKey.enter, const {})).called(1);
+    verify(() => t.openLink('l')).called(1);
   }
 
   test('Bluetooth unless the connection is over Wi-Fi', () async {
