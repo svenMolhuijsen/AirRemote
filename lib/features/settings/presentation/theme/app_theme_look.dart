@@ -2,6 +2,9 @@ import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
 
+/// The corner shapes the themes come in.
+enum ThemeShape { sharp, crisp, rounded, soft }
+
 /// What each [AppTheme] looks like: an Una colour scheme for light and
 /// dark, and an Una style that shapes every component (round, crisp,
 /// pebble-soft or sharp).
@@ -29,6 +32,23 @@ extension AppThemeLook on AppTheme {
     AppTheme.midnight || AppTheme.ember => StyleTokens.crisp,
     AppTheme.iris || AppTheme.forest || AppTheme.rose => StyleTokens.pebble,
     AppTheme.neon || AppTheme.graphite => StyleTokens.sharp,
+  };
+
+  /// The corner of cards, buttons and fields. Una's styles differ by only
+  /// a few pixels here, so each theme sets its own, clearly apart.
+  double get corner => switch (style) {
+    StyleTokens.sharp => 0,
+    StyleTokens.crisp => 4,
+    StyleTokens.pebble => 20,
+    _ => 12,
+  };
+
+  /// Which of the four shapes [style] is, for the picker's caption.
+  ThemeShape get shape => switch (style) {
+    StyleTokens.sharp => ThemeShape.sharp,
+    StyleTokens.crisp => ThemeShape.crisp,
+    StyleTokens.pebble => ThemeShape.soft,
+    _ => ThemeShape.rounded,
   };
 
   UnaColorScheme scheme(Brightness brightness) => switch (this) {
@@ -64,6 +84,7 @@ extension AppThemeLook on AppTheme {
         brightness: brightness,
         colorScheme: scheme(brightness),
         style: style,
+        radius: BorderRadius.circular(corner),
         haptics: haptics,
         motion: Motion.lively,
       );

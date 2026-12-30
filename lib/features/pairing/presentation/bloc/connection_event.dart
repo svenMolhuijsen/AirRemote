@@ -20,6 +20,16 @@ class ConnectionConfirmed extends ConnectionEvent {
   const new();
 }
 
+/// The user typed the code the host shows.
+class ConnectionCodeEntered extends ConnectionEvent {
+  const new(this.code);
+
+  final String code;
+
+  @override
+  List<Object?> get props => [code];
+}
+
 class ConnectionCancelled extends ConnectionEvent {
   const new();
 }

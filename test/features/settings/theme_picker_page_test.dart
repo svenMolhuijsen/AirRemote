@@ -29,6 +29,14 @@ void main() {
     );
     expect(chosen.selected, isTrue);
     expect(find.byIcon(PhosphorIconsBold.check), findsOneWidget);
+    for (final caption in [
+      'Sharp corners',
+      'Crisp corners',
+      'Rounded',
+      'Soft and round',
+    ]) {
+      expect(find.text(caption), findsWidgets);
+    }
   });
 
   testWidgets('a tap picks the theme', (tester) async {
@@ -63,5 +71,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(ThemePickerPage), findsOneWidget);
+  });
+
+  testWidgets('the first row starts below the app bar', (tester) async {
+    await tester.pumpScreen(mocks, const ThemePickerPage());
+    final bar = tester.getBottomLeft(find.byType(UnaAppBar)).dy;
+    final first = tester.getTopLeft(find.byType(ThemePreview).first).dy;
+    expect(first, greaterThanOrEqualTo(bar));
   });
 }

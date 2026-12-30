@@ -71,7 +71,11 @@ class SettingsSwitchTile extends StatelessWidget {
       subtitle: subtitle == null ? null : Text(subtitle!),
       subtitleMaxLines: 2,
       enabled: enabled,
-      onTap: () => onChanged(!value),
+      // A tap anywhere on the row ticks like the switch itself.
+      onTap: () {
+        Haptics.selection(context);
+        onChanged(!value);
+      },
       trailing: UnaSwitch(value: value, enabled: enabled, onChanged: onChanged),
     );
   }

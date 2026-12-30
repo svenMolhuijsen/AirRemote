@@ -1,5 +1,6 @@
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/presentation/theme/app_theme_look.dart';
+import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
 
@@ -19,6 +20,16 @@ class ThemePreview extends StatelessWidget {
   final Brightness brightness;
   final bool selected;
   final VoidCallback onTap;
+
+  String _shapeName(BuildContext context) {
+    final l10n = context.l10n;
+    return switch (theme.shape) {
+      ThemeShape.sharp => l10n.shapeSharp,
+      ThemeShape.crisp => l10n.shapeCrisp,
+      ThemeShape.rounded => l10n.shapeRounded,
+      ThemeShape.soft => l10n.shapeSoft,
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +52,9 @@ class ThemePreview extends StatelessWidget {
               curve: Motion.of(context).standard,
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(18),
+                // The frame follows the theme's corner, so the shape shows
+                // before the colours do.
+                borderRadius: data.radii.xl + BorderRadius.circular(5),
                 border: Border.all(
                   width: 2,
                   color: selected
@@ -50,14 +63,18 @@ class ThemePreview extends StatelessWidget {
                 ),
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: data.radii.xl,
                 child: UnaTheme(
                   data: data,
                   child: ColoredBox(
                     color: scheme.background,
                     child: Padding(
                       padding: const EdgeInsets.all(10),
-                      child: _MiniCard(scheme: scheme, radius: data.radius),
+                      child: _MiniCard(
+                        scheme: scheme,
+                        radius: data.radius,
+                        buttonRadius: data.radii.md,
+                      ),
                     ),
                   ),
                 ),
@@ -76,6 +93,7 @@ class ThemePreview extends StatelessWidget {
                 Text(theme.label, style: outer.textTheme.small),
               ],
             ),
+            Text(_shapeName(context), style: outer.textTheme.muted),
           ],
         ),
       ),
@@ -84,10 +102,15 @@ class ThemePreview extends StatelessWidget {
 }
 
 class _MiniCard extends StatelessWidget {
-  const new({required this.scheme, required this.radius});
+  const new({
+    required this.scheme,
+    required this.radius,
+    required this.buttonRadius,
+  });
 
   final UnaColorScheme scheme;
   final BorderRadius radius;
+  final BorderRadius buttonRadius;
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +175,7 @@ class _MiniCard extends StatelessWidget {
                   width: 46,
                   decoration: BoxDecoration(
                     color: scheme.primary,
-                    borderRadius: radius,
+                    borderRadius: buttonRadius,
                   ),
                 ),
                 Container(
@@ -160,7 +183,7 @@ class _MiniCard extends StatelessWidget {
                   width: 30,
                   decoration: BoxDecoration(
                     color: scheme.accent,
-                    borderRadius: radius,
+                    borderRadius: buttonRadius,
                     border: Border.all(color: scheme.accentBorder),
                   ),
                 ),

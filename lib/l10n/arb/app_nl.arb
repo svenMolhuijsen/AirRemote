@@ -54,7 +54,7 @@
     "seekNext": "Volgende",
     "seekPrevious": "Vorige",
     "homeHint": "Tik om te verbinden · houd vast om te hernoemen of te verwijderen",
-    "findDevices": "Zoek apparaten in de buurt",
+    "madeInEurope": "Gemaakt met ❤️ in Europa 🇪🇺",
     "addDevice": "Toevoegen",
     "noKnownDevices": "Nog geen apparaten. Zoek een laptop of tv in de buurt om te beginnen.",
     "renameDevice": "Hernoemen",
@@ -74,5 +74,16 @@
     "visibleRefused": "De telefoon mag nu niet zichtbaar zijn. Probeer het opnieuw.",
     "connectionLostTitle": "{name} heeft de verbinding verbroken",
     "connectionLostBody": "Sommige tv's accepteren alleen een toetsenbord of muis die ze zelf vinden. Maak deze telefoon zichtbaar op de zoekpagina en voeg hem toe via het Bluetooth-menu van de tv.",
-    "themeTitle": "Thema"
+    "themeTitle": "Thema",
+    "shapeSharp": "Scherpe hoeken",
+    "shapeCrisp": "Strakke hoeken",
+    "shapeRounded": "Afgerond",
+    "shapeSoft": "Zacht en rond",
+    "enterCodeTitle": "Voer de code in",
+    "enterCodeInstruction": "Typ de code die je tv nu laat zien.",
+    "linkWifi": "Wifi",
+    "tvAppsTitle": "Apps",
+    "voiceHold": "Houd vast om tegen de tv te praten",
+    "voiceDenied": "Microfoon niet toegestaan",
+    "voiceUnavailable": "Geen spraak op deze tv"
 }

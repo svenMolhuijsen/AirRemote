@@ -1,5 +1,7 @@
+import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:flutter/services.dart';
@@ -11,13 +13,21 @@ import 'package:una/una.dart';
 import '../helpers/helpers.dart';
 
 void main() {
+  const crisp = MethodChannel('airremote/haptics');
   late Mocks mocks;
   late List<String?> ticks;
+  late List<String> feels;
 
   setUp(() {
     mocks = Mocks();
     ticks = [];
+    feels = [];
     Haptics.debugEnabledInTests = true;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(crisp, (call) async {
+          feels.add(call.arguments as String);
+          return null;
+        });
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, (call) async {
           if (call.method == 'HapticFeedback.vibrate') {
@@ -31,13 +41,15 @@ void main() {
     Haptics.debugEnabledInTests = false;
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(SystemChannels.platform, null);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(crisp, null);
   });
 
   const selection = 'HapticFeedbackType.selectionClick';
   const light = 'HapticFeedbackType.lightImpact';
 
   Future<void> pumpRemote(WidgetTester tester, RemoteMode mode) {
-    when(() => mocks.mode.state).thenReturn(mode);
+    when(() => mocks.mode.state).thenReturn(RemoteModeState(mode: mode));
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 
@@ -50,9 +62,7 @@ void main() {
   testWidgets('right click is two quick ticks', (tester) async {
     await pumpRemote(tester, RemoteMode.pointer);
     await tester.tap(find.text('Right click'));
-    expect(ticks, [selection]);
-    await tester.pump(HapticPatterns.doubleTickGap);
-    expect(ticks, [selection, selection]);
+    expect(feels, ['DOUBLE']);
   });
 
   testWidgets('two-finger scrolling ticks once per detent', (tester) async {
@@ -97,34 +107,62 @@ void main() {
     expect(ticks, [selection, selection]);
   });
 
-  testWidgets('connecting plays a soft da-dum', (tester) async {
-    await tester.pumpScreen(
-      mocks,
-      Builder(
-        builder: (context) => UnaButton(
-          onPressed: () => HapticPatterns.connected(context),
-          child: const Text('go'),
-        ),
-      ),
-    );
+  Widget button(void Function(BuildContext) onPressed) => Builder(
+    builder: (context) =>
+        UnaButton(onPressed: () => onPressed(context), child: const Text('go')),
+  );
+
+  testWidgets('connecting plays a click and a tick', (tester) async {
+    await tester.pumpScreen(mocks, button(HapticPatterns.connected));
     await tester.tap(find.text('go'));
-    await tester.pump(HapticPatterns.connectedGap);
-    expect(ticks, [light, selection]);
+    expect(feels, ['CONFIRM']);
   });
 
-  testWidgets('a pattern stops when its widget is gone', (tester) async {
+  testWidgets('every crisp feel goes to the phone', (tester) async {
+    await tester.pumpScreen(
+      mocks,
+      button((context) {
+        Crisp.reject(context);
+        Crisp.heavy(context);
+      }),
+    );
+    await tester.tap(find.text('go'));
+    expect(feels, ['REJECT', 'HEAVY']);
+  });
+
+  testWidgets('crisp feels stay quiet with haptics off', (tester) async {
+    Haptics.debugEnabledInTests = false;
+    await tester.pumpScreen(mocks, button(Crisp.double));
+    await tester.tap(find.text('go'));
+    expect(feels, isEmpty);
+  });
+
+  testWidgets('without a native side a feel does nothing', (tester) async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(crisp, null);
+    await tester.pumpScreen(mocks, button(Crisp.confirm));
+    await tester.tap(find.text('go'));
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('withTap clicks before the action, and keeps null', (
+    tester,
+  ) async {
+    var ran = false;
+    late BuildContext captured;
     await tester.pumpScreen(
       mocks,
       Builder(
-        builder: (context) => UnaButton(
-          onPressed: () => HapticPatterns.rightClick(context),
-          child: const Text('go'),
-        ),
+        builder: (context) {
+          captured = context;
+          return const SizedBox();
+        },
       ),
     );
-    await tester.tap(find.text('go'));
-    await tester.pumpWidget(const SizedBox());
-    await tester.pump(HapticPatterns.doubleTickGap);
-    expect(ticks, [selection]);
+    expect(withTap(captured, null), isNull);
+    withTap(captured, () => ran = true)!();
+    expect(ran, isTrue);
+    expect(ticks, [light]);
   });
 }

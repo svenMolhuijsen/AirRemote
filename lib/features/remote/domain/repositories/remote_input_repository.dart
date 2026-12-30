@@ -2,6 +2,7 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 
 /// Sends input events to the connected laptop.
 abstract interface class RemoteInputRepository {
@@ -21,4 +22,7 @@ abstract interface class RemoteInputRepository {
   Future<void> pressMedia(MediaKey key);
 
   Future<void> pressKey(SpecialKey key, {Set<KeyModifier> modifiers});
+
+  /// Opens [app] on the TV. Hosts without apps ignore it.
+  Future<void> openApp(TvApp app);
 }
