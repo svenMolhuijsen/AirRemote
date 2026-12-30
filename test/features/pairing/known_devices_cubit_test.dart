@@ -71,10 +71,10 @@ void main() {
     expect(kept.host.platform, 'Google TV');
     expect(kept.host.model, 'Google Chromecast');
     expect(kept.name, 'Google TV');
-    expect(cubit.nameOf(wifiTv), 'Google TV');
+    expect(cubit.state.nameOf(wifiTv), 'Google TV');
     cubit.rename('W', 'Woonkamer');
-    expect(cubit.nameOf(wifiTv), 'Woonkamer');
-    expect(cubit.nameOf(laptop), 'Laptop');
+    expect(cubit.state.nameOf(wifiTv), 'Woonkamer');
+    expect(cubit.state.nameOf(laptop), 'Laptop');
   });
 
   test('a name of its own is kept, and empty gives the old one back', () {

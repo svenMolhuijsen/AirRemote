@@ -30,18 +30,18 @@ class HomeGate extends StatelessWidget {
           ConnectionFailed() ||
           ConnectionLost() => const HomePage(),
           ConnectionInProgress(:final host) => ConnectingPage(
-            hostName: context.read<KnownDevicesCubit>().nameOf(host),
+            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
           ),
           ConnectionAwaitingConfirmation(:final host, :final code) =>
             ConfirmPairingPage(
-              hostName: context.read<KnownDevicesCubit>().nameOf(host),
+              hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
               code: code,
             ),
           ConnectionAwaitingCode(:final host) => EnterCodePage(
-            hostName: context.read<KnownDevicesCubit>().nameOf(host),
+            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
           ),
           ConnectionEstablished(:final host) => RemotePage(
-            hostName: context.read<KnownDevicesCubit>().nameOf(host),
+            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
             link: host.link,
           ),
         },
