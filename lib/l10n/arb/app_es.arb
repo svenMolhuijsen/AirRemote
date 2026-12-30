@@ -4,7 +4,6 @@
     "pairingDescription": "Elige un portátil o TV para controlar por Bluetooth.",
     "scanning": "Buscando portátiles y televisores…",
     "scanFailed": "La búsqueda falló. Revisa el Bluetooth e inténtalo de nuevo.",
-    "noHostsFound": "No se encontraron portátiles ni televisores cercanos.",
     "connect": "Conectar",
     "disconnect": "Desconectar",
     "scanHint": "¿No lo encuentras? Activa el emparejamiento Bluetooth en el portátil o TV.",

@@ -16,10 +16,6 @@
     "@scanFailed": {
         "description": "scanFailed"
     },
-    "noHostsFound": "No laptops or TVs found nearby.",
-    "@noHostsFound": {
-        "description": "noHostsFound"
-    },
     "connect": "Connect",
     "@connect": {
         "description": "connect"

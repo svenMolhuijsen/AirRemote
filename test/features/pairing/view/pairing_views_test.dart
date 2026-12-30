@@ -47,10 +47,10 @@ void main() {
       );
     });
 
-    testWidgets('shows that nothing was found', (tester) async {
+    testWidgets('keeps searching while nothing is found', (tester) async {
       when(() => mocks.scan.state).thenReturn(const HostScanSuccess([]));
       await tester.pumpScreen(mocks, const ScanPage());
-      expect(find.text('No laptops or TVs found nearby.'), findsOneWidget);
+      expect(find.byType(UnaSpinner), findsOneWidget);
     });
 
     testWidgets('lists found devices, paired ones marked, and connects', (

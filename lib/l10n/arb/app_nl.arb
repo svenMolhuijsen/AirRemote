@@ -4,7 +4,6 @@
     "pairingDescription": "Kies een laptop of tv om via Bluetooth te bedienen.",
     "scanning": "Zoeken naar laptops en tv's…",
     "scanFailed": "Zoeken mislukt. Controleer Bluetooth en probeer opnieuw.",
-    "noHostsFound": "Geen laptops of tv's in de buurt gevonden.",
     "connect": "Verbinden",
     "disconnect": "Verbinding verbreken",
     "scanHint": "Niet gevonden? Zet Bluetooth-koppelen aan op de laptop of tv.",

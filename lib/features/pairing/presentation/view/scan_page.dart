@@ -53,13 +53,14 @@ class _ScanPageState extends State<ScanPage> {
           children: [
             Text(l10n.pairingDescription, style: theme.textTheme.muted),
             switch (scan) {
+              // Discovery keeps running while this page is open, so an empty
+              // list only means nothing has turned up yet.
               HostScanInitial() ||
               HostScanInProgress() => _Scanning(label: l10n.scanning),
-              HostScanFailure() => Text(l10n.scanFailed),
-              HostScanSuccess(:final hosts) when hosts.isEmpty => Text(
-                l10n.noHostsFound,
-                style: theme.textTheme.muted,
+              HostScanSuccess(:final hosts) when hosts.isEmpty => _Scanning(
+                label: l10n.scanning,
               ),
+              HostScanFailure() => Text(l10n.scanFailed),
               HostScanSuccess(:final hosts) => UnaColumn(
                 gap: GapSize.sm,
                 crossAxisAlignment: CrossAxisAlignment.stretch,

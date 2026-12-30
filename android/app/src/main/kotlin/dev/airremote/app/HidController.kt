@@ -297,6 +297,12 @@ class HidController(
 
     private val scanReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            // Android ends a discovery after about 12 s; keep looking for as
+            // long as the find page listens.
+            if (intent.action == BluetoothAdapter.ACTION_DISCOVERY_FINISHED) {
+                if (scanSink != null) adapter?.startDiscovery()
+                return
+            }
             val device = intent.device() ?: return
             if (!device.isHost()) return
             found[device.address] = device
@@ -306,12 +312,14 @@ class HidController(
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
         scanSink = events
+        // Only what discovery really finds: a paired device that is off or out
+        // of range must not look nearby. Paired ones connect from their tile.
         found.clear()
-        adapter?.bondedDevices?.filter { it.isHost() }?.forEach {
-            found[it.address] = it
-        }
         emitScan()
-        activity.registerSystemReceiver(scanReceiver, IntentFilter(BluetoothDevice.ACTION_FOUND))
+        val filter = IntentFilter(BluetoothDevice.ACTION_FOUND).apply {
+            addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED)
+        }
+        activity.registerSystemReceiver(scanReceiver, filter)
         adapter?.startDiscovery()
     }
 
