@@ -1,3 +1,4 @@
+import 'package:air_remote/core/ui/press_key.dart';
 import 'package:flutter/widgets.dart';
 import 'package:una/una.dart';
 
@@ -50,44 +51,20 @@ class GamepadKey extends StatelessWidget {
       border = color.withValues(alpha: .45);
     }
 
-    return Listener(
-      onPointerDown: (_) {
-        Haptics.selection(context);
-        onDown();
-      },
-      onPointerUp: (_) => onUp(),
-      onPointerCancel: (_) => onUp(),
-      child: Semantics(
-        button: true,
-        child: PressScale(
-          pressed: held,
-          scale: .9,
-          child: SizedBox(
-            width: width,
-            height: height,
-            // The fill fades with the press instead of jumping.
-            child: AnimatedContainer(
-              duration: Motion.of(context).fast,
-              curve: Motion.of(context).standard,
-              decoration: BoxDecoration(
-                color: fill,
-                shape: circle ? BoxShape.circle : BoxShape.rectangle,
-                borderRadius: circle ? null : borderRadius ?? theme.radii.lg,
-                border: Border.all(color: border),
-              ),
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(color: foreground, size: 20),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.large.copyWith(color: foreground),
-                    child: child,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return PressKey(
+      pressed: held,
+      fill: fill,
+      foreground: foreground,
+      border: border,
+      onDown: onDown,
+      onUp: onUp,
+      onCancel: onUp,
+      width: width,
+      height: height,
+      circle: circle,
+      borderRadius: borderRadius,
+      iconSize: 20,
+      child: child,
     );
   }
 }
