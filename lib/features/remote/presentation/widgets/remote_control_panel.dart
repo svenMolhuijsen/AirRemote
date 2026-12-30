@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// A TV-style remote, held upright: Back and Mute on top, a round D-pad
+/// A TV-style remote, held upright: Back, Home and Mute on top, a round D-pad
 /// with OK in the middle, the volume rocker and the media keys below.
 ///
 /// The D-pad sends the arrow keys, OK is Enter and Back is Escape, which
@@ -143,6 +143,12 @@ class RemoteControlPanel extends StatelessWidget {
                 semanticLabel: l10n.remoteBack,
                 onPressed: () => keys.pressKey(SpecialKey.escape),
                 child: const Icon(PhosphorIconsBold.arrowUUpLeft, size: 24),
+              ),
+              RemoteButton(
+                size: 64,
+                semanticLabel: l10n.remoteHome,
+                onPressed: () => media.press(MediaKey.home),
+                child: const Icon(PhosphorIconsBold.house, size: 26),
               ),
               mediaKey(PhosphorIconsBold.speakerSlash, MediaKey.mute, size: 56),
             ],

@@ -49,5 +49,6 @@
     "lastUsed": "Último usado",
     "gyroDescription": "Mueve el cursor inclinando el teléfono.",
     "gyroPause": "Pausar air mouse",
-    "pointerHintNoGyro": "Arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar."
+    "pointerHintNoGyro": "Arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar.",
+    "remoteHome": "Inicio"
 }

@@ -199,5 +199,9 @@
     "pointerHintNoGyro": "Drag to move. Tap to click, hold to select, two fingers to scroll.",
     "@pointerHintNoGyro": {
         "description": "pointerHintNoGyro"
+    },
+    "remoteHome": "Home",
+    "@remoteHome": {
+        "description": "remoteHome"
     }
 }

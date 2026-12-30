@@ -250,5 +250,7 @@ class HidReportEncoder {
     MediaKey.volumeUp => 0xE9,
     MediaKey.volumeDown => 0xEA,
     MediaKey.mute => 0xE2,
+    // AC Home: the Home key of a TV, on Android TV and Google TV.
+    MediaKey.home => 0x223,
   };
 }

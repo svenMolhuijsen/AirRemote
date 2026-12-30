@@ -50,6 +50,7 @@ void main() {
       PhosphorIconsFill.skipForward: MediaKey.next,
       PhosphorIconsFill.skipBack: MediaKey.previous,
       PhosphorIconsBold.speakerSlash: MediaKey.mute,
+      PhosphorIconsBold.house: MediaKey.home,
     };
     for (final MapEntry(key: icon, value: key) in keys.entries) {
       await tester.tap(find.byIcon(icon));

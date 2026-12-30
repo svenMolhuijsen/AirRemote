@@ -84,6 +84,11 @@ void main() {
   });
 
   group('consumer', () {
+    test('home fits the 10-bit usage range of the descriptor', () {
+      final report = encoder.consumer(encoder.mediaUsage(MediaKey.home));
+      expect(report.data, [0x23, 0x02]);
+    });
+
     test('writes the usage as two bytes, low first', () {
       final report = encoder.consumer(0x1E9);
       expect(report.id, HidReportEncoder.consumerId);
@@ -98,6 +103,7 @@ void main() {
         0xE9, // volume up
         0xEA, // volume down
         0xE2, // mute
+        0x223, // home
       ]);
     });
   });
