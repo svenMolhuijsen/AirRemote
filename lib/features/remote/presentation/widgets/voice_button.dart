@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
-import 'package:air_remote/features/remote/presentation/widgets/remote_control_panel.dart';
+import 'package:air_remote/features/remote/presentation/widgets/remote_button.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

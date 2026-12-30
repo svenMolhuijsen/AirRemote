@@ -1,5 +1,5 @@
 import 'package:air_remote/core/connection/host_link.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:flutter_test/flutter_test.dart';
 
