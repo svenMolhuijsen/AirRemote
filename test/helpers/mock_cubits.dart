@@ -38,7 +38,7 @@ class MockVisibilityCubit extends MockCubit<VisibilityState>
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;
 
-class MockRemoteModeCubit extends MockCubit<RemoteMode>
+class MockRemoteModeCubit extends MockCubit<RemoteModeState>
     implements RemoteModeCubit;
 
 class MockPointerCubit extends MockCubit<PointerState> implements PointerCubit;
@@ -68,7 +68,7 @@ class Mocks {
     when(() => visibility.state).thenReturn(const VisibilityState());
     when(visibility.makeVisible).thenAnswer((_) async {});
     when(() => settings.state).thenReturn(const SettingsState());
-    when(() => mode.state).thenReturn(RemoteMode.pointer);
+    when(() => mode.state).thenReturn(const RemoteModeState());
     when(() => pointer.state).thenReturn(const PointerState());
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});

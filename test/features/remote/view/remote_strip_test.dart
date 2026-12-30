@@ -1,11 +1,10 @@
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/input/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
-import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
-import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -29,8 +28,8 @@ void main() {
   testWidgets('a mode change slides the strip along', (tester) async {
     whenListen(
       mocks.mode,
-      Stream.value(RemoteMode.keyboard),
-      initialState: RemoteMode.pointer,
+      Stream.value(const RemoteModeState(mode: RemoteMode.keyboard)),
+      initialState: const RemoteModeState(),
     );
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
     await tester.pump(const Duration(milliseconds: 60));
@@ -99,8 +98,8 @@ void main() {
   testWidgets('jumps at once under reduced motion', (tester) async {
     whenListen(
       mocks.mode,
-      Stream.value(RemoteMode.gamepad),
-      initialState: RemoteMode.pointer,
+      Stream.value(const RemoteModeState(mode: RemoteMode.gamepad)),
+      initialState: const RemoteModeState(),
     );
     await tester.pumpScreen(
       mocks,
@@ -112,9 +111,9 @@ void main() {
   });
 
   testWidgets('hidden tabs leave the bar and the strip', (tester) async {
-    when(() => mocks.settings.state).thenReturn(
-      const SettingsState(
-        settings: AppSettings(hiddenModes: {RemoteMode.gamepad}),
+    when(() => mocks.mode.state).thenReturn(
+      const RemoteModeState(
+        tabs: [RemoteMode.remote, RemoteMode.pointer, RemoteMode.keyboard],
       ),
     );
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
@@ -125,26 +124,20 @@ void main() {
   });
 
   testWidgets('with one tab left there is no bar', (tester) async {
-    when(() => mocks.settings.state).thenReturn(
-      const SettingsState(
-        settings: AppSettings(
-          hiddenModes: {
-            RemoteMode.gamepad,
-            RemoteMode.remote,
-            RemoteMode.keyboard,
-          },
-        ),
-      ),
-    );
+    when(() => mocks.mode.state)
+        .thenReturn(const RemoteModeState(tabs: [RemoteMode.pointer]));
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
     expect(find.byType(UnaTabBar<RemoteMode>), findsNothing);
     expect(find.byType(PointerPanel), findsOneWidget);
   });
 
-  testWidgets('a Google TV over Wi-Fi shows only remote and keyboard', (
-    tester,
-  ) async {
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+  testWidgets('the bar shows only the tabs the cubit gives', (tester) async {
+    when(() => mocks.mode.state).thenReturn(
+      const RemoteModeState(
+        mode: RemoteMode.remote,
+        tabs: [RemoteMode.remote, RemoteMode.keyboard],
+      ),
+    );
     await tester.pumpScreen(
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
