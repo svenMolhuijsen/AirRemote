@@ -348,5 +348,29 @@ void main() {
         expect(find.byType(page), findsOneWidget);
       });
     }
+
+    for (final state in [
+      const ConnectionInProgress(testHost),
+      const ConnectionAwaitingCode(testHost),
+      const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
+    ]) {
+      testWidgets('back on ${state.runtimeType} cancels', (tester) async {
+        when(() => mocks.connection.state).thenReturn(state);
+        await tester.pumpScreen(mocks, const HomeGate());
+        await tester.binding.handlePopRoute();
+        await tester.pump();
+        verify(() => mocks.connection.add(const ConnectionCancelled()))
+            .called(1);
+      });
+    }
+
+    testWidgets('back on the start page does not cancel anything', (
+      tester,
+    ) async {
+      await tester.pumpScreen(mocks, const HomeGate());
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      verifyNever(() => mocks.connection.add(const ConnectionCancelled()));
+    });
   });
 }
