@@ -70,9 +70,6 @@ abstract interface class GoogleTvSession {
   /// Opens [link] in the TV app that handles it.
   void openLink(String link);
 
-  /// The package of each app that comes to the front on the TV.
-  Stream<String> get apps;
-
   /// True when a text field on the TV takes typing (its keyboard opens),
   /// false when it lets go.
   Stream<bool> get typing;

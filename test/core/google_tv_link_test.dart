@@ -53,7 +53,6 @@ void main() {
     when(() => pairing.cancel()).thenAnswer((_) async {});
     when(() => session.ended).thenAnswer((_) => ended.future);
     when(() => session.close()).thenAnswer((_) async {});
-    when(() => session.apps).thenAnswer((_) => const Stream.empty());
     when(() => session.typing).thenAnswer((_) => const Stream.empty());
     link = GoogleTvLink(client: client, store: store);
   });
@@ -141,7 +140,6 @@ void main() {
     await link.open(host);
     final second = _MockSession();
     when(() => second.ended).thenAnswer((_) => Completer<bool>().future);
-    when(() => second.apps).thenAnswer((_) => const Stream.empty());
     when(() => second.typing).thenAnswer((_) => const Stream.empty());
     when(
       () => client.connect(
@@ -172,21 +170,16 @@ void main() {
     verifyNever(() => session.press(any()));
   });
 
-  test('apps in front and voice come from the open session', () async {
+  test('typing and voice come from the open session', () async {
     final voice = _MockVoice();
     when(() => store.fingerprint(host)).thenAnswer((_) async => 'FP');
-    when(() => session.apps)
-        .thenAnswer((_) => Stream.value('com.netflix.ninja'));
     when(() => session.startVoice()).thenAnswer((_) async => voice);
     when(() => session.typing).thenAnswer((_) => Stream.value(true));
     final typing = <bool>[];
     link.typing.listen(typing.add);
     expect(await link.startVoice(), isNull);
-    final apps = <String>[];
-    link.foregroundApps.listen(apps.add);
     await link.open(host);
     await Future<void>.delayed(Duration.zero);
-    expect(apps, ['com.netflix.ninja']);
     expect(typing, [true]);
     expect(await link.startVoice(), voice);
   });

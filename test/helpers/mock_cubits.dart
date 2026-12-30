@@ -6,14 +6,12 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
-import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
-import 'package:air_remote/features/remote/presentation/cubit/tv_apps_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
@@ -55,8 +53,6 @@ class MockMediaCubit extends MockCubit<MediaKey?> implements MediaCubit;
 
 class MockSeekCubit extends MockCubit<SeekState> implements SeekCubit;
 
-class MockTvAppsCubit extends MockCubit<List<TvApp>> implements TvAppsCubit;
-
 class MockVoiceCubit extends MockCubit<VoiceState> implements VoiceCubit;
 
 class MockTvTypingCubit extends MockCubit<bool> implements TvTypingCubit;
@@ -78,8 +74,6 @@ class Mocks {
     when(() => keyboard.state).thenReturn(const {});
     when(() => media.state).thenReturn(null);
     when(() => seek.state).thenReturn(const SeekState());
-    when(() => apps.state)
-        .thenReturn([...TvApp.known, TvApp.fromPackage('com.plexapp.android')]);
     when(() => voice.state).thenReturn(VoiceState.idle);
     when(() => typing.state).thenReturn(false);
     when(voice.hold).thenAnswer((_) async {});
@@ -103,7 +97,6 @@ class Mocks {
   final keyboard = MockKeyboardCubit();
   final media = MockMediaCubit();
   final seek = MockSeekCubit();
-  final apps = MockTvAppsCubit();
   final voice = MockVoiceCubit();
   final typing = MockTvTypingCubit();
 
@@ -120,7 +113,6 @@ class Mocks {
       BlocProvider<KeyboardCubit>.value(value: keyboard),
       BlocProvider<MediaCubit>.value(value: media),
       BlocProvider<SeekCubit>.value(value: seek),
-      BlocProvider<TvAppsCubit>.value(value: apps),
       BlocProvider<VoiceCubit>.value(value: voice),
       BlocProvider<TvTypingCubit>.value(value: typing),
     ],

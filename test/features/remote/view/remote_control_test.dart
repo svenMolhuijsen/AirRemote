@@ -158,10 +158,13 @@ void main() {
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
     );
-    // The Apps button opens a sheet with the TV's apps.
+    // The Apps button opens a sheet with the built-in apps only.
     await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
     await tester.pumpAndSettle();
-    expect(find.text('Plexapp (via Play Store)'), findsOneWidget);
+    for (final app in TvApp.known) {
+      expect(find.text(app.name), findsOneWidget);
+    }
+    expect(find.textContaining('Play Store'), findsNothing);
     await tester.tap(find.text('Netflix'));
     await tester.pumpAndSettle();
     verify(() => mocks.media.openApp(TvApp.netflix)).called(1);

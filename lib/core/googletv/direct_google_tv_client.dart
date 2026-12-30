@@ -116,13 +116,6 @@ class _Session implements GoogleTvSession {
       _remote.textFieldChanges.map((field) => field != null).distinct();
 
   @override
-  Stream<String> get apps => _remote.changes
-      .map((state) => state.app)
-      .where((app) => app != null && app.isNotEmpty)
-      .cast<String>()
-      .distinct();
-
-  @override
   Future<bool> get ended => _remote.done.then((reason) => reason != null);
 
   @override

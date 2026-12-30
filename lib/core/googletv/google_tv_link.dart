@@ -23,8 +23,6 @@ class GoogleTvLink {
   String? _pairingHost;
   GoogleTvSession? _session;
   final _dropped = StreamController<String>.broadcast();
-  final _apps = StreamController<String>.broadcast();
-  StreamSubscription<String>? _appReports;
   final _typing = StreamController<bool>.broadcast();
   StreamSubscription<bool>? _typingReports;
 
@@ -33,9 +31,6 @@ class GoogleTvLink {
 
   /// Addresses of TVs that ended a working session themselves.
   Stream<String> get dropped => _dropped.stream;
-
-  /// The package of each app that comes to the front on the connected TV.
-  Stream<String> get foregroundApps => _apps.stream;
 
   /// True when the connected TV opens its keyboard, false when it closes.
   Stream<bool> get typing => _typing.stream;
@@ -103,8 +98,6 @@ class GoogleTvLink {
 
   void _attach(String host, GoogleTvSession session) {
     _session = session;
-    unawaited(_appReports?.cancel());
-    _appReports = session.apps.listen(_apps.add);
     unawaited(_typingReports?.cancel());
     _typingReports = session.typing.listen(_typing.add);
     unawaited(
