@@ -39,7 +39,9 @@ class RemoteControlPanel extends StatelessWidget {
         child: RemoteButton(
           size: 64,
           semanticLabel: key.name,
-          onPressed: () => keys.pressKey(key),
+          // Held down, an arrow keeps moving through a list, like a remote.
+          onHoldStart: () => keys.holdKey(key),
+          onHoldEnd: keys.releaseKey,
           child: Icon(icon, size: 28),
         ),
       ),

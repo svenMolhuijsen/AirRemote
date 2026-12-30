@@ -33,14 +33,17 @@ void main() {
     await tester.tap(find.byIcon(PhosphorIconsBold.caretRight));
     await tester.tap(find.text('OK'));
     await tester.tap(find.byIcon(PhosphorIconsBold.arrowUUpLeft));
+    // Arrows repeat while held; OK and Back fire once on release.
     for (final key in [
       SpecialKey.arrowUp,
       SpecialKey.arrowDown,
       SpecialKey.arrowLeft,
       SpecialKey.arrowRight,
-      SpecialKey.enter,
-      SpecialKey.escape,
     ]) {
+      verify(() => mocks.keyboard.holdKey(key)).called(1);
+    }
+    verify(mocks.keyboard.releaseKey).called(4);
+    for (final key in [SpecialKey.enter, SpecialKey.escape]) {
       verify(() => mocks.keyboard.pressKey(key)).called(1);
     }
   });

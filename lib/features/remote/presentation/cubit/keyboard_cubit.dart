@@ -5,12 +5,20 @@ import 'package:air_remote/features/remote/domain/usecases/send_keyboard_input.d
 import 'package:bloc/bloc.dart';
 
 /// State is the set of sticky modifiers that apply to the next key press.
+///
+/// A key can be held, like an arrow on a TV remote: [holdKey] sends it at
+/// once, then again after [repeatDelay] and every [repeatInterval] until
+/// [releaseKey].
 class KeyboardCubit extends Cubit<Set<KeyModifier>> {
   new({required SendKeyboardInput sendKeyboardInput})
     : _send = sendKeyboardInput,
       super(const {});
 
   final SendKeyboardInput _send;
+  Timer? _repeat;
+
+  static const repeatDelay = Duration(milliseconds: 400);
+  static const repeatInterval = Duration(milliseconds: 150);
 
   void toggleModifier(KeyModifier modifier) {
     final next = {...state};
@@ -21,6 +29,26 @@ class KeyboardCubit extends Cubit<Set<KeyModifier>> {
   void pressKey(SpecialKey key) {
     unawaited(_send.key(key, modifiers: state));
     emit(const {});
+  }
+
+  void holdKey(SpecialKey key) {
+    _repeat?.cancel();
+    pressKey(key);
+    _repeat = Timer(repeatDelay, () {
+      pressKey(key);
+      _repeat = Timer.periodic(repeatInterval, (_) => pressKey(key));
+    });
+  }
+
+  void releaseKey() {
+    _repeat?.cancel();
+    _repeat = null;
+  }
+
+  @override
+  Future<void> close() async {
+    releaseKey();
+    await super.close();
   }
 
   /// Sends the difference between two versions of the text field content.
