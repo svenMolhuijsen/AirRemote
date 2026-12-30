@@ -53,4 +53,36 @@ void main() {
     verify(channel.confirmPairing).called(1);
     verify(channel.disconnect).called(1);
   });
+
+  test('registers before pairing, also without a scan first', () async {
+    await dataSource.requestPairing('AA');
+    verifyInOrder([channel.prepare, () => channel.requestPairing('AA')]);
+  });
+
+  test('a failed prepare fails the pairing', () {
+    when(channel.prepare).thenThrow(Exception('Bluetooth is off'));
+    expect(dataSource.requestPairing('AA'), throwsA(isA<Exception>()));
+    verifyNever(() => channel.requestPairing(any()));
+  });
+
+  test('registers, then makes the phone visible', () async {
+    when(channel.makeVisible).thenAnswer((_) async => 'A55');
+    expect(await dataSource.makeVisible(), 'A55');
+    verifyInOrder([channel.prepare, channel.makeVisible]);
+  });
+
+  test('maps hosts that connect by themselves', () {
+    when(channel.incoming).thenAnswer(
+      (_) => Stream.value({'address': 'EE', 'name': 'Mac', 'kind': 'computer'}),
+    );
+    expect(
+      dataSource.incomingConnections(),
+      emits(const HostDevice(address: 'EE', name: 'Mac')),
+    );
+  });
+
+  test('passes on hosts that hung up', () {
+    when(channel.dropped).thenAnswer((_) => Stream.value('EE'));
+    expect(dataSource.droppedConnections(), emits('EE'));
+  });
 }
