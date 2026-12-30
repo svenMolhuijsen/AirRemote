@@ -18,6 +18,7 @@ void main() {
         .thenAnswer((_) async => '111222');
     when(() => dataSource.confirmPairing()).thenAnswer((_) async {});
     when(() => dataSource.disconnect()).thenAnswer((_) async {});
+    when(() => dataSource.openBluetoothSettings()).thenAnswer((_) async {});
   });
 
   test('scanForHosts delegates to the data source', () {
@@ -30,18 +31,23 @@ void main() {
     verify(() => dataSource.requestPairing(testHost.address)).called(1);
   });
 
-  test('a confirmed host appears in pairedHosts once', () async {
-    await repository.requestPairing(testHost);
+  test('confirm and disconnect go to the data source', () async {
     await repository.confirmPairing();
-    await repository.requestPairing(testHost);
-    await repository.confirmPairing();
-    expect(await repository.pairedHosts(), [testHost]);
+    await repository.disconnect();
+    verify(() => dataSource.confirmPairing()).called(1);
+    verify(() => dataSource.disconnect()).called(1);
+    await repository.openBluetoothSettings();
+    verify(() => dataSource.openBluetoothSettings()).called(1);
   });
 
-  test('a cancelled pairing is not remembered', () async {
-    await repository.requestPairing(testHost);
-    await repository.disconnect();
-    await repository.confirmPairing();
-    expect(await repository.pairedHosts(), isEmpty);
+  test('visibility and incoming hosts come from the data source', () async {
+    when(() => dataSource.makeVisible()).thenAnswer((_) async => 'Phone');
+    when(() => dataSource.incomingConnections())
+        .thenAnswer((_) => Stream.value(testHost));
+    expect(await repository.makePhoneVisible(), 'Phone');
+    expect(repository.incomingConnections(), emits(testHost));
+    when(() => dataSource.droppedConnections())
+        .thenAnswer((_) => Stream.value('AA'));
+    expect(repository.droppedConnections(), emits('AA'));
   });
 }

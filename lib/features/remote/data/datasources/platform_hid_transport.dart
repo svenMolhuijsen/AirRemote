@@ -110,11 +110,16 @@ class PlatformHidTransport implements HidTransport {
     }
   }
 
+  /// How long a media key stays down. Some hosts, macOS among them, miss a
+  /// press and release that arrive back to back.
+  static const mediaHold = Duration(milliseconds: 40);
+
   @override
-  Future<void> pressMedia(MediaKey key) => _send([
-    _encoder.consumer(_encoder.mediaUsage(key)),
-    _encoder.consumer(0),
-  ]);
+  Future<void> pressMedia(MediaKey key) async {
+    await _send([_encoder.consumer(_encoder.mediaUsage(key))]);
+    await Future<void>.delayed(mediaHold);
+    await _send([_encoder.consumer(0)]);
+  }
 
   @override
   Future<void> pressKey(SpecialKey key, Set<KeyModifier> modifiers) => _send(

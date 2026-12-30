@@ -22,6 +22,13 @@ class HostScanCubit extends Cubit<HostScanState> {
     );
   }
 
+  /// Stops looking, which ends the phone's Bluetooth discovery.
+  Future<void> stopScan() async {
+    await _subscription?.cancel();
+    _subscription = null;
+    emit(const HostScanInitial());
+  }
+
   @override
   Future<void> close() async {
     await _subscription?.cancel();

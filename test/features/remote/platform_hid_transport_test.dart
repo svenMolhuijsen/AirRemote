@@ -72,8 +72,10 @@ void main() {
     ]);
   });
 
-  test('a media key is pressed and released', () async {
+  test('a media key is held briefly, then released', () async {
+    final watch = Stopwatch()..start();
     await transport.pressMedia(MediaKey.volumeUp);
+    expect(watch.elapsed, greaterThanOrEqualTo(PlatformHidTransport.mediaHold));
     expect(sent.map((r) => r.$1), [
       HidReportEncoder.consumerId,
       HidReportEncoder.consumerId,

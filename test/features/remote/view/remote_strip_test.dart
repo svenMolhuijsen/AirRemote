@@ -3,6 +3,8 @@ import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -86,7 +88,7 @@ void main() {
 
   testWidgets('a tap on the bar is no drag', (tester) async {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
-    await tester.tap(find.text('Keyboard'));
+    await tester.tap(modeTab(PhosphorIconsRegular.keyboard));
     await tester.pump();
     verify(() => mocks.mode.select(RemoteMode.keyboard)).called(1);
     // Nothing moved the strip by hand: it waits for the cubit.
@@ -106,5 +108,35 @@ void main() {
     );
     await tester.pump();
     expect(page(tester), RemoteMode.gamepad.index);
+  });
+
+  testWidgets('hidden tabs leave the bar and the strip', (tester) async {
+    when(() => mocks.settings.state).thenReturn(
+      const SettingsState(
+        settings: AppSettings(hiddenModes: {RemoteMode.gamepad}),
+      ),
+    );
+    await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
+    expect(modeTab(PhosphorIconsRegular.gameController), findsNothing);
+    expect(modeTab(PhosphorIconsRegular.cursor), findsOneWidget);
+    // The mouse is now the second page on the strip.
+    expect(page(tester), 1);
+  });
+
+  testWidgets('with one tab left there is no bar', (tester) async {
+    when(() => mocks.settings.state).thenReturn(
+      const SettingsState(
+        settings: AppSettings(
+          hiddenModes: {
+            RemoteMode.gamepad,
+            RemoteMode.remote,
+            RemoteMode.keyboard,
+          },
+        ),
+      ),
+    );
+    await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
+    expect(find.byType(UnaTabBar<RemoteMode>), findsNothing);
+    expect(find.byType(PointerPanel), findsOneWidget);
   });
 }

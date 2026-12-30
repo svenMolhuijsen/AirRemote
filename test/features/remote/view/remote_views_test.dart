@@ -7,10 +7,14 @@ import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,12 +46,24 @@ void main() {
   testWidgets('switches modes and disconnects', (tester) async {
     await pumpRemote(tester, RemoteMode.pointer);
 
-    await tester.tap(find.text('Gamepad'));
+    await tester.tap(modeTab(PhosphorIconsRegular.gameController));
     verify(() => mocks.mode.select(RemoteMode.gamepad)).called(1);
 
-    await tester.tap(find.byIcon(PhosphorIconsRegular.power));
+    await tester.tap(find.byIcon(PhosphorIconsRegular.gear));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SettingsPage), findsOneWidget);
+    Navigator.of(tester.element(find.byType(SettingsPage))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
+    // The arrow and Android's back both end the connection.
+    expect(find.byIcon(PhosphorIconsRegular.power), findsNothing);
+    await tester.tap(find.byIcon(PhosphorIconsRegular.arrowLeft));
+    await tester.binding.handlePopRoute();
+    await tester.pump();
     verify(() => mocks.connection.add(const DisconnectionRequested()))
-        .called(1);
+        .called(2);
   });
 
   group('pointer', () {
@@ -55,9 +71,9 @@ void main() {
 
     testWidgets('the gyro runs while the mouse is shown', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
-      verify(mocks.pointer.startGyro).called(1);
+      verify(mocks.pointer.show).called(1);
       await tester.pumpWidget(const SizedBox());
-      verify(mocks.pointer.stopGyro).called(1);
+      verify(mocks.pointer.hide).called(1);
     });
 
     testWidgets('a still tap clicks when the finger lifts', (tester) async {
@@ -94,7 +110,7 @@ void main() {
     testWidgets('holding still selects until the finger lifts', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       final touch = await tester.startGesture(tester.getCenter(surface()));
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
       verify(mocks.pointer.beginSelection).called(1);
       expect(find.text('Selecting… let go to drop'), findsOneWidget);
 
@@ -113,7 +129,7 @@ void main() {
     testWidgets('a cancelled hold lets go without a click', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       final touch = await tester.startGesture(tester.getCenter(surface()));
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
       await touch.cancel();
       await tester.pump();
 
@@ -139,7 +155,7 @@ void main() {
         const PointerMoveEvent(pointer: 99, position: Offset(1, 1)),
       );
       await first.up();
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
 
       verify(() => mocks.pointer.scrollBy(0, 5)).called(2);
       verifyNever(() => mocks.pointer.click(any()));
@@ -157,24 +173,38 @@ void main() {
       verify(() => mocks.pointer.click(PointerButton.right)).called(1);
     });
 
-    testWidgets('the gyro switch turns moving with the phone off', (
+    testWidgets('the air mouse button pauses and resumes for now', (
       tester,
     ) async {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.pointer.setGyroEnabled(enabled: false)).called(1);
+      verify(() => mocks.pointer.setGyroPaused(paused: true)).called(1);
+      // A pause leaves the setting alone.
+      verifyNever(
+        () => mocks.settings.setGyroEnabled(value: any(named: 'value')),
+      );
     });
 
-    testWidgets('a switched-off gyro stays off when the mouse opens', (
+    testWidgets('a paused air mouse shows a pause icon and resumes', (
       tester,
     ) async {
       when(() => mocks.pointer.state)
-          .thenReturn(const PointerState(gyroEnabled: false));
+          .thenReturn(const PointerState(gyroPaused: true));
       await pumpRemote(tester, RemoteMode.pointer);
-      verifyNever(mocks.pointer.startGyro);
+      await tester.tap(find.byIcon(PhosphorIconsRegular.pause));
+      verify(() => mocks.pointer.setGyroPaused(paused: false)).called(1);
+    });
 
-      await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.pointer.setGyroEnabled(enabled: true)).called(1);
+    testWidgets('with the air mouse off the button and the tilt hint go', (
+      tester,
+    ) async {
+      when(() => mocks.settings.state).thenReturn(
+        const SettingsState(settings: AppSettings(gyroEnabled: false)),
+      );
+      await pumpRemote(tester, RemoteMode.pointer);
+      expect(find.byIcon(PhosphorIconsRegular.compass), findsNothing);
+      expect(find.textContaining('Tilt or drag'), findsNothing);
+      expect(find.textContaining('Drag to move'), findsOneWidget);
     });
 
     testWidgets('the keyboard switch shows a small keyboard', (tester) async {
@@ -206,7 +236,7 @@ void main() {
     testWidgets('changes sensitivity', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.drag(find.byType(UnaSlider), const Offset(80, 0));
-      verify(() => mocks.pointer.setSensitivity(any())).called(greaterThan(0));
+      verify(() => mocks.settings.setSensitivity(any())).called(greaterThan(0));
     });
   });
 
