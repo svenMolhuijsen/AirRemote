@@ -267,5 +267,9 @@
     "openBluetoothSettings": "Open Bluetooth settings",
     "@openBluetoothSettings": {
         "description": "openBluetoothSettings"
+    },
+    "remoteChannel": "CH",
+    "@remoteChannel": {
+        "description": "Short label on the channel up/down rocker"
     }
 }

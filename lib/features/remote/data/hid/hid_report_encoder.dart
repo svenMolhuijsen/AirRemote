@@ -255,6 +255,9 @@ class HidReportEncoder {
     // Consumer Power: Android TV and boxes switch off or sleep, Windows
     // and macOS sleep or ask what to do.
     MediaKey.power => 0x30,
+    // Channel Increment and Decrement: TVs and boxes; computers ignore them.
+    MediaKey.channelUp => 0x9C,
+    MediaKey.channelDown => 0x9D,
     MediaKey.fastForward => 0xB3,
     MediaKey.rewind => 0xB4,
   };

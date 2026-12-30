@@ -87,6 +87,22 @@ void main() {
     verifyNever(() => mocks.media.press(any<MediaKey>()));
   });
 
+  testWidgets('channel repeats while held, under its CH label', (tester) async {
+    await pumpRemote(tester);
+    expect(find.text('CH'), findsOneWidget);
+    for (final (icon, key) in [
+      (PhosphorIconsBold.caretDoubleUp, MediaKey.channelUp),
+      (PhosphorIconsBold.caretDoubleDown, MediaKey.channelDown),
+    ]) {
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byIcon(icon)),
+      );
+      verify(() => mocks.media.hold(key)).called(1);
+      await finger.up();
+      verify(mocks.media.release).called(1);
+    }
+  });
+
   testWidgets('the seek keys spool while held', (tester) async {
     await pumpRemote(tester);
     final forward = await tester.startGesture(

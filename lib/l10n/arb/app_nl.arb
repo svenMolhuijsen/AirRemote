@@ -66,5 +66,6 @@
     "kindPhone": "Telefoon",
     "bluetoothHelpTitle": "Verbinden lukt steeds niet",
     "bluetoothHelpBody": "Zet Bluetooth op deze telefoon even uit en weer aan en tik daarna nog eens op het apparaat. Android laat apps dat niet zelf doen.",
-    "openBluetoothSettings": "Bluetooth-instellingen openen"
+    "openBluetoothSettings": "Bluetooth-instellingen openen",
+    "remoteChannel": "CH"
 }
