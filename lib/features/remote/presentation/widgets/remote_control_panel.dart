@@ -1,3 +1,4 @@
+import 'package:air_remote/core/ui/press_key.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
@@ -255,51 +256,29 @@ class _RemoteButtonState extends State<RemoteButton> {
       foreground = _down ? scheme.primaryForeground : scheme.foreground;
     }
 
-    return Listener(
-      onPointerDown: (_) {
-        Haptics.selection(context);
+    return PressKey(
+      pressed: _down,
+      fill: fill,
+      foreground: foreground,
+      border: scheme.border,
+      circle: true,
+      width: widget.size,
+      height: widget.size,
+      semanticLabel: widget.semanticLabel,
+      onDown: () {
         setState(() => _down = true);
         widget.onHoldStart?.call();
       },
-      onPointerUp: (_) {
+      onUp: () {
         setState(() => _down = false);
         widget.onHoldEnd?.call();
         widget.onPressed?.call();
       },
-      onPointerCancel: (_) {
+      onCancel: () {
         setState(() => _down = false);
         widget.onHoldEnd?.call();
       },
-      child: Semantics(
-        button: true,
-        label: widget.semanticLabel,
-        child: PressScale(
-          pressed: _down,
-          scale: .9,
-          child: SizedBox.square(
-            dimension: widget.size,
-            // The fill fades with the press instead of jumping.
-            child: AnimatedContainer(
-              duration: Motion.of(context).fast,
-              curve: Motion.of(context).standard,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: fill,
-                border: Border.all(color: scheme.border),
-              ),
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(color: foreground),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.large.copyWith(color: foreground),
-                    child: widget.child,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      child: widget.child,
     );
   }
 }
