@@ -50,7 +50,15 @@ class HomePage extends StatelessWidget {
           gap: GapSize.md,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (needsHelp)
+            if (connection is ConnectionLost)
+              Appear(
+                child: UnaAlert(
+                  variant: UnaAlertVariant.warning,
+                  title: Text(l10n.connectionLostTitle(connection.host.name)),
+                  description: Text(l10n.connectionLostBody),
+                ),
+              )
+            else if (needsHelp)
               Appear(
                 child: UnaAlert(
                   variant: UnaAlertVariant.warning,
