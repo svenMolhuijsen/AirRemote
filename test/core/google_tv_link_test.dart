@@ -70,9 +70,11 @@ void main() {
 
     link
       ..press(19)
-      ..type('hi');
+      ..type('hi')
+      ..openLink('https://www.youtube.com');
     verify(() => session.press(19)).called(1);
     verify(() => session.type('hi')).called(1);
+    verify(() => session.openLink('https://www.youtube.com')).called(1);
   });
 
   test('a TV paired before connects without a code', () async {

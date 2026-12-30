@@ -55,6 +55,9 @@ abstract interface class GoogleTvSession {
   /// Types [text] into the TV's focused text field, if there is one.
   void type(String text);
 
+  /// Opens [link] in the TV app that handles it.
+  void openLink(String link);
+
   /// Completes when the session ends: true when the TV ended it, false
   /// after [close].
   Future<bool> get ended;

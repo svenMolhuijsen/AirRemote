@@ -109,6 +109,11 @@ void main() {
         0x30, // power
         0x9C, // channel up
         0x9D, // channel down
+        0x89, // input
+        0x60, // info
+        0x8D, // guide
+        0x19F, // settings
+        0x221, // search
       ]);
     });
   });

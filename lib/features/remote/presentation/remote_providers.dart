@@ -1,5 +1,6 @@
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
+import 'package:air_remote/features/remote/domain/usecases/open_tv_app.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_gamepad_input.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_keyboard_input.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_media_input.dart';
@@ -43,7 +44,10 @@ class RemoteProviders extends StatelessWidget {
               KeyboardCubit(sendKeyboardInput: SendKeyboardInput(input)),
         ),
         BlocProvider(
-          create: (_) => MediaCubit(sendMediaInput: SendMediaInput(input)),
+          create: (_) => MediaCubit(
+            sendMediaInput: SendMediaInput(input),
+            openTvApp: OpenTvApp(input),
+          ),
         ),
         BlocProvider(
           create: (_) => SeekCubit(sendMediaInput: SendMediaInput(input)),

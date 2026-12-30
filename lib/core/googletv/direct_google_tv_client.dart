@@ -105,6 +105,9 @@ class _Session implements GoogleTvSession {
   void type(String text) => _remote.textField?.insert(text);
 
   @override
+  void openLink(String link) => _remote.openLink(link);
+
+  @override
   Future<bool> get ended => _remote.done.then((reason) => reason != null);
 
   @override

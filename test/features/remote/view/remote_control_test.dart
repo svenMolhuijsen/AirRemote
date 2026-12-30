@@ -1,8 +1,11 @@
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:una/una.dart';
@@ -55,6 +58,11 @@ void main() {
       PhosphorIconsBold.speakerSlash: MediaKey.mute,
       PhosphorIconsBold.house: MediaKey.home,
       PhosphorIconsBold.power: MediaKey.power,
+      PhosphorIconsBold.arrowSquareIn: MediaKey.input,
+      PhosphorIconsBold.microphone: MediaKey.search,
+      PhosphorIconsBold.info: MediaKey.info,
+      PhosphorIconsBold.listBullets: MediaKey.guide,
+      PhosphorIconsBold.gear: MediaKey.settings,
     };
     for (final MapEntry(key: icon, value: key) in keys.entries) {
       await tester.tap(find.byIcon(icon));
@@ -121,5 +129,21 @@ void main() {
     verify(() => mocks.seek.start(SeekDirection.back)).called(1);
     await back.cancel();
     verify(mocks.seek.end).called(1);
+  });
+
+  testWidgets('a Google TV gets app buttons; Bluetooth hosts do not', (
+    tester,
+  ) async {
+    await pumpRemote(tester);
+    expect(find.text('YouTube'), findsNothing);
+    // A fresh page, as the app shows one per connection.
+    await tester.pumpWidget(const SizedBox());
+    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    await tester.pumpScreen(
+      mocks,
+      const RemotePage(hostName: 'TV', link: HostLink.wifi),
+    );
+    await tester.tap(find.text('Netflix'));
+    verify(() => mocks.media.openApp(TvApp.netflix)).called(1);
   });
 }

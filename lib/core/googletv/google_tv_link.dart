@@ -108,6 +108,9 @@ class GoogleTvLink {
   /// Types [text] into the TV's focused field on the open session.
   void type(String text) => _session?.type(text);
 
+  /// Opens [link] on the TV of the open session.
+  void openLink(String link) => _session?.openLink(link);
+
   /// Ends a pairing or a session.
   Future<void> close() async {
     final pairing = _pairing;

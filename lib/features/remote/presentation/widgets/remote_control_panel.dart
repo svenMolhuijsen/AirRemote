@@ -6,6 +6,7 @@ import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/remote_rocker.dart';
 import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
+import 'package:air_remote/features/remote/presentation/widgets/tv_app_strip.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +21,11 @@ import 'package:una/una.dart';
 /// consumer controls, so they act like a keyboard's media keys; volume
 /// repeats while held.
 class RemoteControlPanel extends StatelessWidget {
-  const new({super.key});
+  const new({this.apps = false, super.key});
+
+  /// Whether to show the row of streaming apps: only a Google TV over Wi-Fi
+  /// can open them.
+  final bool apps;
 
   /// The diameter of the D-pad.
   static const pad = 260.0;
@@ -138,13 +143,21 @@ class RemoteControlPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 28,
       children: [
-        // Off (or sleep) for whatever is connected, on its own at the top
-        // like on a real remote.
+        // The source and the assistant left and in the middle; off (or
+        // sleep) on its own on the right, like on a real remote.
         SizedBox(
           width: pad,
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              mediaKey(
+                PhosphorIconsBold.arrowSquareIn,
+                MediaKey.input,
+                size: 48,
+              ),
+              mediaKey(PhosphorIconsBold.microphone, MediaKey.search, size: 48),
+              mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
+            ],
           ),
         ),
         SizedBox(
@@ -169,6 +182,18 @@ class RemoteControlPanel extends StatelessWidget {
           ),
         ),
         dpad,
+        // The TV's own menus.
+        SizedBox(
+          width: pad,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              mediaKey(PhosphorIconsBold.info, MediaKey.info, size: 48),
+              mediaKey(PhosphorIconsBold.listBullets, MediaKey.guide, size: 48),
+              mediaKey(PhosphorIconsBold.gear, MediaKey.settings, size: 48),
+            ],
+          ),
+        ),
         // Two rockers around the playback keys need a little more room.
         SizedBox(
           width: pad + 48,
@@ -203,6 +228,7 @@ class RemoteControlPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (apps) const SizedBox(width: pad + 48, child: TvAppStrip()),
       ],
     );
 

@@ -16,5 +16,6 @@ void main() {
     await transport.typeText('hi');
     await transport.pressMedia(MediaKey.playPause);
     await transport.pressKey(SpecialKey.enter, {KeyModifier.ctrl});
+    await transport.openLink('https://www.youtube.com');
   });
 }

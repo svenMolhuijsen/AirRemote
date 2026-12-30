@@ -149,7 +149,9 @@ class _RemotePageState extends State<RemotePage> {
 
     Widget panel(RemoteMode value) => switch (value) {
       RemoteMode.gamepad => const GamepadPanel(),
-      RemoteMode.remote => const RemoteControlPanel(),
+      RemoteMode.remote => RemoteControlPanel(
+        apps: widget.link == HostLink.wifi,
+      ),
       RemoteMode.pointer => const PointerPanel(),
       RemoteMode.keyboard => const KeyboardPanel(),
     };
