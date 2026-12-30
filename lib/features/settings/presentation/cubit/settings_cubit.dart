@@ -40,6 +40,9 @@ class SettingsCubit extends Cubit<SettingsState> {
   void setAppearance(Appearance value) =>
       _update(state.settings.copyWith(appearance: value));
 
+  void setTheme(AppTheme value) =>
+      _update(state.settings.copyWith(theme: value));
+
   void setHaptics({required bool value}) =>
       _update(state.settings.copyWith(haptics: value));
 

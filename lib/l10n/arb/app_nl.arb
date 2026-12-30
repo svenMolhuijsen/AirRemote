@@ -73,5 +73,6 @@
     "visibleHint": "Kies hem in de Bluetooth-lijst op je laptop of tv.",
     "visibleRefused": "De telefoon mag nu niet zichtbaar zijn. Probeer het opnieuw.",
     "connectionLostTitle": "{name} heeft de verbinding verbroken",
-    "connectionLostBody": "Sommige tv's accepteren alleen een toetsenbord of muis die ze zelf vinden. Maak deze telefoon zichtbaar op de zoekpagina en voeg hem toe via het Bluetooth-menu van de tv."
+    "connectionLostBody": "Sommige tv's accepteren alleen een toetsenbord of muis die ze zelf vinden. Maak deze telefoon zichtbaar op de zoekpagina en voeg hem toe via het Bluetooth-menu van de tv.",
+    "themeTitle": "Thema"
 }

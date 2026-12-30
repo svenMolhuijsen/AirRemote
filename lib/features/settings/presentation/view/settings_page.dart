@@ -4,6 +4,8 @@ import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.d
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/theme/app_theme_look.dart';
+import 'package:air_remote/features/settings/presentation/theme/theme_picker_page.dart';
 import 'package:air_remote/features/settings/presentation/view/settings_group.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -93,6 +95,16 @@ class SettingsPage extends StatelessWidget {
                   showChevron: true,
                   onTap: () =>
                       unawaited(_pickAppearance(context, settings.appearance)),
+                ),
+                UnaListTile(
+                  leading: const UnaIconTile(
+                    icon: PhosphorIcon(PhosphorIconsRegular.palette),
+                  ),
+                  title: Text(l10n.themeTitle),
+                  value: Text(settings.theme.label),
+                  showChevron: true,
+                  onTap: () =>
+                      Navigator.of(context).push(ThemePickerPage.route()),
                 ),
                 SettingsSwitchTile(
                   icon: PhosphorIconsRegular.vibrate,

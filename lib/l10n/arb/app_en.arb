@@ -308,5 +308,9 @@
     },
     "@connectionLostBody": {
         "description": "connectionLostBody"
+    },
+    "themeTitle": "Theme",
+    "@themeTitle": {
+        "description": "themeTitle"
     }
 }

@@ -118,4 +118,13 @@ void main() {
     ]);
     expect(const AppSettings().copyWith(), const AppSettings());
   });
+
+  blocTest<SettingsCubit, SettingsState>(
+    'picks a theme and saves it',
+    build: build,
+    act: (cubit) => cubit.setTheme(AppTheme.ember),
+    expect: () => const [
+      SettingsState(settings: AppSettings(theme: AppTheme.ember)),
+    ],
+  );
 }
