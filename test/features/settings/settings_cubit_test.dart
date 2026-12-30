@@ -109,15 +109,13 @@ void main() {
     );
   });
 
-  test('visible tabs and the fallback for a hidden one', () {
+  test('the visible tabs leave the hidden ones out', () {
     const settings = AppSettings(hiddenModes: {RemoteMode.gamepad});
     expect(settings.visibleModes, [
       RemoteMode.remote,
       RemoteMode.pointer,
       RemoteMode.keyboard,
     ]);
-    expect(settings.visibleOr(RemoteMode.gamepad), RemoteMode.remote);
-    expect(settings.visibleOr(RemoteMode.keyboard), RemoteMode.keyboard);
     expect(const AppSettings().copyWith(), const AppSettings());
   });
 }

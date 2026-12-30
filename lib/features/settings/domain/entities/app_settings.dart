@@ -39,10 +39,6 @@ class AppSettings extends Equatable {
       if (!hiddenModes.contains(mode)) mode,
   ];
 
-  /// [mode] when it is shown, else the first tab that is.
-  RemoteMode visibleOr(RemoteMode mode) =>
-      hiddenModes.contains(mode) ? visibleModes.first : mode;
-
   AppSettings copyWith({
     Appearance? appearance,
     bool? haptics,

@@ -1,13 +1,13 @@
 import 'dart:async';
 
 import 'package:air_remote/app/view/home_gate.dart';
+import 'package:air_remote/app/view/startup_reconnect.dart';
 import 'package:air_remote/core/flavor.dart';
 import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:air_remote/features/pairing/data/repositories/preferences_known_devices_repository.dart';
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/repositories/known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
@@ -24,7 +24,6 @@ import 'package:air_remote/features/remote/data/datasources/platform_hid_transpo
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_gamepad_input.dart';
@@ -155,45 +154,36 @@ class App extends StatelessWidget {
       ],
       child: MultiBlocListener(
         listeners: [
+          // Wiring only: each decision lives in a cubit or a use case.
           BlocListener<ConnectionBloc, ConnectionState>(
             listenWhen: (_, current) => current is ConnectionEstablished,
             listener: (context, state) {
               final host = (state as ConnectionEstablished).host;
               context.read<KnownDevicesCubit>().remember(host);
-              final settings = context.read<SettingsCubit>();
-              // A TV starts on the remote, a computer on the mouse, as far
-              // as those tabs are shown.
-              context.read<RemoteModeCubit>().select(
-                settings.state.settings.visibleOr(
-                  host.kind == HostKind.tv
-                      ? RemoteMode.remote
-                      : RemoteMode.pointer,
-                ),
+              context.read<RemoteModeCubit>().startFor(
+                host.kind,
+                context.read<SettingsCubit>().state.settings.visibleModes,
               );
             },
           ),
-          // The mouse follows the mouse settings.
           BlocListener<SettingsCubit, SettingsState>(
             listenWhen: (previous, current) =>
                 previous.settings.sensitivity != current.settings.sensitivity ||
                 previous.settings.gyroEnabled != current.settings.gyroEnabled ||
                 previous.loaded != current.loaded,
-            listener: (context, state) {
-              final pointer = context.read<PointerCubit>()
-                ..setSensitivity(state.settings.sensitivity);
-              unawaited(
-                pointer.setGyroEnabled(enabled: state.settings.gyroEnabled),
-              );
-            },
+            listener: (context, state) => unawaited(
+              context.read<PointerCubit>().applySettings(
+                sensitivity: state.settings.sensitivity,
+                gyroEnabled: state.settings.gyroEnabled,
+              ),
+            ),
           ),
-          // A tab that is put away is left for the first one shown.
           BlocListener<SettingsCubit, SettingsState>(
             listenWhen: (previous, current) =>
                 previous.settings.hiddenModes != current.settings.hiddenModes,
-            listener: (context, state) {
-              final modes = context.read<RemoteModeCubit>();
-              modes.select(state.settings.visibleOr(modes.state));
-            },
+            listener: (context, state) => context
+                .read<RemoteModeCubit>()
+                .keepVisible(state.settings.visibleModes),
           ),
         ],
         child: BlocBuilder<SettingsCubit, SettingsState>(
@@ -216,66 +206,11 @@ class App extends StatelessWidget {
               },
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: const _StartupReconnect(child: HomeGate()),
+              home: const StartupReconnect(child: HomeGate()),
             );
           },
         ),
       ),
-    );
-  }
-}
-
-/// Connects once to the device used last, when the app starts and both the
-/// settings and the devices are in, if the user wants that.
-class _StartupReconnect extends StatefulWidget {
-  const new({required this.child});
-
-  final Widget child;
-
-  @override
-  State<_StartupReconnect> createState() => _StartupReconnectState();
-}
-
-class _StartupReconnectState extends State<_StartupReconnect> {
-  bool _done = false;
-
-  void _reconnect() {
-    final settings = context.read<SettingsCubit>().state;
-    final known = context.read<KnownDevicesCubit>().state;
-    if (_done || !settings.loaded || !known.loaded) return;
-    _done = true;
-    final last = known.last;
-    final connection = context.read<ConnectionBloc>();
-    if (settings.settings.autoReconnect &&
-        last != null &&
-        connection.state is ConnectionIdle) {
-      connection.add(ConnectionRequested(last.host));
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    // Both may be in already.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _reconnect();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocListener(
-      listeners: [
-        BlocListener<SettingsCubit, SettingsState>(
-          listenWhen: (previous, current) => previous.loaded != current.loaded,
-          listener: (_, _) => _reconnect(),
-        ),
-        BlocListener<KnownDevicesCubit, KnownDevicesState>(
-          listenWhen: (previous, current) => previous.loaded != current.loaded,
-          listener: (_, _) => _reconnect(),
-        ),
-      ],
-      child: widget.child,
     );
   }
 }

@@ -58,6 +58,15 @@ class PointerCubit extends Cubit<PointerState> {
     }
   }
 
+  /// Takes over the user's mouse settings.
+  Future<void> applySettings({
+    required double sensitivity,
+    required bool gyroEnabled,
+  }) async {
+    setSensitivity(sensitivity);
+    await setGyroEnabled(enabled: gyroEnabled);
+  }
+
   void setSensitivity(double value) =>
       emit(state.copyWith(sensitivity: PointerSensitivity.clamp(value)));
 
