@@ -1,6 +1,7 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
+import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
@@ -13,16 +14,30 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     required this._requestPairing,
     required this._confirmPairing,
     required this._disconnectFromHost,
+    required this._openBluetoothSettings,
   }) : super(const ConnectionIdle()) {
     on<ConnectionRequested>(_onConnectionRequested);
     on<ConnectionConfirmed>(_onConnectionConfirmed);
     on<ConnectionCancelled>(_onDisconnect);
     on<DisconnectionRequested>(_onDisconnect);
+    on<BluetoothSettingsRequested>(_onBluetoothSettingsRequested);
   }
 
   final RequestPairing _requestPairing;
   final ConfirmPairing _confirmPairing;
   final DisconnectFromHost _disconnectFromHost;
+  final OpenBluetoothSettings _openBluetoothSettings;
+
+  /// Failed attempts in a row; a connection resets it.
+  int _failures = 0;
+
+  void _fail(Emitter<ConnectionState> emit) =>
+      emit(ConnectionFailed(failures: ++_failures));
+
+  void _connected(HostDevice host, Emitter<ConnectionState> emit) {
+    _failures = 0;
+    emit(ConnectionEstablished(host));
+  }
 
   Future<void> _onConnectionRequested(
     ConnectionRequested event,
@@ -36,9 +51,9 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
         return;
       }
       await _confirmPairing();
-      emit(ConnectionEstablished(event.host));
+      _connected(event.host, emit);
     } on Object {
-      emit(const ConnectionFailed());
+      _fail(emit);
     }
   }
 
@@ -50,9 +65,9 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     if (current is! ConnectionAwaitingConfirmation) return;
     try {
       await _confirmPairing();
-      emit(ConnectionEstablished(current.host));
+      _connected(current.host, emit);
     } on Object {
-      emit(const ConnectionFailed());
+      _fail(emit);
     }
   }
 
@@ -62,5 +77,16 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   ) async {
     await _disconnectFromHost();
     emit(const ConnectionIdle());
+  }
+
+  /// Opens the Bluetooth settings and starts counting afresh, so the hint
+  /// goes away once the user has acted on it.
+  Future<void> _onBluetoothSettingsRequested(
+    BluetoothSettingsRequested event,
+    Emitter<ConnectionState> emit,
+  ) async {
+    _failures = 0;
+    emit(const ConnectionIdle());
+    await _openBluetoothSettings();
   }
 }

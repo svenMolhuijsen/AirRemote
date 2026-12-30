@@ -18,6 +18,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.provider.Settings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -80,6 +81,7 @@ class HidController(
             "requestPairing" -> requestPairing(call.argument<String>("address")!!, result)
             "confirmPairing" -> confirmPairing(result)
             "disconnect" -> disconnect(result)
+            "openBluetoothSettings" -> openBluetoothSettings(result)
             "sendReport" -> sendReport(
                 call.argument<Int>("id")!!,
                 call.argument<ByteArray>("data")!!,
@@ -87,6 +89,15 @@ class HidController(
             )
             else -> result.notImplemented()
         }
+    }
+
+    /**
+     * Opens the phone's Bluetooth settings. Since Android 13 an app may not
+     * switch Bluetooth off and on itself, so the user does it there.
+     */
+    private fun openBluetoothSettings(result: MethodChannel.Result) {
+        activity.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+        result.success(null)
     }
 
     private fun requiredPermissions(): List<String> =

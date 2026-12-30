@@ -36,6 +36,7 @@ void main() {
     await channel.confirmPairing();
     await channel.disconnect();
     expect(await channel.sendReport(2, Uint8List.fromList([1, 2])), isTrue);
+    await channel.openBluetoothSettings();
 
     expect(calls.map((c) => c.method), [
       'prepare',
@@ -43,6 +44,7 @@ void main() {
       'confirmPairing',
       'disconnect',
       'sendReport',
+      'openBluetoothSettings',
     ]);
     expect(calls[1].arguments, {'address': 'AA'});
     expect((calls[4].arguments as Map)['id'], 2);

@@ -13,6 +13,7 @@ import 'package:air_remote/features/pairing/domain/repositories/pairing_reposito
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/load_known_devices.dart';
+import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/save_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
@@ -118,6 +119,7 @@ class App extends StatelessWidget {
             requestPairing: RequestPairing(pairing),
             confirmPairing: ConfirmPairing(pairing),
             disconnectFromHost: DisconnectFromHost(pairing),
+            openBluetoothSettings: OpenBluetoothSettings(pairing),
           ),
         ),
         BlocProvider(

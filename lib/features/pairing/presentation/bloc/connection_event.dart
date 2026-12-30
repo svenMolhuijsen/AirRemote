@@ -27,3 +27,8 @@ class ConnectionCancelled extends ConnectionEvent {
 class DisconnectionRequested extends ConnectionEvent {
   const new();
 }
+
+/// The user wants to switch Bluetooth off and on after failed attempts.
+class BluetoothSettingsRequested extends ConnectionEvent {
+  const new();
+}

@@ -255,5 +255,17 @@
     "kindPhone": "Phone",
     "@kindPhone": {
         "description": "kindPhone"
+    },
+    "bluetoothHelpTitle": "Connecting keeps failing",
+    "@bluetoothHelpTitle": {
+        "description": "bluetoothHelpTitle"
+    },
+    "bluetoothHelpBody": "Switch Bluetooth on this phone off and on again, then tap the device once more. Android doesn't let apps do this themselves.",
+    "@bluetoothHelpBody": {
+        "description": "bluetoothHelpBody"
+    },
+    "openBluetoothSettings": "Open Bluetooth settings",
+    "@openBluetoothSettings": {
+        "description": "openBluetoothSettings"
     }
 }

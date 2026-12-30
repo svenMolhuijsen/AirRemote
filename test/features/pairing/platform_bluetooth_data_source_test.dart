@@ -15,6 +15,7 @@ void main() {
     when(channel.prepare).thenAnswer((_) async {});
     when(channel.confirmPairing).thenAnswer((_) async {});
     when(channel.disconnect).thenAnswer((_) async {});
+    when(channel.openBluetoothSettings).thenAnswer((_) async {});
     when(() => channel.requestPairing(any())).thenAnswer((_) async => null);
   });
 
@@ -46,6 +47,8 @@ void main() {
     expect(await dataSource.requestPairing('AA'), isNull);
     await dataSource.confirmPairing();
     await dataSource.disconnect();
+    await dataSource.openBluetoothSettings();
+    verify(channel.openBluetoothSettings).called(1);
     verify(() => channel.requestPairing('AA')).called(1);
     verify(channel.confirmPairing).called(1);
     verify(channel.disconnect).called(1);

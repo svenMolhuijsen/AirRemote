@@ -20,5 +20,6 @@ void main() {
     expect(await dataSource.requestPairing('AA'), hasLength(6));
     await dataSource.confirmPairing();
     await dataSource.disconnect();
+    await dataSource.openBluetoothSettings();
   });
 }

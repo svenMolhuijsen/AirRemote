@@ -19,4 +19,7 @@ class PairingRepositoryImpl implements PairingRepository {
 
   @override
   Future<void> disconnect() => _dataSource.disconnect();
+
+  @override
+  Future<void> openBluetoothSettings() => _dataSource.openBluetoothSettings();
 }

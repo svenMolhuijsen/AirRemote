@@ -32,4 +32,7 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
 
   @override
   Future<void> disconnect() => _channel.disconnect();
+
+  @override
+  Future<void> openBluetoothSettings() => _channel.openBluetoothSettings();
 }

@@ -23,5 +23,8 @@ void main() {
     // Non-const on purpose, as above.
     // ignore: prefer_const_constructors
     expect(DisconnectionRequested(), const DisconnectionRequested());
+    // Non-const on purpose, as above.
+    // ignore: prefer_const_constructors
+    expect(BluetoothSettingsRequested(), const BluetoothSettingsRequested());
   });
 }

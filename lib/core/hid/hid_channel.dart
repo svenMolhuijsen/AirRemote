@@ -33,6 +33,10 @@ class HidChannel {
 
   Future<void> disconnect() => _methods.invokeMethod<void>('disconnect');
 
+  /// Opens the phone's Bluetooth settings.
+  Future<void> openBluetoothSettings() =>
+      _methods.invokeMethod<void>('openBluetoothSettings');
+
   /// Returns false when no laptop is connected.
   Future<bool> sendReport(int id, Uint8List data) async =>
       await _methods.invokeMethod<bool>('sendReport', {

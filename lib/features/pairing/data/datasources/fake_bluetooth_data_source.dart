@@ -30,4 +30,7 @@ class FakeBluetoothDataSource implements BluetoothDataSource {
 
   @override
   Future<void> disconnect() => Future<void>.value();
+
+  @override
+  Future<void> openBluetoothSettings() => Future<void>.value();
 }

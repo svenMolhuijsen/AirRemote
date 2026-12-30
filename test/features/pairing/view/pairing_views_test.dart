@@ -119,6 +119,23 @@ void main() {
           .called(1);
     });
 
+    testWidgets('after failures in a row it offers the Bluetooth settings', (
+      tester,
+    ) async {
+      when(() => mocks.known.state)
+          .thenReturn(const KnownDevicesState(loaded: true));
+      when(() => mocks.connection.state).thenReturn(
+        const ConnectionFailed(failures: ConnectionFailed.helpAfter),
+      );
+      await tester.pumpScreen(mocks, const HomePage());
+
+      expect(find.text('Connecting keeps failing'), findsOneWidget);
+      expect(find.text('Connection failed. Try again.'), findsNothing);
+      await tester.tap(find.text('Open Bluetooth settings'));
+      verify(() => mocks.connection.add(const BluetoothSettingsRequested()))
+          .called(1);
+    });
+
     testWidgets('the add tile and the settings open their pages', (
       tester,
     ) async {

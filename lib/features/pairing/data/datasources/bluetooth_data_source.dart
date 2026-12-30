@@ -9,4 +9,6 @@ abstract interface class BluetoothDataSource {
   Future<void> confirmPairing();
 
   Future<void> disconnect();
+
+  Future<void> openBluetoothSettings();
 }

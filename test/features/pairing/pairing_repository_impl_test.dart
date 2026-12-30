@@ -18,6 +18,7 @@ void main() {
         .thenAnswer((_) async => '111222');
     when(() => dataSource.confirmPairing()).thenAnswer((_) async {});
     when(() => dataSource.disconnect()).thenAnswer((_) async {});
+    when(() => dataSource.openBluetoothSettings()).thenAnswer((_) async {});
   });
 
   test('scanForHosts delegates to the data source', () {
@@ -35,5 +36,7 @@ void main() {
     await repository.disconnect();
     verify(() => dataSource.confirmPairing()).called(1);
     verify(() => dataSource.disconnect()).called(1);
+    await repository.openBluetoothSettings();
+    verify(() => dataSource.openBluetoothSettings()).called(1);
   });
 }
