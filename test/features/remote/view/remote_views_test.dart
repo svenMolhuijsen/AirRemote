@@ -7,6 +7,7 @@ import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
@@ -105,7 +106,7 @@ void main() {
     testWidgets('holding still selects until the finger lifts', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       final touch = await tester.startGesture(tester.getCenter(surface()));
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
       verify(mocks.pointer.beginSelection).called(1);
       expect(find.text('Selecting… let go to drop'), findsOneWidget);
 
@@ -124,7 +125,7 @@ void main() {
     testWidgets('a cancelled hold lets go without a click', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       final touch = await tester.startGesture(tester.getCenter(surface()));
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
       await touch.cancel();
       await tester.pump();
 
@@ -150,7 +151,7 @@ void main() {
         const PointerMoveEvent(pointer: 99, position: Offset(1, 1)),
       );
       await first.up();
-      await tester.pump(PointerPanel.holdDelay);
+      await tester.pump(PointerGestures.holdDelay);
 
       verify(() => mocks.pointer.scrollBy(0, 5)).called(2);
       verifyNever(() => mocks.pointer.click(any()));
