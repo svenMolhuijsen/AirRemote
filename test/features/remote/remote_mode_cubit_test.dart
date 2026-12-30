@@ -54,6 +54,20 @@ void main() {
   );
 
   blocTest<RemoteModeCubit, RemoteModeState>(
+    'the TV done typing on a keyboard tab opened by hand: the first tab',
+    build: RemoteModeCubit.new,
+    act: (cubit) => cubit
+      ..startFor(HostKind.tv, wifi)
+      ..select(RemoteMode.keyboard)
+      ..followTyping(typing: false),
+    expect: () => [
+      const RemoteModeState(mode: RemoteMode.remote, tabs: wifi),
+      const RemoteModeState(mode: RemoteMode.keyboard, tabs: wifi),
+      const RemoteModeState(mode: RemoteMode.remote, tabs: wifi),
+    ],
+  );
+
+  blocTest<RemoteModeCubit, RemoteModeState>(
     'without a keyboard tab the TV keyboard changes nothing',
     build: RemoteModeCubit.new,
     act: (cubit) => cubit

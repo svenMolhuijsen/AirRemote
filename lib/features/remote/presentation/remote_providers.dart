@@ -9,6 +9,7 @@ import 'package:air_remote/features/remote/domain/usecases/send_media_input.dart
 import 'package:air_remote/features/remote/domain/usecases/send_pointer_input.dart';
 import 'package:air_remote/features/remote/domain/usecases/talk_to_tv.dart';
 import 'package:air_remote/features/remote/domain/usecases/watch_gyroscope.dart';
+import 'package:air_remote/features/remote/domain/usecases/watch_tv_typing.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
@@ -35,8 +36,9 @@ class RemoteProviders extends StatelessWidget {
       providers: [
         BlocProvider(create: (_) => RemoteModeCubit()),
         BlocProvider(
-          create: (context) =>
-              TvTypingCubit(repository: context.read<TvTypingRepository>()),
+          create: (context) => TvTypingCubit(
+            watchTvTyping: WatchTvTyping(context.read<TvTypingRepository>()),
+          ),
         ),
         BlocProvider(
           create: (context) =>
