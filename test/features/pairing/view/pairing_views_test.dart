@@ -8,6 +8,7 @@ import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_pa
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/home_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/scan_page.dart';
+import 'package:air_remote/features/pairing/presentation/view/scan_radar.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:flutter/widgets.dart';
@@ -50,7 +51,8 @@ void main() {
     testWidgets('keeps searching while nothing is found', (tester) async {
       when(() => mocks.scan.state).thenReturn(const HostScanSuccess([]));
       await tester.pumpScreen(mocks, const ScanPage());
-      expect(find.byType(UnaSpinner), findsOneWidget);
+      expect(find.byType(ScanRadar), findsOneWidget);
+      expect(find.text('Scanning for laptops and TVs…'), findsOneWidget);
     });
 
     testWidgets('lists found devices, paired ones marked, and connects', (
