@@ -23,28 +23,38 @@ class HomeGate extends StatelessWidget {
       listener: (context, _) => unawaited(HapticPatterns.connected(context)),
       // One smooth slide forward through scan, connect, confirm and remote,
       // and back again on disconnect.
-      builder: (context, state) => CarouselSwitcher(
-        index: _step(state),
-        child: switch (state) {
-          ConnectionIdle() ||
-          ConnectionFailed() ||
-          ConnectionLost() => const HomePage(),
-          ConnectionInProgress(:final host) => ConnectingPage(
-            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
-          ),
-          ConnectionAwaitingConfirmation(:final host, :final code) =>
-            ConfirmPairingPage(
-              hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
-              code: code,
-            ),
-          ConnectionAwaitingCode(:final host) => EnterCodePage(
-            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
-          ),
-          ConnectionEstablished(:final host) => RemotePage(
-            hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
-            link: host.link,
-          ),
+      builder: (context, state) => PopScope(
+        // While connecting, back (the button or the swipe) cancels and goes
+        // to the start page instead of closing the app.
+        canPop: _step(state) != 1 && _step(state) != 2,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) {
+            context.read<ConnectionBloc>().add(const ConnectionCancelled());
+          }
         },
+        child: CarouselSwitcher(
+          index: _step(state),
+          child: switch (state) {
+            ConnectionIdle() ||
+            ConnectionFailed() ||
+            ConnectionLost() => const HomePage(),
+            ConnectionInProgress(:final host) => ConnectingPage(
+              hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
+            ),
+            ConnectionAwaitingConfirmation(:final host, :final code) =>
+              ConfirmPairingPage(
+                hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
+                code: code,
+              ),
+            ConnectionAwaitingCode(:final host) => EnterCodePage(
+              hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
+            ),
+            ConnectionEstablished(:final host) => RemotePage(
+              hostName: context.read<KnownDevicesCubit>().state.nameOf(host),
+              link: host.link,
+            ),
+          },
+        ),
       ),
     );
   }
