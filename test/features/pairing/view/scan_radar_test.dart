@@ -33,6 +33,24 @@ void main() {
     expect(tester.hasRunningAnimations, isTrue);
   });
 
+  testWidgets('can hold an icon in the middle', (tester) async {
+    await tester.pumpWidget(
+      const UnaApp(
+        home: Center(
+          child: ScanRadar(
+            label: 'Connecting',
+            centre: Icon(PhosphorIconsRegular.bluetooth),
+          ),
+        ),
+      ),
+    );
+    expect(find.byIcon(PhosphorIconsRegular.bluetooth), findsOneWidget);
+    // The middle changes size, so the rings are drawn again.
+    await tester.pumpWidget(radar());
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byIcon(PhosphorIconsRegular.bluetooth), findsNothing);
+  });
+
   testWidgets('repaints in a new theme colour', (tester) async {
     await tester.pumpWidget(radar());
     await tester.pumpWidget(

@@ -6,10 +6,13 @@ import 'package:una/una.dart';
 ///
 /// With reduced motion turned on the rings stand still.
 class ScanRadar extends StatefulWidget {
-  const new({required this.label, super.key});
+  const new({required this.label, this.centre, super.key});
 
   /// Text below the rings, for example "Searching…".
   final String label;
+
+  /// Drawn in the middle instead of the dot, for example a device icon.
+  final Widget? centre;
 
   /// How long one ring takes to grow from the dot to the edge.
   static const period = Duration(milliseconds: 2400);
@@ -63,7 +66,19 @@ class _ScanRadarState extends State<ScanRadar>
               painter: _RadarPainter(
                 progress: _controller,
                 color: theme.colorScheme.primary,
+                core: widget.centre == null ? _RadarPainter.dot : 26,
               ),
+              child: widget.centre == null
+                  ? null
+                  : Center(
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: theme.colorScheme.primaryForeground,
+                          size: 24,
+                        ),
+                        child: widget.centre!,
+                      ),
+                    ),
             ),
           ),
           Text(widget.label, style: theme.textTheme.muted),
@@ -74,12 +89,16 @@ class _ScanRadarState extends State<ScanRadar>
 }
 
 class _RadarPainter extends CustomPainter {
-  new({required this.progress, required this.color}) : super(repaint: progress);
+  new({required this.progress, required this.color, required this.core})
+    : super(repaint: progress);
 
   final Animation<double> progress;
   final Color color;
 
-  static const _dot = 7.0;
+  /// The radius of the filled middle the rings grow out of.
+  final double core;
+
+  static const dot = 7.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -94,11 +113,12 @@ class _RadarPainter extends CustomPainter {
       // Eases out, so a ring leaves the dot quickly and slows at the edge.
       final grown = Curves.easeOut.transform(t);
       ring.color = color.withValues(alpha: (1 - t) * 0.6);
-      canvas.drawCircle(centre, _dot + (reach - _dot) * grown, ring);
+      canvas.drawCircle(centre, core + (reach - core) * grown, ring);
     }
-    canvas.drawCircle(centre, _dot, Paint()..color = color);
+    canvas.drawCircle(centre, core, Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_RadarPainter old) => old.color != color;
+  bool shouldRepaint(_RadarPainter old) =>
+      old.color != color || old.core != core;
 }
