@@ -1,6 +1,7 @@
 import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:flutter/services.dart';
@@ -48,7 +49,7 @@ void main() {
   const light = 'HapticFeedbackType.lightImpact';
 
   Future<void> pumpRemote(WidgetTester tester, RemoteMode mode) {
-    when(() => mocks.mode.state).thenReturn(mode);
+    when(() => mocks.mode.state).thenReturn(RemoteModeState(mode: mode));
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 

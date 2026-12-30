@@ -49,4 +49,9 @@ void main() {
     await transport.typeText('hello');
     verify(() => link.type('hello')).called(1);
   });
+
+  test('links open apps on the TV', () async {
+    await transport.openLink('https://www.youtube.com');
+    verify(() => link.openLink('https://www.youtube.com')).called(1);
+  });
 }

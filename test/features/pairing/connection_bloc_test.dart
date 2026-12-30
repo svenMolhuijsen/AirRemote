@@ -1,5 +1,7 @@
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/describe_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
@@ -19,11 +21,14 @@ void main() {
 
   setUp(() {
     repository = MockPairingRepository();
+    when(() => repository.describe(any()))
+        .thenAnswer((call) => call.positionalArguments.single as HostDevice);
   });
 
   ConnectionBloc build() => ConnectionBloc(
     requestPairing: RequestPairing(repository),
     confirmPairing: ConfirmPairing(repository),
+    describeHost: DescribeHost(repository),
     disconnectFromHost: DisconnectFromHost(repository),
     openBluetoothSettings: OpenBluetoothSettings(repository),
     watchIncomingConnections: WatchIncomingConnections(repository),

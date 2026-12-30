@@ -17,12 +17,17 @@ import 'package:air_remote/features/pairing/presentation/pairing_providers.dart'
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/google_tv_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
+import 'package:air_remote/features/remote/data/datasources/record_microphone.dart';
 import 'package:air_remote/features/remote/data/datasources/routing_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
+import 'package:air_remote/features/remote/data/repositories/tv_typing_repository_impl.dart';
+import 'package:air_remote/features/remote/data/repositories/voice_repository_impl.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
+import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
+import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
 import 'package:air_remote/features/remote/presentation/remote_providers.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
@@ -45,6 +50,7 @@ class App extends StatelessWidget {
     this.settingsRepository,
     this.knownDevicesRepository,
     this.googleTv,
+    this.voiceRepository,
     super.key,
   });
 
@@ -66,6 +72,9 @@ class App extends StatelessWidget {
 
   /// The Wi-Fi link to Google TVs; off in the development flavor.
   final GoogleTvLink? googleTv;
+
+  /// The phone's microphone to the TV's voice search.
+  final VoiceRepository? voiceRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +118,14 @@ class App extends StatelessWidget {
                   wifi: tv == null ? null : GoogleTvTransport(tv),
                 ),
               ),
+        ),
+        RepositoryProvider<TvTypingRepository>(
+          create: (_) => TvTypingRepositoryImpl(link: tv),
+        ),
+        RepositoryProvider<VoiceRepository>(
+          create: (_) =>
+              voiceRepository ??
+              VoiceRepositoryImpl(microphone: RecordMicrophone(), link: tv),
         ),
         RepositoryProvider<MotionRepository>(
           create: (_) =>
