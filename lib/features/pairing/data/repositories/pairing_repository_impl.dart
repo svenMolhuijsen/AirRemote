@@ -73,6 +73,14 @@ class PairingRepositoryImpl implements PairingRepository {
   }
 
   @override
+  HostDevice describe(HostDevice host) {
+    final wifi = _wifi;
+    return host.link == HostLink.wifi && wifi != null
+        ? wifi.describe(host)
+        : host;
+  }
+
+  @override
   Future<void> disconnect() async {
     final wifi = _wifi;
     if (_active.value == HostLink.wifi && wifi != null) {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/core/googletv/google_tv_link.dart';
 import 'package:air_remote/features/remote/data/repositories/tv_typing_repository_impl.dart';
 import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
+import 'package:air_remote/features/remote/domain/usecases/watch_tv_typing.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,7 +31,7 @@ void main() {
 
   blocTest<TvTypingCubit, bool>(
     'follows the TV keyboard',
-    build: () => TvTypingCubit(repository: repository),
+    build: () => TvTypingCubit(watchTvTyping: WatchTvTyping(repository)),
     expect: () => [true, false],
   );
 }

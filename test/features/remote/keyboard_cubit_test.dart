@@ -84,4 +84,19 @@ void main() {
       sent(SpecialKey.arrowUp, 1);
     });
   });
+
+  test('a held key reports each repeat, not the first press', () {
+    fakeAsync((async) {
+      var repeats = 0;
+      cubit.holdKey(SpecialKey.arrowDown, onRepeat: () => repeats++);
+      expect(repeats, 0);
+      async.elapse(KeyboardCubit.repeatDelay);
+      expect(repeats, 1);
+      async.elapse(KeyboardCubit.repeatInterval * 2);
+      expect(repeats, 3);
+      cubit.releaseKey();
+      async.elapse(KeyboardCubit.repeatInterval * 2);
+      expect(repeats, 3);
+    });
+  });
 }

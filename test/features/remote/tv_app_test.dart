@@ -1,21 +1,20 @@
 import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
+import 'package:air_remote/features/remote/presentation/widgets/tv_apps_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:una/una.dart';
 
 void main() {
-  test('a known package gets its deep link', () {
-    expect(TvApp.fromPackage('com.netflix.ninja'), TvApp.netflix);
-    expect(TvApp.netflix.viaStore, isFalse);
+  test('the offered apps each open through their own deep link', () {
+    expect(TvApp.known, hasLength(5));
+    expect(TvApp.known.map((app) => app.package).toSet(), hasLength(5));
+    for (final app in TvApp.known) {
+      expect(app.link, isNot(startsWith('market://')));
+    }
   });
 
-  test('another package opens through its store page', () {
-    final app = TvApp.fromPackage('nl.uitzendinggemist.tv');
-    expect(app.name, 'Uitzendinggemist');
-    expect(app.link, 'market://details?id=nl.uitzendinggemist.tv');
-    expect(app.viaStore, isTrue);
-  });
-
-  test('a package of filler words keeps itself as the name', () {
-    expect(TvApp.nameOf('tv.android'), 'Tv.android');
-    expect(TvApp.nameOf('com.plexapp.android'), 'Plexapp');
+  test('an app without a brand mark gets a plain app icon', () {
+    const other = TvApp(name: 'Other', package: 'x.other', link: 'x://');
+    expect(tvAppIcon(other), PhosphorIconsRegular.appWindow);
+    expect(tvAppIcon(TvApp.youtube), PhosphorIconsRegular.youtubeLogo);
   });
 }

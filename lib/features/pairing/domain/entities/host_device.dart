@@ -22,6 +22,8 @@ class HostDevice extends Equatable {
     this.kind = HostKind.computer,
     this.paired = false,
     this.link = HostLink.bluetooth,
+    this.platform,
+    this.model,
   });
 
   final String address;
@@ -36,6 +38,37 @@ class HostDevice extends Equatable {
   /// host's network address.
   final HostLink link;
 
+  /// The system a TV over Wi-Fi runs, such as `Google TV` or `Android TV`,
+  /// once a connection has told.
+  final String? platform;
+
+  /// The maker and model a TV over Wi-Fi reports, such as `Google
+  /// Chromecast`.
+  final String? model;
+
+  /// The clearest name for it: the system a Wi-Fi TV runs, else the name
+  /// it goes by on the network or over Bluetooth.
+  String get title => platform ?? name;
+
+  /// This host with what a connection told about it.
+  HostDevice describedAs({String? platform, String? model}) => HostDevice(
+    address: address,
+    name: name,
+    kind: kind,
+    paired: paired,
+    link: link,
+    platform: platform,
+    model: model,
+  );
+
   @override
-  List<Object> get props => [address, name, kind, paired, link];
+  List<Object?> get props => [
+    address,
+    name,
+    kind,
+    paired,
+    link,
+    platform,
+    model,
+  ];
 }
