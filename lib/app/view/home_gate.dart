@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/core/ui/carousel_switcher.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/enter_code_page.dart';
@@ -29,15 +30,18 @@ class HomeGate extends StatelessWidget {
           ConnectionFailed() ||
           ConnectionLost() => const HomePage(),
           ConnectionInProgress(:final host) => ConnectingPage(
-            hostName: host.name,
+            hostName: context.read<KnownDevicesCubit>().nameOf(host),
           ),
           ConnectionAwaitingConfirmation(:final host, :final code) =>
-            ConfirmPairingPage(hostName: host.name, code: code),
+            ConfirmPairingPage(
+              hostName: context.read<KnownDevicesCubit>().nameOf(host),
+              code: code,
+            ),
           ConnectionAwaitingCode(:final host) => EnterCodePage(
-            hostName: host.name,
+            hostName: context.read<KnownDevicesCubit>().nameOf(host),
           ),
           ConnectionEstablished(:final host) => RemotePage(
-            hostName: host.name,
+            hostName: context.read<KnownDevicesCubit>().nameOf(host),
             link: host.link,
           ),
         },

@@ -37,6 +37,8 @@ void main() {
           kind: HostKind.phone,
           paired: true,
           link: HostLink.wifi,
+          platform: 'Google TV',
+          model: 'Google Chromecast',
         ),
         lastUsed: DateTime(2026, 12, 28),
       ),

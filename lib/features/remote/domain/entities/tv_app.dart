@@ -1,26 +1,12 @@
 import 'package:equatable/equatable.dart';
 
-/// An app a Google TV can open: its name, its Android package and the link
-/// the TV opens it with.
+/// An app a Google TV can open: its name, its Android package and the deep
+/// link the TV opens it with.
 ///
-/// The TV's remote protocol cannot list the apps a TV has. It does say which
-/// app is in front, so the phone learns the apps the user opens. For a
-/// known app the link is its deep link; for any other it is its Play Store
-/// page, from where the TV opens it.
+/// The TV's remote protocol cannot list the apps a TV has, nor open one by
+/// its package, so only the apps in [known] are offered.
 class TvApp extends Equatable {
   const new({required this.name, required this.package, required this.link});
-
-  /// The app for [package]: a known one, or one opened through the store.
-  factory fromPackage(String package) {
-    for (final app in known) {
-      if (app.package == package) return app;
-    }
-    return TvApp(
-      name: nameOf(package),
-      package: package,
-      link: 'market://details?id=$package',
-    );
-  }
 
   static const youtube = TvApp(
     name: 'YouTube',
@@ -48,7 +34,7 @@ class TvApp extends Equatable {
     link: 'spotify://',
   );
 
-  /// Apps with a deep link, always offered.
+  /// The apps offered: each opens through its deep link.
   static const List<TvApp> known = [
     youtube,
     netflix,
@@ -57,24 +43,9 @@ class TvApp extends Equatable {
     spotify,
   ];
 
-  /// A readable name from a package: `nl.uitzendinggemist` → Uitzendinggemist,
-  /// skipping the trailing `tv`, `android` or `app` parts many packages have.
-  static String nameOf(String package) {
-    const filler = {'tv', 'android', 'app', 'atv', 'androidtv', 'leanback'};
-    final parts = package.split('.').reversed;
-    final word = parts.firstWhere(
-      (part) => part.isNotEmpty && !filler.contains(part.toLowerCase()),
-      orElse: () => package,
-    );
-    return word[0].toUpperCase() + word.substring(1);
-  }
-
   final String name;
   final String package;
   final String link;
-
-  /// Whether the app opens through its store page rather than directly.
-  bool get viaStore => link.startsWith('market://');
 
   @override
   List<Object> get props => [name, package, link];

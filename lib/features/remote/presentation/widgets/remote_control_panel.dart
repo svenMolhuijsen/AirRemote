@@ -1,9 +1,9 @@
-import 'package:air_remote/core/ui/press_key.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/remote_button.dart';
 import 'package:air_remote/features/remote/presentation/widgets/remote_rocker.dart';
 import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
 import 'package:air_remote/features/remote/presentation/widgets/tv_apps_sheet.dart';
@@ -45,8 +45,14 @@ class RemoteControlPanel extends StatelessWidget {
         child: RemoteButton(
           size: 64,
           semanticLabel: key.name,
-          // Held down, an arrow keeps moving through a list, like a remote.
-          onHoldStart: () => keys.holdKey(key),
+          // Held down, an arrow keeps moving through a list, like a remote,
+          // with a tick for every step.
+          onHoldStart: () => keys.holdKey(
+            key,
+            onRepeat: () {
+              if (context.mounted) Haptics.selection(context);
+            },
+          ),
           onHoldEnd: keys.releaseKey,
           child: Icon(icon, size: 28),
         ),
@@ -261,76 +267,6 @@ class RemoteControlPanel extends StatelessWidget {
         Center(child: FittedBox(child: remote)),
         const Positioned(top: 0, left: 0, right: 0, child: SeekBanner()),
       ],
-    );
-  }
-}
-
-/// A round remote button: ticks and springs in under the finger and fires
-/// [onPressed] when the finger lifts on it. A cancelled touch does nothing.
-class RemoteButton extends StatefulWidget {
-  const new({
-    required this.child,
-    required this.size,
-    this.onPressed,
-    this.onHoldStart,
-    this.onHoldEnd,
-    this.primary = false,
-    this.semanticLabel,
-    super.key,
-  });
-
-  final VoidCallback? onPressed;
-  final VoidCallback? onHoldStart;
-  final VoidCallback? onHoldEnd;
-  final Widget child;
-  final double size;
-  final bool primary;
-  final String? semanticLabel;
-
-  @override
-  State<RemoteButton> createState() => _RemoteButtonState();
-}
-
-class _RemoteButtonState extends State<RemoteButton> {
-  bool _down = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = UnaTheme.of(context);
-    final scheme = theme.colorScheme;
-    final Color fill;
-    final Color foreground;
-    if (widget.primary) {
-      fill = _down ? scheme.primary.withValues(alpha: .8) : scheme.primary;
-      foreground = scheme.primaryForeground;
-    } else {
-      fill = _down ? scheme.primary : scheme.card;
-      foreground = _down ? scheme.primaryForeground : scheme.foreground;
-    }
-
-    return PressKey(
-      pressed: _down,
-      fill: fill,
-      foreground: foreground,
-      border: scheme.border,
-      circle: true,
-      width: widget.size,
-      height: widget.size,
-      semanticLabel: widget.semanticLabel,
-      onDown: () {
-        setState(() => _down = true);
-        widget.onHoldStart?.call();
-      },
-      onUp: () {
-        setState(() => _down = false);
-        widget.onHoldEnd?.call();
-        widget.onPressed?.call();
-      },
-      onCancel: () {
-        setState(() => _down = false);
-        widget.onHoldEnd?.call();
-      },
-      child: widget.child,
     );
   }
 }
