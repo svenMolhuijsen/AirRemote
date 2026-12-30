@@ -312,5 +312,21 @@
     "themeTitle": "Theme",
     "@themeTitle": {
         "description": "themeTitle"
+    },
+    "shapeSharp": "Sharp corners",
+    "@shapeSharp": {
+        "description": "shapeSharp"
+    },
+    "shapeCrisp": "Crisp corners",
+    "@shapeCrisp": {
+        "description": "shapeCrisp"
+    },
+    "shapeRounded": "Rounded",
+    "@shapeRounded": {
+        "description": "shapeRounded"
+    },
+    "shapeSoft": "Soft and round",
+    "@shapeSoft": {
+        "description": "shapeSoft"
     }
 }

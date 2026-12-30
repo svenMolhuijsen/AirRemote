@@ -30,4 +30,22 @@ void main() {
     };
     expect(primaries, hasLength(AppTheme.values.length));
   });
+
+  test('the four shapes have clearly different corners', () {
+    final corners = {
+      for (final theme in AppTheme.values) theme.shape: theme.corner,
+    };
+    expect(corners, {
+      ThemeShape.sharp: 0,
+      ThemeShape.crisp: 4,
+      ThemeShape.rounded: 12,
+      ThemeShape.soft: 20,
+    });
+    for (final theme in AppTheme.values) {
+      expect(
+        theme.data(Brightness.light, haptics: true).radius,
+        BorderRadius.circular(theme.corner),
+      );
+    }
+  });
 }

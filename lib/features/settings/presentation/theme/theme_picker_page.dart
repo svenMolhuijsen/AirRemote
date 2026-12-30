@@ -33,7 +33,7 @@ class ThemePickerPage extends StatelessWidget {
         crossAxisCount: columns,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
-        childAspectRatio: .95,
+        childAspectRatio: .8,
         children: [
           for (final theme in AppTheme.values)
             ThemePreview(

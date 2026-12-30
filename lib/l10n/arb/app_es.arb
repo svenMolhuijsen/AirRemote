@@ -74,5 +74,9 @@
     "visibleRefused": "El teléfono no puede ser visible ahora. Inténtalo de nuevo.",
     "connectionLostTitle": "{name} cerró la conexión",
     "connectionLostBody": "Algunos televisores solo aceptan un teclado o ratón que encuentran ellos mismos. Haz visible este teléfono en la página de búsqueda y añádelo desde el menú Bluetooth del televisor.",
-    "themeTitle": "Tema"
+    "themeTitle": "Tema",
+    "shapeSharp": "Esquinas rectas",
+    "shapeCrisp": "Esquinas nítidas",
+    "shapeRounded": "Redondeado",
+    "shapeSoft": "Suave y redondo"
 }
