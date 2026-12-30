@@ -23,8 +23,8 @@ class GoogleTvLink {
   String? _pairingHost;
   GoogleTvSession? _session;
   final _dropped = StreamController<String>.broadcast();
-  final _apps = StreamController<String>.broadcast();
-  StreamSubscription<String>? _appReports;
+  final _typing = StreamController<bool>.broadcast();
+  StreamSubscription<bool>? _typingReports;
 
   /// TVs on the network, each time the list changes.
   Stream<List<GoogleTvService>> browse() => _client.browse();
@@ -32,8 +32,8 @@ class GoogleTvLink {
   /// Addresses of TVs that ended a working session themselves.
   Stream<String> get dropped => _dropped.stream;
 
-  /// The package of each app that comes to the front on the connected TV.
-  Stream<String> get foregroundApps => _apps.stream;
+  /// True when the connected TV opens its keyboard, false when it closes.
+  Stream<bool> get typing => _typing.stream;
 
   /// Whether a session is open, so keys reach a TV.
   bool get isConnected => _session != null;
@@ -98,8 +98,8 @@ class GoogleTvLink {
 
   void _attach(String host, GoogleTvSession session) {
     _session = session;
-    unawaited(_appReports?.cancel());
-    _appReports = session.apps.listen(_apps.add);
+    unawaited(_typingReports?.cancel());
+    _typingReports = session.typing.listen(_typing.add);
     unawaited(
       session.ended.then((byTv) {
         if (!identical(_session, session)) return;
@@ -108,6 +108,9 @@ class GoogleTvLink {
       }),
     );
   }
+
+  /// What the connected TV says about itself; null without a session.
+  GoogleTvInfo? get info => _session?.info;
 
   /// Presses the Android key with [code] on the open session.
   void press(int code) => _session?.press(code);

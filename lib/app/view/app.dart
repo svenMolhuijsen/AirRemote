@@ -22,11 +22,11 @@ import 'package:air_remote/features/remote/data/datasources/routing_hid_transpor
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
-import 'package:air_remote/features/remote/data/repositories/tv_apps_repository_impl.dart';
+import 'package:air_remote/features/remote/data/repositories/tv_typing_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/voice_repository_impl.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
-import 'package:air_remote/features/remote/domain/repositories/tv_apps_repository.dart';
+import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
 import 'package:air_remote/features/remote/presentation/remote_providers.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
@@ -50,7 +50,6 @@ class App extends StatelessWidget {
     this.settingsRepository,
     this.knownDevicesRepository,
     this.googleTv,
-    this.tvAppsRepository,
     this.voiceRepository,
     super.key,
   });
@@ -73,9 +72,6 @@ class App extends StatelessWidget {
 
   /// The Wi-Fi link to Google TVs; off in the development flavor.
   final GoogleTvLink? googleTv;
-
-  /// Where the apps seen on the TV are kept.
-  final TvAppsRepository? tvAppsRepository;
 
   /// The phone's microphone to the TV's voice search.
   final VoiceRepository? voiceRepository;
@@ -123,8 +119,8 @@ class App extends StatelessWidget {
                 ),
               ),
         ),
-        RepositoryProvider<TvAppsRepository>(
-          create: (_) => tvAppsRepository ?? TvAppsRepositoryImpl(link: tv),
+        RepositoryProvider<TvTypingRepository>(
+          create: (_) => TvTypingRepositoryImpl(link: tv),
         ),
         RepositoryProvider<VoiceRepository>(
           create: (_) =>

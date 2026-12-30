@@ -99,6 +99,13 @@ class _Session implements GoogleTvSession {
   final TvRemote _remote;
 
   @override
+  GoogleTvInfo get info => GoogleTvInfo(
+    vendor: _remote.device.vendor,
+    model: _remote.device.model,
+    app: _remote.state.app,
+  );
+
+  @override
   void press(int code) => _remote.sendKeyCode(code);
 
   @override
@@ -112,11 +119,8 @@ class _Session implements GoogleTvSession {
       _Voice(await _remote.startVoice());
 
   @override
-  Stream<String> get apps => _remote.changes
-      .map((state) => state.app)
-      .where((app) => app != null && app.isNotEmpty)
-      .cast<String>()
-      .distinct();
+  Stream<bool> get typing =>
+      _remote.textFieldChanges.map((field) => field != null).distinct();
 
   @override
   Future<bool> get ended => _remote.done.then((reason) => reason != null);

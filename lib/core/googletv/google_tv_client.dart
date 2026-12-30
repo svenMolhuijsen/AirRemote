@@ -59,8 +59,29 @@ abstract interface class GoogleTvVoice {
   Future<void> close();
 }
 
+/// What a TV says about itself when a session opens.
+class GoogleTvInfo extends Equatable {
+  const new({this.vendor, this.model, this.app});
+
+  /// The maker, such as `Google` or `Sony`.
+  final String? vendor;
+
+  /// The model, such as `Chromecast` or `BRAVIA 4K VH2`.
+  final String? model;
+
+  /// The package of the app in front, such as the TV's launcher, once the
+  /// TV has said.
+  final String? app;
+
+  @override
+  List<Object?> get props => [vendor, model, app];
+}
+
 /// An open remote session.
 abstract interface class GoogleTvSession {
+  /// What the TV says about itself.
+  GoogleTvInfo get info;
+
   /// Presses and releases the Android key with [code].
   void press(int code);
 
@@ -70,8 +91,9 @@ abstract interface class GoogleTvSession {
   /// Opens [link] in the TV app that handles it.
   void openLink(String link);
 
-  /// The package of each app that comes to the front on the TV.
-  Stream<String> get apps;
+  /// True when a text field on the TV takes typing (its keyboard opens),
+  /// false when it lets go.
+  Stream<bool> get typing;
 
   /// Opens the TV's voice search and returns the session to feed it
   /// audio. Throws when the TV has no voice search.

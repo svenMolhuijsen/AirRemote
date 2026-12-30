@@ -41,6 +41,8 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
     'name': device.host.name,
     'kind': device.host.kind.name,
     'link': device.host.link.name,
+    'platform': device.host.platform,
+    'model': device.host.model,
     'lastUsed': device.lastUsed.toIso8601String(),
     'label': device.label,
   };
@@ -56,6 +58,8 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
       return null;
     }
     final label = item['label'];
+    final platform = item['platform'];
+    final model = item['model'];
     return KnownDevice(
       host: HostDevice(
         address: address,
@@ -63,6 +67,8 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
         kind: HostKind.fromName(item['kind']),
         link: HostLink.fromName(item['link']),
         paired: true,
+        platform: platform is String ? platform : null,
+        model: model is String ? model : null,
       ),
       lastUsed: lastUsed,
       label: label is String && label.isNotEmpty ? label : null,
