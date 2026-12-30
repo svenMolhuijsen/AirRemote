@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
+import android.bluetooth.BluetoothHidDeviceAppQosSettings
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
@@ -73,12 +74,28 @@ class HidController(
     private val found = linkedMapOf<String, BluetoothDevice>()
     private var pairingReceiverRegistered = false
 
+    // Uncategorized rather than "keyboard and mouse combo": some TVs
+    // (Android TV, webOS) refuse or drop a combo that also carries a
+    // gamepad and media keys. The report descriptor still says what each
+    // report is, so laptops see the same keyboard, mouse and gamepad.
     private val sdp = BluetoothHidDeviceAppSdpSettings(
         "AirRemote",
-        "Phone as keyboard, mouse and gamepad",
+        "Bluetooth HID Device",
         "AirRemote",
-        BluetoothHidDevice.SUBCLASS1_COMBO,
+        BluetoothHidDevice.SUBCLASS2_UNCATEGORIZED,
         HidDescriptor.BYTES,
+    )
+
+    // Asks the host for a steady 10 ms slot for our reports. Without it the
+    // host picks its own interrupt-channel timing, which some TVs set so
+    // loose that the link is dropped or input lags.
+    private val outQos = BluetoothHidDeviceAppQosSettings(
+        BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT,
+        800, // bytes per second: plenty for ~100 small reports a second
+        9, // burst allowance, including HID framing
+        0, // no peak bandwidth needed
+        10_000, // latency, in microseconds
+        BluetoothHidDeviceAppQosSettings.MAX,
     )
 
     init {
@@ -209,7 +226,7 @@ class HidController(
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 val device = proxy as BluetoothHidDevice
                 hid = device
-                device.registerApp(sdp, null, null, executor, callback)
+                device.registerApp(sdp, null, outQos, executor, callback)
             }
 
             override fun onServiceDisconnected(profile: Int) {

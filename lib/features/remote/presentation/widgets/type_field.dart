@@ -1,3 +1,4 @@
+import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -42,6 +43,9 @@ class _TypeFieldState extends State<TypeField> {
       autocorrect: false,
       enableSuggestions: false,
       onChanged: _onChanged,
+      // The keyboard's own Enter (✓) is Enter on the host too.
+      onSubmitted: (_) =>
+          context.read<KeyboardCubit>().pressKey(SpecialKey.enter),
     );
   }
 }

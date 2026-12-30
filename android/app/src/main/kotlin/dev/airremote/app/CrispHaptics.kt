@@ -100,31 +100,32 @@ class CrispHaptics(private val activity: Activity) : MethodChannel.MethodCallHan
             fallback(feel)
             return
         }
-        val tick = VibrationEffect.Composition.PRIMITIVE_TICK
         val click = VibrationEffect.Composition.PRIMITIVE_CLICK
         val low = VibrationEffect.Composition.PRIMITIVE_LOW_TICK
         val effect = VibrationEffect.startComposition().apply {
             when (feel) {
-                Feel.TICK -> addPrimitive(tick, 0.5f)
-                Feel.CLICK -> addPrimitive(click, 0.45f)
-                Feel.PRESS -> addPrimitive(click, 0.7f)
+                // The A55's motor barely moves for a soft TICK; a light CLICK
+                // is still 20 ms but can be felt.
+                Feel.TICK -> addPrimitive(click, 0.6f)
+                Feel.CLICK -> addPrimitive(click, 0.8f)
+                Feel.PRESS -> addPrimitive(click, 1f)
                 Feel.HEAVY -> {
                     addPrimitive(click, 1f)
                     addPrimitive(low, 0.6f, 25)
                 }
                 Feel.DOUBLE -> {
-                    addPrimitive(tick, 0.6f)
-                    addPrimitive(tick, 0.6f, 60)
+                    addPrimitive(click, 0.7f)
+                    addPrimitive(click, 0.7f, 60)
                 }
                 Feel.CONFIRM -> {
-                    addPrimitive(click, 0.5f)
-                    addPrimitive(tick, 0.8f, 90)
+                    addPrimitive(click, 0.8f)
+                    addPrimitive(click, 0.6f, 90)
                 }
                 Feel.REJECT -> {
                     addPrimitive(low, 1f)
                     addPrimitive(low, 1f, 70)
                 }
-                Feel.LONG -> addPrimitive(click, 0.85f)
+                Feel.LONG -> addPrimitive(click, 1f)
             }
         }.compose()
         try {

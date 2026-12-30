@@ -52,7 +52,11 @@ class KnownDevicesCubit extends Cubit<KnownDevicesState> {
           address: host.address,
           name: host.name,
           kind: host.kind,
+          link: host.link,
           paired: true,
+          // A connection that did not tell keeps what an earlier one did.
+          platform: host.platform ?? current?.host.platform,
+          model: host.model ?? current?.host.model,
         ),
         lastUsed: _now(),
         label: current?.label,
@@ -83,6 +87,13 @@ class KnownDevicesCubit extends Cubit<KnownDevicesState> {
     for (final device in state.devices)
       if (device.host.address != address) device,
   ]);
+
+  /// The name to show for [host]: the one the user gave it, else the
+  /// clearest one it gives itself.
+  String nameOf(HostDevice host) {
+    final known = _find(host.address);
+    return known?.label ?? host.platform ?? known?.host.platform ?? host.name;
+  }
 
   KnownDevice? _find(String address) {
     for (final device in state.devices) {

@@ -3,6 +3,7 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 
 class RemoteInputRepositoryImpl implements RemoteInputRepository {
@@ -44,4 +45,7 @@ class RemoteInputRepositoryImpl implements RemoteInputRepository {
     SpecialKey key, {
     Set<KeyModifier> modifiers = const {},
   }) => _transport.pressKey(key, modifiers);
+
+  @override
+  Future<void> openApp(TvApp app) => _transport.openLink(app.link);
 }
