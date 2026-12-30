@@ -53,7 +53,7 @@ class RemoteModeCubit extends Cubit<RemoteModeState> {
   );
 
   /// A text field on the TV took the focus ([typing]) or let it go: show
-  /// the keyboard tab while it types, and go back to where the user was.
+  /// the keyboard tab while it types, and leave it once the TV is done.
   void followTyping({required bool typing}) {
     final mode = state.mode;
     if (typing) {
@@ -64,9 +64,11 @@ class RemoteModeCubit extends Cubit<RemoteModeState> {
       _beforeTyping = mode;
       select(RemoteMode.keyboard);
     } else {
-      final back = _beforeTyping;
+      // Typed and sent (Enter): back to where the user was, or to the
+      // first tab when they opened the keyboard themselves.
+      final back = _beforeTyping ?? state.tabs.first;
       _beforeTyping = null;
-      if (back != null && mode == RemoteMode.keyboard) select(back);
+      if (mode == RemoteMode.keyboard) select(back);
     }
   }
 }

@@ -289,6 +289,13 @@ void main() {
       verify(() => mocks.keyboard.onTextChanged('', 'hi')).called(1);
     });
 
+    testWidgets("the keyboard's Enter is Enter on the host", (tester) async {
+      await pumpRemote(tester, RemoteMode.keyboard);
+      await tester.showKeyboard(find.byType(EditableText));
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      verify(() => mocks.keyboard.pressKey(SpecialKey.enter)).called(1);
+    });
+
     testWidgets('with the keyboard closed the keys are on the page', (
       tester,
     ) async {
