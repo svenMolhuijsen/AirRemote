@@ -203,7 +203,11 @@ class _DeviceTile extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(hostIcon(device.host), size: 32),
+            UnaIconTile(
+              size: 48,
+              iconSize: 26,
+              icon: PhosphorIcon(hostIcon(device.host)),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -245,9 +249,13 @@ class _AddTile extends StatelessWidget {
             gap: GapSize.sm,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                PhosphorIconsRegular.plus,
-                color: theme.colorScheme.mutedForeground,
+              UnaIconTile(
+                size: 32,
+                iconSize: 18,
+                backgroundColor: theme.colorScheme.muted,
+                foregroundColor: theme.colorScheme.mutedForeground,
+                borderRadius: theme.radii.full,
+                icon: const PhosphorIcon(PhosphorIconsRegular.plus),
               ),
               Text(context.l10n.addDevice, style: theme.textTheme.muted),
             ],
