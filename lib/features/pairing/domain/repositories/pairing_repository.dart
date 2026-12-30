@@ -13,6 +13,10 @@ abstract interface class PairingRepository {
   /// connection. [code] is what the user typed for an [EnterCode].
   Future<void> confirmPairing({String? code});
 
+  /// [host] with what the connection just opened says about it, such as
+  /// the system a TV over Wi-Fi runs.
+  HostDevice describe(HostDevice host);
+
   /// Cancels a pending pairing or closes the active connection.
   Future<void> disconnect();
 

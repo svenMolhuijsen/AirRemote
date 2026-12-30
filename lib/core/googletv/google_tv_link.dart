@@ -109,6 +109,9 @@ class GoogleTvLink {
     );
   }
 
+  /// What the connected TV says about itself; null without a session.
+  GoogleTvInfo? get info => _session?.info;
+
   /// Presses the Android key with [code] on the open session.
   void press(int code) => _session?.press(code);
 

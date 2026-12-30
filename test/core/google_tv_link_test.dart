@@ -183,4 +183,14 @@ void main() {
     expect(typing, [true]);
     expect(await link.startVoice(), voice);
   });
+
+  test('what the TV says about itself comes from the open session', () async {
+    const info = GoogleTvInfo(vendor: 'Google', model: 'Chromecast');
+    when(() => store.fingerprint(host)).thenAnswer((_) async => 'FP');
+    when(() => session.info).thenReturn(info);
+    expect(link.info, isNull);
+    await link.open(host);
+    expect(link.info, info);
+    expect(link.info, isNot(const GoogleTvInfo(vendor: 'Sony')));
+  });
 }
