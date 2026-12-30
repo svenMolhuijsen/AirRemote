@@ -39,6 +39,16 @@ class ConnectionEstablished extends ConnectionState {
   List<Object?> get props => [host];
 }
 
+/// The host closed a working connection by itself.
+class ConnectionLost extends ConnectionState {
+  const new(this.host);
+
+  final HostDevice host;
+
+  @override
+  List<Object?> get props => [host];
+}
+
 class ConnectionFailed extends ConnectionState {
   const new({this.failures = 1});
 

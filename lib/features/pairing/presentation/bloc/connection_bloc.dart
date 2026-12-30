@@ -3,6 +3,8 @@ import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_dropped_connections.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_incoming_connections.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
@@ -15,18 +17,23 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     required this._confirmPairing,
     required this._disconnectFromHost,
     required this._openBluetoothSettings,
+    required this._watchIncomingConnections,
+    required this._watchDroppedConnections,
   }) : super(const ConnectionIdle()) {
     on<ConnectionRequested>(_onConnectionRequested);
     on<ConnectionConfirmed>(_onConnectionConfirmed);
     on<ConnectionCancelled>(_onDisconnect);
     on<DisconnectionRequested>(_onDisconnect);
     on<BluetoothSettingsRequested>(_onBluetoothSettingsRequested);
+    on<IncomingConnectionsWatched>(_onIncomingConnectionsWatched);
   }
 
   final RequestPairing _requestPairing;
   final ConfirmPairing _confirmPairing;
   final DisconnectFromHost _disconnectFromHost;
   final OpenBluetoothSettings _openBluetoothSettings;
+  final WatchIncomingConnections _watchIncomingConnections;
+  final WatchDroppedConnections _watchDroppedConnections;
 
   /// Failed attempts in a row; a connection resets it.
   int _failures = 0;
@@ -89,4 +96,27 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     emit(const ConnectionIdle());
     await _openBluetoothSettings();
   }
+
+  /// A laptop or TV that found the phone and connected by itself counts as
+  /// a connection like any other; one that closes the connection itself
+  /// ends it, instead of leaving a remote that no longer reaches anything.
+  Future<void> _onIncomingConnectionsWatched(
+    IncomingConnectionsWatched event,
+    Emitter<ConnectionState> emit,
+  ) => Future.wait([
+    emit.onEach(
+      _watchIncomingConnections(),
+      onData: (host) => _connected(host, emit),
+    ),
+    emit.onEach(
+      _watchDroppedConnections(),
+      onData: (address) {
+        final current = state;
+        if (current is ConnectionEstablished &&
+            current.host.address == address) {
+          emit(ConnectionLost(current.host));
+        }
+      },
+    ),
+  ]);
 }

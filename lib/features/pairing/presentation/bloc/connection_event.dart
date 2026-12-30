@@ -28,6 +28,11 @@ class DisconnectionRequested extends ConnectionEvent {
   const new();
 }
 
+/// Start following hosts that connect by themselves; added once at start.
+class IncomingConnectionsWatched extends ConnectionEvent {
+  const new();
+}
+
 /// The user wants to switch Bluetooth off and on after failed attempts.
 class BluetoothSettingsRequested extends ConnectionEvent {
   const new();
