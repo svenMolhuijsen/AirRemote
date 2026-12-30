@@ -45,7 +45,6 @@
     "connectionSection": "Verbinding",
     "autoReconnectDescription": "Verbind met het laatste apparaat als de app opent.",
     "knownDevices": "Je apparaten",
-    "newDevices": "Nieuwe apparaten",
     "lastUsed": "Laatst gebruikt",
     "gyroDescription": "Beweeg de cursor door de telefoon te kantelen.",
     "gyroPause": "Air mouse pauzeren",
@@ -54,5 +53,15 @@
     "seekHoldNext": "Houd 3 seconden vast voor volgende",
     "seekHoldPrevious": "Houd 3 seconden vast voor vorige",
     "seekNext": "Volgende",
-    "seekPrevious": "Vorige"
+    "seekPrevious": "Vorige",
+    "homeHint": "Tik om te verbinden · houd vast om te hernoemen of te verwijderen",
+    "findDevices": "Zoek apparaten in de buurt",
+    "addDevice": "Toevoegen",
+    "noKnownDevices": "Nog geen apparaten. Zoek een laptop of tv in de buurt om te beginnen.",
+    "renameDevice": "Hernoemen",
+    "removeDevice": "Verwijderen",
+    "save": "Opslaan",
+    "paired": "Gekoppeld",
+    "kindComputer": "Computer",
+    "kindTv": "Tv"
 }

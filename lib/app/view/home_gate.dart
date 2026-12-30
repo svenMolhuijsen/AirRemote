@@ -5,7 +5,7 @@ import 'package:air_remote/core/ui/carousel_switcher.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
-import 'package:air_remote/features/pairing/presentation/view/scan_page.dart';
+import 'package:air_remote/features/pairing/presentation/view/home_page.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -24,7 +24,7 @@ class HomeGate extends StatelessWidget {
       builder: (context, state) => CarouselSwitcher(
         index: _step(state),
         child: switch (state) {
-          ConnectionIdle() || ConnectionFailed() => const ScanPage(),
+          ConnectionIdle() || ConnectionFailed() => const HomePage(),
           ConnectionInProgress(:final host) => ConnectingPage(
             hostName: host.name,
           ),

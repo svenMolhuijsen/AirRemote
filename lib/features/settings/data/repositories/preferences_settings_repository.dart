@@ -1,4 +1,3 @@
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
@@ -16,9 +15,6 @@ class PreferencesSettingsRepository implements SettingsRepository {
   static const _autoReconnect = 'settings.autoReconnect';
   static const _sensitivity = 'settings.sensitivity';
   static const _gyroEnabled = 'settings.gyroEnabled';
-  static const _hostAddress = 'settings.lastHost.address';
-  static const _hostName = 'settings.lastHost.name';
-  static const _hostKind = 'settings.lastHost.kind';
   static const _hiddenModes = 'settings.hiddenModes';
 
   @override
@@ -37,8 +33,6 @@ class PreferencesSettingsRepository implements SettingsRepository {
       for (final name in prefs.getStringList(_hiddenModes) ?? const <String>[])
         ?pick(RemoteMode.values, name),
     };
-    final address = prefs.getString(_hostAddress);
-    final name = prefs.getString(_hostName);
     return AppSettings(
       // Never every tab: a broken save falls back to showing them all.
       hiddenModes: hidden.length < RemoteMode.values.length ? hidden : const {},
@@ -49,15 +43,6 @@ class PreferencesSettingsRepository implements SettingsRepository {
       autoReconnect: prefs.getBool(_autoReconnect) ?? defaults.autoReconnect,
       sensitivity: prefs.getDouble(_sensitivity) ?? defaults.sensitivity,
       gyroEnabled: prefs.getBool(_gyroEnabled) ?? defaults.gyroEnabled,
-      lastHost: address == null || name == null
-          ? null
-          : HostDevice(
-              address: address,
-              name: name,
-              kind:
-                  pick(HostKind.values, prefs.getString(_hostKind)) ??
-                  HostKind.computer,
-            ),
     );
   }
 
@@ -72,11 +57,5 @@ class PreferencesSettingsRepository implements SettingsRepository {
     await prefs.setStringList(_hiddenModes, [
       for (final mode in settings.hiddenModes) mode.name,
     ]);
-    final host = settings.lastHost;
-    if (host != null) {
-      await prefs.setString(_hostAddress, host.address);
-      await prefs.setString(_hostName, host.name);
-      await prefs.setString(_hostKind, host.kind.name);
-    }
   }
 }

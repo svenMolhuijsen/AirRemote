@@ -180,10 +180,6 @@
     "@knownDevices": {
         "description": "knownDevices"
     },
-    "newDevices": "New devices",
-    "@newDevices": {
-        "description": "newDevices"
-    },
     "lastUsed": "Last used",
     "@lastUsed": {
         "description": "lastUsed"
@@ -219,5 +215,45 @@
     "seekPrevious": "Previous",
     "@seekPrevious": {
         "description": "seekPrevious"
+    },
+    "homeHint": "Tap to connect · hold to rename or remove",
+    "@homeHint": {
+        "description": "homeHint"
+    },
+    "findDevices": "Find devices nearby",
+    "@findDevices": {
+        "description": "findDevices"
+    },
+    "addDevice": "Add",
+    "@addDevice": {
+        "description": "addDevice"
+    },
+    "noKnownDevices": "No devices yet. Find a laptop or TV nearby to start.",
+    "@noKnownDevices": {
+        "description": "noKnownDevices"
+    },
+    "renameDevice": "Rename",
+    "@renameDevice": {
+        "description": "renameDevice"
+    },
+    "removeDevice": "Remove",
+    "@removeDevice": {
+        "description": "removeDevice"
+    },
+    "save": "Save",
+    "@save": {
+        "description": "save"
+    },
+    "paired": "Paired",
+    "@paired": {
+        "description": "paired"
+    },
+    "kindComputer": "Computer",
+    "@kindComputer": {
+        "description": "kindComputer"
+    },
+    "kindTv": "TV",
+    "@kindTv": {
+        "description": "kindTv"
     }
 }

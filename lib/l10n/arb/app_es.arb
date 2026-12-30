@@ -45,7 +45,6 @@
     "connectionSection": "Conexión",
     "autoReconnectDescription": "Conecta con el último dispositivo al abrir la app.",
     "knownDevices": "Tus dispositivos",
-    "newDevices": "Dispositivos nuevos",
     "lastUsed": "Último usado",
     "gyroDescription": "Mueve el cursor inclinando el teléfono.",
     "gyroPause": "Pausar air mouse",
@@ -54,5 +53,15 @@
     "seekHoldNext": "Mantén 3 segundos para el siguiente",
     "seekHoldPrevious": "Mantén 3 segundos para el anterior",
     "seekNext": "Siguiente",
-    "seekPrevious": "Anterior"
+    "seekPrevious": "Anterior",
+    "homeHint": "Toca para conectar · mantén para renombrar o quitar",
+    "findDevices": "Buscar dispositivos cercanos",
+    "addDevice": "Añadir",
+    "noKnownDevices": "Aún no hay dispositivos. Busca un portátil o TV cercano para empezar.",
+    "renameDevice": "Renombrar",
+    "removeDevice": "Quitar",
+    "save": "Guardar",
+    "paired": "Vinculado",
+    "kindComputer": "Ordenador",
+    "kindTv": "TV"
 }

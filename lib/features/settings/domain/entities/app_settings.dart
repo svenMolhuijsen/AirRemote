@@ -1,4 +1,3 @@
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:equatable/equatable.dart';
 
@@ -13,7 +12,6 @@ class AppSettings extends Equatable {
     this.autoReconnect = true,
     this.sensitivity = 0.5,
     this.gyroEnabled = true,
-    this.lastHost,
     this.hiddenModes = const {},
   });
 
@@ -22,7 +20,7 @@ class AppSettings extends Equatable {
   /// Whether the app ticks under the finger.
   final bool haptics;
 
-  /// Whether the app connects to [lastHost] by itself when it starts.
+  /// Whether the app connects to the last used device when it starts.
   final bool autoReconnect;
 
   /// The mouse speed, for the trackpad and the gyro.
@@ -30,9 +28,6 @@ class AppSettings extends Equatable {
 
   /// Whether the mouse moves with the phone.
   final bool gyroEnabled;
-
-  /// The device the app was last connected to.
-  final HostDevice? lastHost;
 
   /// The tabs the user put away. At least one mode always stays.
   final Set<RemoteMode> hiddenModes;
@@ -53,7 +48,6 @@ class AppSettings extends Equatable {
     bool? autoReconnect,
     double? sensitivity,
     bool? gyroEnabled,
-    HostDevice? lastHost,
     Set<RemoteMode>? hiddenModes,
   }) => AppSettings(
     appearance: appearance ?? this.appearance,
@@ -61,7 +55,6 @@ class AppSettings extends Equatable {
     autoReconnect: autoReconnect ?? this.autoReconnect,
     sensitivity: sensitivity ?? this.sensitivity,
     gyroEnabled: gyroEnabled ?? this.gyroEnabled,
-    lastHost: lastHost ?? this.lastHost,
     hiddenModes: hiddenModes ?? this.hiddenModes,
   );
 
@@ -72,7 +65,6 @@ class AppSettings extends Equatable {
     autoReconnect,
     sensitivity,
     gyroEnabled,
-    lastHost,
     hiddenModes,
   ];
 }

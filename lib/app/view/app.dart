@@ -6,14 +6,19 @@ import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
+import 'package:air_remote/features/pairing/data/repositories/preferences_known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/domain/repositories/known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
+import 'package:air_remote/features/pairing/domain/usecases/load_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/save_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
@@ -52,6 +57,7 @@ class App extends StatelessWidget {
     this.motionRepository,
     this.hidChannel,
     this.settingsRepository,
+    this.knownDevicesRepository,
     super.key,
   });
 
@@ -67,6 +73,9 @@ class App extends StatelessWidget {
 
   /// Where the settings are kept; the platform's key-value store by default.
   final SettingsRepository? settingsRepository;
+
+  /// Where the start page's devices are kept.
+  final KnownDevicesRepository? knownDevicesRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -87,13 +96,21 @@ class App extends StatelessWidget {
     final motion =
         motionRepository ?? MotionRepositoryImpl(SensorsMotionDataSource());
     final settings = settingsRepository ?? PreferencesSettingsRepository();
+    final known = knownDevicesRepository ?? PreferencesKnownDevicesRepository();
 
     return MultiBlocProvider(
       providers: [
+        // Scans only while the scan page is open.
+        BlocProvider(
+          create: (_) => HostScanCubit(scanForHosts: ScanForHosts(pairing)),
+        ),
         BlocProvider(
           create: (_) {
-            final cubit = HostScanCubit(scanForHosts: ScanForHosts(pairing));
-            unawaited(cubit.startScan());
+            final cubit = KnownDevicesCubit(
+              loadKnownDevices: LoadKnownDevices(known),
+              saveKnownDevices: SaveKnownDevices(known),
+            );
+            unawaited(cubit.load());
             return cubit;
           },
         ),
@@ -142,8 +159,8 @@ class App extends StatelessWidget {
             listenWhen: (_, current) => current is ConnectionEstablished,
             listener: (context, state) {
               final host = (state as ConnectionEstablished).host;
-              final settings = context.read<SettingsCubit>()
-                ..rememberHost(host);
+              context.read<KnownDevicesCubit>().remember(host);
+              final settings = context.read<SettingsCubit>();
               // A TV starts on the remote, a computer on the mouse, as far
               // as those tabs are shown.
               context.read<RemoteModeCubit>().select(
@@ -153,20 +170,6 @@ class App extends StatelessWidget {
                       : RemoteMode.pointer,
                 ),
               );
-            },
-          ),
-          // Once the saved settings are in: reconnect to the last device.
-          BlocListener<SettingsCubit, SettingsState>(
-            listenWhen: (previous, current) =>
-                !previous.loaded && current.loaded,
-            listener: (context, state) {
-              final last = state.settings.lastHost;
-              final connection = context.read<ConnectionBloc>();
-              if (state.settings.autoReconnect &&
-                  last != null &&
-                  connection.state is ConnectionIdle) {
-                connection.add(ConnectionRequested(last));
-              }
             },
           ),
           // The mouse follows the mouse settings.
@@ -213,11 +216,66 @@ class App extends StatelessWidget {
               },
               localizationsDelegates: AppLocalizations.localizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
-              home: const HomeGate(),
+              home: const _StartupReconnect(child: HomeGate()),
             );
           },
         ),
       ),
+    );
+  }
+}
+
+/// Connects once to the device used last, when the app starts and both the
+/// settings and the devices are in, if the user wants that.
+class _StartupReconnect extends StatefulWidget {
+  const new({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_StartupReconnect> createState() => _StartupReconnectState();
+}
+
+class _StartupReconnectState extends State<_StartupReconnect> {
+  bool _done = false;
+
+  void _reconnect() {
+    final settings = context.read<SettingsCubit>().state;
+    final known = context.read<KnownDevicesCubit>().state;
+    if (_done || !settings.loaded || !known.loaded) return;
+    _done = true;
+    final last = known.last;
+    final connection = context.read<ConnectionBloc>();
+    if (settings.settings.autoReconnect &&
+        last != null &&
+        connection.state is ConnectionIdle) {
+      connection.add(ConnectionRequested(last.host));
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // Both may be in already.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reconnect();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (previous, current) => previous.loaded != current.loaded,
+          listener: (_, _) => _reconnect(),
+        ),
+        BlocListener<KnownDevicesCubit, KnownDevicesState>(
+          listenWhen: (previous, current) => previous.loaded != current.loaded,
+          listener: (_, _) => _reconnect(),
+        ),
+      ],
+      child: widget.child,
     );
   }
 }
