@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
@@ -24,9 +26,16 @@ import 'package:una/una.dart';
 /// release it springs to the chosen mode. The strip itself does not swipe,
 /// so drags on the mouse surface stay drags.
 class RemotePage extends StatefulWidget {
-  const new({required this.hostName, super.key});
+  const new({
+    required this.hostName,
+    this.link = HostLink.bluetooth,
+    super.key,
+  });
 
   final String hostName;
+
+  /// How the phone reaches the host; it decides which tabs make sense.
+  final HostLink link;
 
   @override
   State<RemotePage> createState() => _RemotePageState();
@@ -41,8 +50,10 @@ class _RemotePageState extends State<RemotePage> {
   double? _dragStart;
   bool _dragging = false;
 
-  List<RemoteMode> get _modes =>
-      context.read<SettingsCubit>().state.settings.visibleModes;
+  List<RemoteMode> get _modes => const ModesForLink()(
+    widget.link,
+    context.read<SettingsCubit>().state.settings.visibleModes,
+  );
 
   @override
   void dispose() {
@@ -98,8 +109,11 @@ class _RemotePageState extends State<RemotePage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final mode = context.watch<RemoteModeCubit>().state;
-    final modes = context.select<SettingsCubit, List<RemoteMode>>(
-      (cubit) => cubit.state.settings.visibleModes,
+    final modes = const ModesForLink()(
+      widget.link,
+      context.select<SettingsCubit, List<RemoteMode>>(
+        (cubit) => cubit.state.settings.visibleModes,
+      ),
     );
 
     UnaTab<RemoteMode> tab(RemoteMode value, IconData icon, String label) =>

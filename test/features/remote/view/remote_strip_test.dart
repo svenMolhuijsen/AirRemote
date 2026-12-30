@@ -1,3 +1,4 @@
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
@@ -138,5 +139,19 @@ void main() {
     await tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
     expect(find.byType(UnaTabBar<RemoteMode>), findsNothing);
     expect(find.byType(PointerPanel), findsOneWidget);
+  });
+
+  testWidgets('a Google TV over Wi-Fi shows only remote and keyboard', (
+    tester,
+  ) async {
+    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    await tester.pumpScreen(
+      mocks,
+      const RemotePage(hostName: 'TV', link: HostLink.wifi),
+    );
+    expect(modeTab(PhosphorIconsRegular.television), findsOneWidget);
+    expect(modeTab(PhosphorIconsRegular.keyboard), findsOneWidget);
+    expect(modeTab(PhosphorIconsRegular.gameController), findsNothing);
+    expect(modeTab(PhosphorIconsRegular.cursor), findsNothing);
   });
 }

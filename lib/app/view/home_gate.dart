@@ -36,7 +36,10 @@ class HomeGate extends StatelessWidget {
           ConnectionAwaitingCode(:final host) => EnterCodePage(
             hostName: host.name,
           ),
-          ConnectionEstablished(:final host) => RemotePage(hostName: host.name),
+          ConnectionEstablished(:final host) => RemotePage(
+            hostName: host.name,
+            link: host.link,
+          ),
         },
       ),
     );
