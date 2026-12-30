@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/ui/appear.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
@@ -26,7 +27,9 @@ class HomePage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = UnaTheme.of(context);
     final known = context.watch<KnownDevicesCubit>().state;
-    final failed = context.watch<ConnectionBloc>().state is ConnectionFailed;
+    final connection = context.watch<ConnectionBloc>().state;
+    final failed = connection is ConnectionFailed;
+    final needsHelp = connection is ConnectionFailed && connection.needsHelp;
 
     void findDevices() => Navigator.of(context).push(ScanPage.route());
 
@@ -47,11 +50,39 @@ class HomePage extends StatelessWidget {
           gap: GapSize.md,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (failed)
-              Text(
-                l10n.connectionFailed,
-                style: theme.textTheme.small.copyWith(
-                  color: theme.colorScheme.destructive,
+            if (connection is ConnectionLost)
+              Appear(
+                child: UnaAlert(
+                  variant: UnaAlertVariant.warning,
+                  title: Text(l10n.connectionLostTitle(connection.host.name)),
+                  description: Text(l10n.connectionLostBody),
+                ),
+              )
+            else if (needsHelp)
+              Appear(
+                child: UnaAlert(
+                  variant: UnaAlertVariant.warning,
+                  title: Text(l10n.bluetoothHelpTitle),
+                  description: Text(l10n.bluetoothHelpBody),
+                  bottom: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: UnaButton.outline(
+                      leading: const Icon(PhosphorIconsRegular.bluetooth),
+                      onPressed: () => context.read<ConnectionBloc>().add(
+                        const BluetoothSettingsRequested(),
+                      ),
+                      child: Text(l10n.openBluetoothSettings),
+                    ),
+                  ),
+                ),
+              )
+            else if (failed)
+              Appear(
+                child: Text(
+                  l10n.connectionFailed,
+                  style: theme.textTheme.small.copyWith(
+                    color: theme.colorScheme.destructive,
+                  ),
                 ),
               ),
             Text(l10n.knownDevices, style: theme.textTheme.large),
@@ -66,9 +97,21 @@ class HomePage extends StatelessWidget {
                 crossAxisSpacing: 12,
                 childAspectRatio: 1.2,
                 children: [
-                  for (final device in known.devices)
-                    _DeviceTile(device: device, last: device == known.last),
-                  _AddTile(onTap: findDevices),
+                  // The tiles arrive one after another.
+                  for (final (i, device) in known.devices.indexed)
+                    Appear(
+                      key: ValueKey(device.host.address),
+                      index: i,
+                      child: _DeviceTile(
+                        device: device,
+                        last: device == known.last,
+                      ),
+                    ),
+                  Appear(
+                    key: const ValueKey('add'),
+                    index: known.devices.length,
+                    child: _AddTile(onTap: findDevices),
+                  ),
                 ],
               ),
               Text(
@@ -144,6 +187,7 @@ class _DeviceTile extends StatelessWidget {
     final kind = switch (device.host.kind) {
       HostKind.computer => l10n.kindComputer,
       HostKind.tv => l10n.kindTv,
+      HostKind.phone => l10n.kindPhone,
     };
 
     return GestureDetector(
