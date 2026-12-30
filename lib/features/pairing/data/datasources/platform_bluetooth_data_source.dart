@@ -23,9 +23,13 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
     );
   }
 
+  /// Registers as a keyboard and mouse first, as [scan] does: a tile on the
+  /// start page connects without the find page ever having been opened.
   @override
-  Future<String?> requestPairing(String address) =>
-      _channel.requestPairing(address);
+  Future<String?> requestPairing(String address) async {
+    await _channel.prepare();
+    return await _channel.requestPairing(address);
+  }
 
   @override
   Future<void> confirmPairing() => _channel.confirmPairing();
