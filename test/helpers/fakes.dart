@@ -9,6 +9,7 @@ class MockPairingRepository extends Mock implements PairingRepository {
   /// Nothing connects by itself unless a test says so.
   new() {
     when(incomingConnections).thenAnswer((_) => const Stream.empty());
+    when(droppedConnections).thenAnswer((_) => const Stream.empty());
   }
 }
 
@@ -22,5 +23,6 @@ class MockHidChannel extends Mock implements HidChannel {
   /// Nothing connects by itself unless a test says so.
   new() {
     when(incoming).thenAnswer((_) => const Stream.empty());
+    when(dropped).thenAnswer((_) => const Stream.empty());
   }
 }

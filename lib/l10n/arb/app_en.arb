@@ -295,5 +295,18 @@
     },
     "@visibleRefused": {
         "description": "visibleRefused"
+    },
+    "connectionLostTitle": "{name} closed the connection",
+    "connectionLostBody": "Some TVs only accept a keyboard or mouse they find themselves. Make this phone visible on the find page, then add it from the TV's Bluetooth menu.",
+    "@connectionLostTitle": {
+        "description": "The host ended the connection",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "@connectionLostBody": {
+        "description": "connectionLostBody"
     }
 }

@@ -6,14 +6,18 @@ class HidChannel {
     MethodChannel? methods,
     EventChannel? scanEvents,
     EventChannel? incomingEvents,
+    EventChannel? droppedEvents,
   }) : _methods = methods ?? const MethodChannel('airremote/hid'),
        _scanEvents = scanEvents ?? const EventChannel('airremote/hid/scan'),
        _incomingEvents =
-           incomingEvents ?? const EventChannel('airremote/hid/incoming');
+           incomingEvents ?? const EventChannel('airremote/hid/incoming'),
+       _droppedEvents =
+           droppedEvents ?? const EventChannel('airremote/hid/dropped');
 
   final MethodChannel _methods;
   final EventChannel _scanEvents;
   final EventChannel _incomingEvents;
+  final EventChannel _droppedEvents;
 
   /// Asks for Bluetooth permissions and registers the phone as a HID device.
   Future<void> prepare() => _methods.invokeMethod<void>('prepare');
@@ -54,6 +58,10 @@ class HidChannel {
       _incomingEvents.receiveBroadcastStream().map(
         (event) => Map<String, Object>.from(event! as Map<Object?, Object?>),
       );
+
+  /// Addresses of hosts that closed a working connection themselves.
+  Stream<String> dropped() =>
+      _droppedEvents.receiveBroadcastStream().map((event) => event! as String);
 
   /// Returns false when no laptop is connected.
   Future<bool> sendReport(int id, Uint8List data) async =>
