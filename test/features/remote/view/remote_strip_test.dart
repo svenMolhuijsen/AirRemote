@@ -1,5 +1,5 @@
 import 'package:air_remote/core/connection/host_link.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';

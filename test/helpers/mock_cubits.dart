@@ -1,3 +1,4 @@
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
@@ -5,7 +6,6 @@ import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';

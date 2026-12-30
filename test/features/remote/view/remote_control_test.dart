@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:air_remote/core/connection/host_link.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';

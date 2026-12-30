@@ -1,4 +1,4 @@
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:flutter_test/flutter_test.dart';

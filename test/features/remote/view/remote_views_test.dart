@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';

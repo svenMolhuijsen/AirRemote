@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/haptics/crisp.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';

@@ -1,5 +1,5 @@
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 

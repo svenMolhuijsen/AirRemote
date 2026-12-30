@@ -1,6 +1,6 @@
 import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:flutter/services.dart';
