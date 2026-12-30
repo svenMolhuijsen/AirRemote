@@ -13,13 +13,16 @@ import 'package:air_remote/features/pairing/domain/repositories/pairing_reposito
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/load_known_devices.dart';
+import 'package:air_remote/features/pairing/domain/usecases/make_phone_visible.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/save_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_incoming_connections.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
@@ -120,7 +123,12 @@ class App extends StatelessWidget {
             confirmPairing: ConfirmPairing(pairing),
             disconnectFromHost: DisconnectFromHost(pairing),
             openBluetoothSettings: OpenBluetoothSettings(pairing),
-          ),
+            watchIncomingConnections: WatchIncomingConnections(pairing),
+          )..add(const IncomingConnectionsWatched()),
+        ),
+        BlocProvider(
+          create: (_) =>
+              VisibilityCubit(makePhoneVisible: MakePhoneVisible(pairing)),
         ),
         BlocProvider(
           create: (_) {

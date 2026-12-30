@@ -7,6 +7,7 @@ void main() {
 
   const methods = MethodChannel('airremote/hid');
   const scanName = 'airremote/hid/scan';
+  const incomingName = 'airremote/hid/incoming';
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final calls = <MethodCall>[];
@@ -18,6 +19,7 @@ void main() {
       return switch (call.method) {
         'requestPairing' => '000123',
         'sendReport' => true,
+        'makeVisible' => 'A55 van Sven',
         _ => null,
       };
     });
@@ -26,7 +28,8 @@ void main() {
   tearDown(() {
     messenger
       ..setMockMethodCallHandler(methods, null)
-      ..setMockStreamHandler(const EventChannel(scanName), null);
+      ..setMockStreamHandler(const EventChannel(scanName), null)
+      ..setMockStreamHandler(const EventChannel(incomingName), null);
   });
 
   test('forwards method calls with their arguments', () async {
@@ -70,5 +73,22 @@ void main() {
         {'address': 'AA', 'name': 'Laptop'},
       ]),
     );
+  });
+
+  test('makeVisible returns the phone name, or empty for nothing', () async {
+    expect(await HidChannel().makeVisible(), 'A55 van Sven');
+    messenger.setMockMethodCallHandler(methods, (_) async => null);
+    expect(await HidChannel().makeVisible(), '');
+  });
+
+  test('incoming decodes hosts that connect by themselves', () {
+    messenger.setMockStreamHandler(
+      const EventChannel(incomingName),
+      MockStreamHandler.inline(
+        onListen: (_, events) =>
+            events.success({'address': 'AA', 'name': 'Mac'}),
+      ),
+    );
+    expect(HidChannel().incoming(), emits({'address': 'AA', 'name': 'Mac'}));
   });
 }

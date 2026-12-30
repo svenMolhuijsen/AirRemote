@@ -64,4 +64,20 @@ void main() {
     expect(dataSource.requestPairing('AA'), throwsA(isA<Exception>()));
     verifyNever(() => channel.requestPairing(any()));
   });
+
+  test('registers, then makes the phone visible', () async {
+    when(channel.makeVisible).thenAnswer((_) async => 'A55');
+    expect(await dataSource.makeVisible(), 'A55');
+    verifyInOrder([channel.prepare, channel.makeVisible]);
+  });
+
+  test('maps hosts that connect by themselves', () {
+    when(channel.incoming).thenAnswer(
+      (_) => Stream.value({'address': 'EE', 'name': 'Mac', 'kind': 'computer'}),
+    );
+    expect(
+      dataSource.incomingConnections(),
+      emits(const HostDevice(address: 'EE', name: 'Mac')),
+    );
+  });
 }

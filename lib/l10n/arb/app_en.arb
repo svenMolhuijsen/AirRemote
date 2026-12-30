@@ -271,5 +271,29 @@
     "remoteChannel": "CH",
     "@remoteChannel": {
         "description": "Short label on the channel up/down rocker"
+    },
+    "findMe": "Let a laptop find this phone",
+    "visibleAs": "Visible as {name} · {time}",
+    "visibleHint": "Pick it in the Bluetooth list on your laptop or TV.",
+    "visibleRefused": "The phone may not be visible now. Try again.",
+    "@findMe": {
+        "description": "findMe"
+    },
+    "@visibleAs": {
+        "description": "Countdown while the phone is discoverable",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "@visibleHint": {
+        "description": "visibleHint"
+    },
+    "@visibleRefused": {
+        "description": "visibleRefused"
     }
 }

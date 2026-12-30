@@ -2,6 +2,7 @@ import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_incoming_connections.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +24,7 @@ void main() {
     confirmPairing: ConfirmPairing(repository),
     disconnectFromHost: DisconnectFromHost(repository),
     openBluetoothSettings: OpenBluetoothSettings(repository),
+    watchIncomingConnections: WatchIncomingConnections(repository),
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
@@ -197,4 +199,14 @@ void main() {
       verify: (_) => verify(() => repository.openBluetoothSettings()).called(1),
     );
   });
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'a host that connects by itself is a connection',
+    setUp: () =>
+        when(() => repository.incomingConnections())
+            .thenAnswer((_) => Stream.value(testHost)),
+    build: build,
+    act: (bloc) => bloc.add(const IncomingConnectionsWatched()),
+    expect: () => [const ConnectionEstablished(testHost)],
+  );
 }

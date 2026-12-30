@@ -37,6 +37,10 @@ class HidController(
 
     companion object {
         const val PERMISSION_REQUEST = 4201
+        const val VISIBLE_REQUEST = 4202
+
+        /** How long the phone stays visible to laptops looking for it. */
+        const val VISIBLE_SECONDS = 120
         private const val CONNECT_TIMEOUT_MS = 15_000L
     }
 
@@ -55,6 +59,10 @@ class HidController(
     private var pendingPairing: MethodChannel.Result? = null
     private var pendingBond: MethodChannel.Result? = null
     private var pendingConnect: MethodChannel.Result? = null
+    private var pendingVisible: MethodChannel.Result? = null
+
+    /** Hosts that connected by themselves, for example a laptop pairing. */
+    private var incomingSink: EventChannel.EventSink? = null
 
     private var scanSink: EventChannel.EventSink? = null
     private val found = linkedMapOf<String, BluetoothDevice>()
@@ -71,6 +79,17 @@ class HidController(
     init {
         MethodChannel(messenger, "airremote/hid").setMethodCallHandler(this)
         EventChannel(messenger, "airremote/hid/scan").setStreamHandler(this)
+        EventChannel(messenger, "airremote/hid/incoming").setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    incomingSink = events
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    incomingSink = null
+                }
+            },
+        )
     }
 
     // ---------------------------------------------------------------- methods
@@ -82,6 +101,7 @@ class HidController(
             "confirmPairing" -> confirmPairing(result)
             "disconnect" -> disconnect(result)
             "openBluetoothSettings" -> openBluetoothSettings(result)
+            "makeVisible" -> makeVisible(result)
             "sendReport" -> sendReport(
                 call.argument<Int>("id")!!,
                 call.argument<ByteArray>("data")!!,
@@ -100,9 +120,37 @@ class HidController(
         result.success(null)
     }
 
+    /**
+     * Asks Android to make the phone visible for [VISIBLE_SECONDS], in a
+     * small dialog over the app. Answers with the phone's Bluetooth name,
+     * or an error when the user says no.
+     */
+    private fun makeVisible(result: MethodChannel.Result) {
+        pendingVisible?.error("visible", "Replaced by a newer request", null)
+        pendingVisible = result
+        val intent = Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+            .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, VISIBLE_SECONDS)
+        activity.startActivityForResult(intent, VISIBLE_REQUEST)
+    }
+
+    /** The answer to [makeVisible]: the seconds granted, or cancelled. */
+    fun onVisibleResult(resultCode: Int) {
+        val result = pendingVisible ?: return
+        pendingVisible = null
+        if (resultCode == Activity.RESULT_CANCELED) {
+            result.error("visible", "Not allowed to be visible", null)
+        } else {
+            result.success(adapter?.name ?: "")
+        }
+    }
+
     private fun requiredPermissions(): List<String> =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
+            listOf(
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_SCAN,
+                Manifest.permission.BLUETOOTH_ADVERTISE,
+            )
         } else {
             listOf(Manifest.permission.ACCESS_FINE_LOCATION)
         }
@@ -183,8 +231,15 @@ class HidController(
                     BluetoothProfile.STATE_CONNECTED -> {
                         host = device
                         connected = true
-                        pendingConnect?.success(null)
+                        val asked = pendingConnect
                         pendingConnect = null
+                        if (asked != null) {
+                            asked.success(null)
+                        } else {
+                            // Nobody asked: the laptop or TV connected by
+                            // itself, after finding the phone.
+                            incomingSink?.success(device.toMap())
+                        }
                     }
                     BluetoothProfile.STATE_DISCONNECTED -> {
                         if (device == host) connected = false
@@ -341,17 +396,17 @@ class HidController(
     }
 
     private fun emitScan() {
-        scanSink?.success(
-            found.values.map {
-                mapOf(
-                    "address" to it.address,
-                    "name" to (it.name ?: it.address),
-                    "kind" to it.hostKind(),
-                    "paired" to (it.bondState == BluetoothDevice.BOND_BONDED),
-                )
-            },
-        )
+        scanSink?.success(found.values.map { it.toMap() })
     }
+
+    private fun BluetoothDevice.toMap() = mapOf(
+        "address" to address,
+        "name" to (name ?: address),
+        // A host that found the phone itself may say it is something else;
+        // it connected as a host, so treat it as a computer then.
+        "kind" to (hostKind() ?: "computer"),
+        "paired" to (bondState == BluetoothDevice.BOND_BONDED),
+    )
 
     fun dispose() {
         onCancel(null)

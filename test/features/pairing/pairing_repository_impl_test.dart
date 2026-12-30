@@ -39,4 +39,12 @@ void main() {
     await repository.openBluetoothSettings();
     verify(() => dataSource.openBluetoothSettings()).called(1);
   });
+
+  test('visibility and incoming hosts come from the data source', () async {
+    when(() => dataSource.makeVisible()).thenAnswer((_) async => 'Phone');
+    when(() => dataSource.incomingConnections())
+        .thenAnswer((_) => Stream.value(testHost));
+    expect(await repository.makePhoneVisible(), 'Phone');
+    expect(repository.incomingConnections(), emits(testHost));
+  });
 }
