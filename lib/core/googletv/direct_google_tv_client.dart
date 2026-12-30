@@ -99,6 +99,13 @@ class _Session implements GoogleTvSession {
   final TvRemote _remote;
 
   @override
+  GoogleTvInfo get info => GoogleTvInfo(
+    vendor: _remote.device.vendor,
+    model: _remote.device.model,
+    app: _remote.state.app,
+  );
+
+  @override
   void press(int code) => _remote.sendKeyCode(code);
 
   @override
