@@ -2,8 +2,12 @@ import 'package:air_remote/app/view/app_view.dart';
 import 'package:air_remote/app/view/app_wiring.dart';
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/flavor.dart';
+import 'package:air_remote/core/googletv/direct_google_tv_client.dart';
+import 'package:air_remote/core/googletv/google_tv_link.dart';
+import 'package:air_remote/core/googletv/google_tv_store.dart';
 import 'package:air_remote/core/hid/hid_channel.dart';
 import 'package:air_remote/features/pairing/data/datasources/fake_bluetooth_data_source.dart';
+import 'package:air_remote/features/pairing/data/datasources/google_tv_data_source.dart';
 import 'package:air_remote/features/pairing/data/datasources/platform_bluetooth_data_source.dart';
 import 'package:air_remote/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:air_remote/features/pairing/data/repositories/preferences_known_devices_repository.dart';
@@ -11,6 +15,7 @@ import 'package:air_remote/features/pairing/domain/repositories/known_devices_re
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/presentation/pairing_providers.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
+import 'package:air_remote/features/remote/data/datasources/google_tv_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/routing_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
@@ -39,6 +44,7 @@ class App extends StatelessWidget {
     this.hidChannel,
     this.settingsRepository,
     this.knownDevicesRepository,
+    this.googleTv,
     super.key,
   });
 
@@ -58,10 +64,21 @@ class App extends StatelessWidget {
   /// Where the start page's devices are kept.
   final KnownDevicesRepository? knownDevicesRepository;
 
+  /// The Wi-Fi link to Google TVs; off in the development flavor.
+  final GoogleTvLink? googleTv;
+
   @override
   Widget build(BuildContext context) {
     final fake = config.useFakeBluetooth;
     final channel = hidChannel ?? HidChannel();
+    final tv =
+        googleTv ??
+        (fake
+            ? null
+            : GoogleTvLink(
+                client: const DirectGoogleTvClient(),
+                store: SecureGoogleTvStore(),
+              ));
 
     return MultiRepositoryProvider(
       providers: [
@@ -75,6 +92,7 @@ class App extends StatelessWidget {
                     ? FakeBluetoothDataSource()
                     : PlatformBluetoothDataSource(channel),
                 active: context.read<ActiveLink>(),
+                wifi: tv == null ? null : GoogleTvDataSource(tv),
               ),
         ),
         RepositoryProvider<KnownDevicesRepository>(
@@ -88,6 +106,7 @@ class App extends StatelessWidget {
                 RoutingHidTransport(
                   fake ? FakeHidTransport() : PlatformHidTransport(channel),
                   active: context.read<ActiveLink>(),
+                  wifi: tv == null ? null : GoogleTvTransport(tv),
                 ),
               ),
         ),
