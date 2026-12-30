@@ -90,4 +90,9 @@ void main() {
     await transport.pressKey(SpecialKey.tab, {KeyModifier.alt});
     expect(sent.first.$2.sublist(0, 3), [0x04, 0, 0x2B]);
   });
+
+  test('a Bluetooth host has no apps: links send nothing', () async {
+    await transport.openLink('https://www.youtube.com');
+    verifyNever(() => channel.sendReport(any(), any()));
+  });
 }

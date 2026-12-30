@@ -14,8 +14,8 @@ class KnownDevice extends Equatable {
   /// The name the user gave it, if any.
   final String? label;
 
-  /// [label] when there is one, else the name the device reports.
-  String get name => label ?? host.name;
+  /// [label] when there is one, else the clearest name the device gives.
+  String get name => label ?? host.title;
 
   @override
   List<Object?> get props => [host, lastUsed, label];

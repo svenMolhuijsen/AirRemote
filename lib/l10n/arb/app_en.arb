@@ -216,9 +216,9 @@
     "@homeHint": {
         "description": "homeHint"
     },
-    "findDevices": "Find devices nearby",
-    "@findDevices": {
-        "description": "findDevices"
+    "madeInEurope": "Made with ❤️ in Europe 🇪🇺",
+    "@madeInEurope": {
+        "description": "madeInEurope"
     },
     "addDevice": "Add",
     "@addDevice": {
@@ -328,5 +328,33 @@
     "shapeSoft": "Soft and round",
     "@shapeSoft": {
         "description": "shapeSoft"
+    },
+    "enterCodeTitle": "Enter the code",
+    "enterCodeInstruction": "Type the code that your TV shows now.",
+    "linkWifi": "Wi-Fi",
+    "@enterCodeTitle": {
+        "description": "enterCodeTitle"
+    },
+    "@enterCodeInstruction": {
+        "description": "enterCodeInstruction"
+    },
+    "@linkWifi": {
+        "description": "linkWifi"
+    },
+    "tvAppsTitle": "Apps",
+    "@tvAppsTitle": {
+        "description": "tvAppsTitle"
+    },
+    "voiceHold": "Hold to talk to the TV",
+    "voiceDenied": "Microphone not allowed",
+    "voiceUnavailable": "No voice search on this TV",
+    "@voiceHold": {
+        "description": "voiceHold"
+    },
+    "@voiceDenied": {
+        "description": "voiceDenied"
+    },
+    "@voiceUnavailable": {
+        "description": "voiceUnavailable"
     }
 }

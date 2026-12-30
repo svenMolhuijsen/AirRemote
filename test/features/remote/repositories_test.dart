@@ -7,6 +7,7 @@ import 'package:air_remote/features/remote/domain/entities/gyro_sample.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -38,6 +39,7 @@ void main() {
     when(() => transport.typeText(any())).thenAnswer((_) async {});
     when(() => transport.pressMedia(any())).thenAnswer((_) async {});
     when(() => transport.pressKey(any(), any())).thenAnswer((_) async {});
+    when(() => transport.openLink(any())).thenAnswer((_) async {});
 
     final repository = RemoteInputRepositoryImpl(transport);
     await repository.movePointer(1, 2);
@@ -58,6 +60,8 @@ void main() {
     verify(() => transport.moveStick(GamepadStick.right, 0.1, 0.2)).called(1);
     verify(() => transport.typeText('x')).called(1);
     verify(() => transport.pressMedia(MediaKey.mute)).called(1);
+    await repository.openApp(TvApp.youtube);
+    verify(() => transport.openLink('https://www.youtube.com')).called(1);
     verify(() => transport.pressKey(SpecialKey.tab, {KeyModifier.alt}))
         .called(1);
   });

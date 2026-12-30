@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
+import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
@@ -28,7 +30,10 @@ class AppWiring extends StatelessWidget {
             context.read<KnownDevicesCubit>().remember(host);
             context.read<RemoteModeCubit>().startFor(
               host.kind,
-              context.read<SettingsCubit>().state.settings.visibleModes,
+              const ModesForLink()(
+                host.link,
+                context.read<SettingsCubit>().state.settings.visibleModes,
+              ),
             );
           },
         ),
@@ -47,9 +52,15 @@ class AppWiring extends StatelessWidget {
         BlocListener<SettingsCubit, SettingsState>(
           listenWhen: (previous, current) =>
               previous.settings.hiddenModes != current.settings.hiddenModes,
-          listener: (context, state) => context
-              .read<RemoteModeCubit>()
-              .keepVisible(state.settings.visibleModes),
+          listener: (context, state) {
+            final connection = context.read<ConnectionBloc>().state;
+            final link = connection is ConnectionEstablished
+                ? connection.host.link
+                : HostLink.bluetooth;
+            context.read<RemoteModeCubit>().keepVisible(
+              const ModesForLink()(link, state.settings.visibleModes),
+            );
+          },
         ),
       ],
       child: child,
