@@ -203,5 +203,21 @@
     "remoteHome": "Home",
     "@remoteHome": {
         "description": "remoteHome"
+    },
+    "seekHoldNext": "Hold for 3 seconds for the next one",
+    "@seekHoldNext": {
+        "description": "seekHoldNext"
+    },
+    "seekHoldPrevious": "Hold for 3 seconds for the previous one",
+    "@seekHoldPrevious": {
+        "description": "seekHoldPrevious"
+    },
+    "seekNext": "Next",
+    "@seekNext": {
+        "description": "seekNext"
+    },
+    "seekPrevious": "Previous",
+    "@seekPrevious": {
+        "description": "seekPrevious"
     }
 }

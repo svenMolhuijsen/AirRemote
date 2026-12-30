@@ -32,6 +32,7 @@ import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dar
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
@@ -130,6 +131,9 @@ class App extends StatelessWidget {
         ),
         BlocProvider(
           create: (_) => MediaCubit(sendMediaInput: SendMediaInput(input)),
+        ),
+        BlocProvider(
+          create: (_) => SeekCubit(sendMediaInput: SendMediaInput(input)),
         ),
       ],
       child: MultiBlocListener(

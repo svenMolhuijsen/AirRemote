@@ -50,5 +50,9 @@
     "gyroDescription": "Mueve el cursor inclinando el teléfono.",
     "gyroPause": "Pausar air mouse",
     "pointerHintNoGyro": "Arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar.",
-    "remoteHome": "Inicio"
+    "remoteHome": "Inicio",
+    "seekHoldNext": "Mantén 3 segundos para el siguiente",
+    "seekHoldPrevious": "Mantén 3 segundos para el anterior",
+    "seekNext": "Siguiente",
+    "seekPrevious": "Anterior"
 }

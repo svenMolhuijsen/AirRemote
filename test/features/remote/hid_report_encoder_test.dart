@@ -104,6 +104,8 @@ void main() {
         0xEA, // volume down
         0xE2, // mute
         0x223, // home
+        0xB3, // fast forward
+        0xB4, // rewind
       ]);
     });
   });

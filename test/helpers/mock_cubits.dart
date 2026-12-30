@@ -9,6 +9,7 @@ import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dar
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -40,6 +41,8 @@ class MockKeyboardCubit extends MockCubit<Set<KeyModifier>>
 
 class MockMediaCubit extends MockCubit<MediaKey?> implements MediaCubit;
 
+class MockSeekCubit extends MockCubit<SeekState> implements SeekCubit;
+
 /// Every app-level cubit as a mock with a neutral state.
 class Mocks {
   new() {
@@ -51,6 +54,7 @@ class Mocks {
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});
     when(() => media.state).thenReturn(null);
+    when(() => seek.state).thenReturn(const SeekState());
     when(pointer.show).thenAnswer((_) async {});
     when(pointer.hide).thenAnswer((_) async {});
     when(() => pointer.setGyroPaused(paused: any(named: 'paused')))
@@ -67,6 +71,7 @@ class Mocks {
   final gamepad = MockGamepadCubit();
   final keyboard = MockKeyboardCubit();
   final media = MockMediaCubit();
+  final seek = MockSeekCubit();
 
   Widget wrap(Widget child) => MultiBlocProvider(
     providers: [
@@ -78,6 +83,7 @@ class Mocks {
       BlocProvider<GamepadCubit>.value(value: gamepad),
       BlocProvider<KeyboardCubit>.value(value: keyboard),
       BlocProvider<MediaCubit>.value(value: media),
+      BlocProvider<SeekCubit>.value(value: seek),
     ],
     child: child,
   );

@@ -1,6 +1,7 @@
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -14,6 +15,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(SpecialKey.enter);
     registerFallbackValue(MediaKey.mute);
+    registerFallbackValue(SeekDirection.forward);
   });
 
   setUp(() => mocks = Mocks());
@@ -47,8 +49,6 @@ void main() {
     await pumpRemote(tester);
     final keys = {
       PhosphorIconsFill.playPause: MediaKey.playPause,
-      PhosphorIconsFill.skipForward: MediaKey.next,
-      PhosphorIconsFill.skipBack: MediaKey.previous,
       PhosphorIconsBold.speakerSlash: MediaKey.mute,
       PhosphorIconsBold.house: MediaKey.home,
     };
@@ -84,5 +84,22 @@ void main() {
     await down.cancel();
     verify(mocks.media.release).called(1);
     verifyNever(() => mocks.media.press(any<MediaKey>()));
+  });
+
+  testWidgets('the seek keys spool while held', (tester) async {
+    await pumpRemote(tester);
+    final forward = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsFill.fastForward)),
+    );
+    verify(() => mocks.seek.start(SeekDirection.forward)).called(1);
+    await forward.up();
+    verify(mocks.seek.end).called(1);
+
+    final back = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsFill.rewind)),
+    );
+    verify(() => mocks.seek.start(SeekDirection.back)).called(1);
+    await back.cancel();
+    verify(mocks.seek.end).called(1);
   });
 }

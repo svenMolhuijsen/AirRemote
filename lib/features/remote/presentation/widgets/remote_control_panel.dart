@@ -2,13 +2,16 @@ import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/widgets/seek_banner.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
 /// A TV-style remote, held upright: Back, Home and Mute on top, a round D-pad
-/// with OK in the middle, the volume rocker and the media keys below.
+/// with OK in the middle, the volume rocker and the media keys below. The
+/// seek keys spool; held for three seconds they skip a track.
 ///
 /// The D-pad sends the arrow keys, OK is Enter and Back is Escape, which
 /// work in video players, slides and menus. The media keys are HID
@@ -96,6 +99,16 @@ class RemoteControlPanel extends StatelessWidget {
       child: Icon(icon, size: size * .4),
     );
 
+    // A press spools; held for three seconds it skips a track.
+    final seek = context.read<SeekCubit>();
+    Widget seekKey(IconData icon, SeekDirection direction) => RemoteButton(
+      size: 64,
+      semanticLabel: direction.name,
+      onHoldStart: () => seek.start(direction),
+      onHoldEnd: seek.end,
+      child: Icon(icon, size: 26),
+    );
+
     // Volume repeats while held, like a real remote.
     Widget volumeKey(IconData icon, MediaKey key) => RemoteButton(
       size: 64,
@@ -175,8 +188,11 @@ class RemoteControlPanel extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 16,
                     children: [
-                      mediaKey(PhosphorIconsFill.skipBack, MediaKey.previous),
-                      mediaKey(PhosphorIconsFill.skipForward, MediaKey.next),
+                      seekKey(PhosphorIconsFill.rewind, SeekDirection.back),
+                      seekKey(
+                        PhosphorIconsFill.fastForward,
+                        SeekDirection.forward,
+                      ),
                     ],
                   ),
                 ],
@@ -187,7 +203,12 @@ class RemoteControlPanel extends StatelessWidget {
       ],
     );
 
-    return Center(child: FittedBox(child: remote));
+    return Stack(
+      children: [
+        Center(child: FittedBox(child: remote)),
+        const Positioned(top: 0, left: 0, right: 0, child: SeekBanner()),
+      ],
+    );
   }
 }
 

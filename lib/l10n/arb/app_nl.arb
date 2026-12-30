@@ -50,5 +50,9 @@
     "gyroDescription": "Beweeg de cursor door de telefoon te kantelen.",
     "gyroPause": "Air mouse pauzeren",
     "pointerHintNoGyro": "Sleep om te bewegen. Tik om te klikken, houd vast om te selecteren, scroll met twee vingers.",
-    "remoteHome": "Home"
+    "remoteHome": "Home",
+    "seekHoldNext": "Houd 3 seconden vast voor volgende",
+    "seekHoldPrevious": "Houd 3 seconden vast voor vorige",
+    "seekNext": "Volgende",
+    "seekPrevious": "Vorige"
 }
