@@ -168,6 +168,18 @@ void main() {
           .called(1);
     });
 
+    testWidgets('says when a host closed the connection', (tester) async {
+      when(() => mocks.known.state)
+          .thenReturn(const KnownDevicesState(loaded: true));
+      when(() => mocks.connection.state)
+          .thenReturn(const ConnectionLost(testHost));
+      await tester.pumpScreen(mocks, const HomePage());
+      expect(
+        find.text('${testHost.name} closed the connection'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('after failures in a row it offers the Bluetooth settings', (
       tester,
     ) async {

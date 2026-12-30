@@ -71,5 +71,7 @@
     "findMe": "Deja que un portátil encuentre este teléfono",
     "visibleAs": "Visible como {name} · {time}",
     "visibleHint": "Elígelo en la lista Bluetooth de tu portátil o TV.",
-    "visibleRefused": "El teléfono no puede ser visible ahora. Inténtalo de nuevo."
+    "visibleRefused": "El teléfono no puede ser visible ahora. Inténtalo de nuevo.",
+    "connectionLostTitle": "{name} cerró la conexión",
+    "connectionLostBody": "Algunos televisores solo aceptan un teclado o ratón que encuentran ellos mismos. Haz visible este teléfono en la página de búsqueda y añádelo desde el menú Bluetooth del televisor."
 }

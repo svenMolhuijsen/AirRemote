@@ -49,4 +49,7 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
 
   @override
   Stream<HostDevice> incomingConnections() => _channel.incoming().map(_host);
+
+  @override
+  Stream<String> droppedConnections() => _channel.dropped();
 }

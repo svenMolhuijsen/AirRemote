@@ -64,6 +64,9 @@ class HidController(
     /** Hosts that connected by themselves, for example a laptop pairing. */
     private var incomingSink: EventChannel.EventSink? = null
 
+    /** Addresses of hosts that ended a working connection themselves. */
+    private var droppedSink: EventChannel.EventSink? = null
+
     private var scanSink: EventChannel.EventSink? = null
     private val found = linkedMapOf<String, BluetoothDevice>()
     private var pairingReceiverRegistered = false
@@ -79,6 +82,17 @@ class HidController(
     init {
         MethodChannel(messenger, "airremote/hid").setMethodCallHandler(this)
         EventChannel(messenger, "airremote/hid/scan").setStreamHandler(this)
+        EventChannel(messenger, "airremote/hid/dropped").setStreamHandler(
+            object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
+                    droppedSink = events
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    droppedSink = null
+                }
+            },
+        )
         EventChannel(messenger, "airremote/hid/incoming").setStreamHandler(
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
@@ -242,6 +256,11 @@ class HidController(
                         }
                     }
                     BluetoothProfile.STATE_DISCONNECTED -> {
+                        // A working connection the app did not end: the host
+                        // closed it (disconnect() clears `connected` first).
+                        if (device == host && connected) {
+                            droppedSink?.success(device.address)
+                        }
                         if (device == host) connected = false
                         pendingConnect?.error("connect", "The laptop refused the connection", null)
                         pendingConnect = null

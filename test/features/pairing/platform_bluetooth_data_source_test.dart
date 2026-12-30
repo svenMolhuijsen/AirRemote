@@ -80,4 +80,9 @@ void main() {
       emits(const HostDevice(address: 'EE', name: 'Mac')),
     );
   });
+
+  test('passes on hosts that hung up', () {
+    when(channel.dropped).thenAnswer((_) => Stream.value('EE'));
+    expect(dataSource.droppedConnections(), emits('EE'));
+  });
 }
