@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
+import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';
+import 'package:air_remote/features/remote/presentation/widgets/finger_trail.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
@@ -23,13 +24,6 @@ import 'package:una/una.dart';
 class PointerPanel extends StatefulWidget {
   const new({super.key});
 
-  /// Finger travel, in logical pixels, that still counts as a tap. Movement
-  /// inside it is held back, so a click lands where the pointer was.
-  static const clickSlop = 8.0;
-
-  /// How long a still finger rests before a selection starts.
-  static const Duration holdDelay = kLongPressTimeout;
-
   @override
   State<PointerPanel> createState() => _PointerPanelState();
 }
@@ -37,109 +31,40 @@ class PointerPanel extends StatefulWidget {
 class _PointerPanelState extends State<PointerPanel> {
   late final PointerCubit _cubit;
 
-  final Map<int, Offset> _fingers = {};
-  Offset _heldBack = Offset.zero;
-  double _travel = 0;
-  double _scrollTravel = 0;
-  bool _moved = false;
-  bool _multiTouch = false;
-  bool _selecting = false;
+  late final PointerGestures _gestures;
   bool _keyboardOpen = false;
-  Timer? _hold;
 
   @override
   void initState() {
     super.initState();
     _cubit = context.read<PointerCubit>();
+    _gestures = PointerGestures(
+      onDrag: (delta) => _cubit.dragBy(delta.dx, delta.dy),
+      onScroll: (delta) => _cubit.scrollBy(delta.dx, delta.dy),
+      onClick: () {
+        Haptics.impact(context);
+        _cubit.click(PointerButton.left);
+      },
+      onSelectionStart: () {
+        Haptics.selection(context);
+        setState(() {});
+        _cubit.beginSelection();
+      },
+      onSelectionEnd: () {
+        Haptics.selection(context);
+        setState(() {});
+        _cubit.endSelection();
+      },
+      onScrollDetent: () => Haptics.selection(context),
+    );
     unawaited(_cubit.show());
   }
 
   @override
   void dispose() {
-    _hold?.cancel();
+    _gestures.dispose();
     unawaited(_cubit.hide());
     super.dispose();
-  }
-
-  void _onDown(PointerDownEvent event) {
-    _fingers[event.pointer] = event.position;
-    if (_fingers.length == 1) {
-      _travel = 0;
-      _scrollTravel = 0;
-      _heldBack = Offset.zero;
-      _moved = false;
-      _multiTouch = false;
-      _hold = Timer(PointerPanel.holdDelay, _beginSelection);
-    } else {
-      _multiTouch = true;
-      _hold?.cancel();
-    }
-  }
-
-  void _onMove(PointerMoveEvent event) {
-    final last = _fingers[event.pointer];
-    if (last == null) return;
-    final delta = event.position - last;
-    _fingers[event.pointer] = event.position;
-
-    if (_multiTouch) {
-      // Each finger reports its own move; share the scroll between them.
-      _scroll(delta / _fingers.length.toDouble());
-      return;
-    }
-
-    _travel += delta.distance;
-    if (_moved) {
-      _cubit.dragBy(delta.dx, delta.dy);
-      return;
-    }
-    _heldBack += delta;
-    if (_travel > PointerPanel.clickSlop) {
-      _moved = true;
-      _hold?.cancel();
-      _cubit.dragBy(_heldBack.dx, _heldBack.dy);
-      _heldBack = Offset.zero;
-    }
-  }
-
-  void _onUp(PointerUpEvent event) {
-    _fingers.remove(event.pointer);
-    if (_fingers.isNotEmpty) return;
-    _hold?.cancel();
-    if (_selecting) {
-      _endSelection();
-    } else if (!_moved && !_multiTouch) {
-      Haptics.impact(context);
-      _cubit.click(PointerButton.left);
-    }
-  }
-
-  void _onCancel(PointerCancelEvent event) {
-    _fingers.remove(event.pointer);
-    if (_fingers.isNotEmpty) return;
-    _hold?.cancel();
-    if (_selecting) _endSelection();
-  }
-
-  void _beginSelection() {
-    Haptics.selection(context);
-    setState(() => _selecting = true);
-    _cubit.beginSelection();
-  }
-
-  void _endSelection() {
-    Haptics.selection(context);
-    setState(() => _selecting = false);
-    _cubit.endSelection();
-  }
-
-  void _scroll(Offset delta) {
-    _cubit.scrollBy(delta.dx, delta.dy);
-    _scrollTravel += delta.distance;
-    if (_scrollTravel >= HapticPatterns.scrollDetent) {
-      _scrollTravel %= HapticPatterns.scrollDetent;
-      Haptics.selection(context);
-    }
   }
 
   @override
@@ -156,38 +81,41 @@ class _PointerPanelState extends State<PointerPanel> {
       children: [
         Expanded(
           child: TouchSurface(
-            child: Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: _onDown,
-              onPointerMove: _onMove,
-              onPointerUp: _onUp,
-              onPointerCancel: _onCancel,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: UnaColumn(
-                    gap: GapSize.sm,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        PhosphorIconsRegular.cursor,
-                        size: 40,
-                        color: state.gyroActive
-                            ? theme.colorScheme.primary
-                            : theme.colorScheme.mutedForeground,
-                      ),
-                      Text(
-                        _selecting
-                            ? l10n.selecting
-                            : prefs.gyroEnabled
-                            ? l10n.pointerHint
-                            : l10n.pointerHintNoGyro,
-                        textAlign: TextAlign.center,
-                        style: _selecting
-                            ? theme.textTheme.large
-                            : theme.textTheme.muted,
-                      ),
-                    ],
+            // A fading light follows the finger.
+            child: FingerTrail(
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (e) => _gestures.down(e.pointer, e.position),
+                onPointerMove: (e) => _gestures.move(e.pointer, e.position),
+                onPointerUp: (e) => _gestures.up(e.pointer),
+                onPointerCancel: (e) => _gestures.cancel(e.pointer),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: UnaColumn(
+                      gap: GapSize.sm,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          PhosphorIconsRegular.cursor,
+                          size: 40,
+                          color: state.gyroActive
+                              ? theme.colorScheme.primary
+                              : theme.colorScheme.mutedForeground,
+                        ),
+                        Text(
+                          _gestures.selecting
+                              ? l10n.selecting
+                              : prefs.gyroEnabled
+                              ? l10n.pointerHint
+                              : l10n.pointerHintNoGyro,
+                          textAlign: TextAlign.center,
+                          style: _gestures.selecting
+                              ? theme.textTheme.large
+                              : theme.textTheme.muted,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -231,8 +159,8 @@ class _PointerPanelState extends State<PointerPanel> {
             Expanded(
               child: UnaSlider(
                 value: prefs.sensitivity,
-                min: PointerState.minSensitivity,
-                max: PointerState.maxSensitivity,
+                min: PointerSensitivity.min,
+                max: PointerSensitivity.max,
                 onChanged: settings.setSensitivity,
               ),
             ),

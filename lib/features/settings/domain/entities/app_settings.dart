@@ -1,3 +1,4 @@
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:equatable/equatable.dart';
 
@@ -10,7 +11,7 @@ class AppSettings extends Equatable {
     this.appearance = Appearance.system,
     this.haptics = true,
     this.autoReconnect = true,
-    this.sensitivity = 0.5,
+    this.sensitivity = PointerSensitivity.standard,
     this.gyroEnabled = true,
     this.hiddenModes = const {},
   });
@@ -37,10 +38,6 @@ class AppSettings extends Equatable {
     for (final mode in RemoteMode.values)
       if (!hiddenModes.contains(mode)) mode,
   ];
-
-  /// [mode] when it is shown, else the first tab that is.
-  RemoteMode visibleOr(RemoteMode mode) =>
-      hiddenModes.contains(mode) ? visibleModes.first : mode;
 
   AppSettings copyWith({
     Appearance? appearance,

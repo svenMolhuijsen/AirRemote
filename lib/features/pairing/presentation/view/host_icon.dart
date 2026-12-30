@@ -6,4 +6,5 @@ import 'package:una/una.dart';
 IconData hostIcon(HostDevice host) => switch (host.kind) {
   HostKind.computer => PhosphorIconsRegular.laptop,
   HostKind.tv => PhosphorIconsRegular.television,
+  HostKind.phone => PhosphorIconsRegular.deviceMobile,
 };

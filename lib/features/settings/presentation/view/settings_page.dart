@@ -1,46 +1,69 @@
+import 'dart:async';
+
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
-import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/view/settings_group.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// Appearance, feedback, the mouse, which tabs to show, and reconnecting.
-/// Every change is saved right away.
+/// Appearance, feedback, the mouse, which tabs to show, and reconnecting,
+/// as grouped rows. Every change is saved right away.
 class SettingsPage extends StatelessWidget {
   const new({super.key});
 
   static Route<void> route() =>
       UnaPageRoute<void>(builder: (_) => const SettingsPage());
 
+  static const Map<RemoteMode, IconData> modeIcons = {
+    RemoteMode.gamepad: PhosphorIconsRegular.gameController,
+    RemoteMode.remote: PhosphorIconsRegular.television,
+    RemoteMode.pointer: PhosphorIconsRegular.cursor,
+    RemoteMode.keyboard: PhosphorIconsRegular.keyboard,
+  };
+
+  Future<void> _pickAppearance(BuildContext context, Appearance current) async {
+    final l10n = context.l10n;
+    final cubit = context.read<SettingsCubit>();
+    final picked = await showUnaActionSheet<Appearance>(
+      context: context,
+      title: Text(l10n.appearance),
+      actions: [
+        for (final appearance in Appearance.values)
+          UnaActionSheetAction(
+            value: appearance,
+            icon: PhosphorIcon(_appearanceIcon(appearance)),
+            label: Text(_appearanceName(context, appearance)),
+          ),
+      ],
+    );
+    if (picked != null) cubit.setAppearance(picked);
+  }
+
+  static IconData _appearanceIcon(Appearance appearance) =>
+      switch (appearance) {
+        Appearance.system => PhosphorIconsRegular.deviceMobile,
+        Appearance.light => PhosphorIconsRegular.sun,
+        Appearance.dark => PhosphorIconsRegular.moon,
+      };
+
+  static String _appearanceName(BuildContext context, Appearance appearance) {
+    final l10n = context.l10n;
+    return switch (appearance) {
+      Appearance.system => l10n.appearanceSystem,
+      Appearance.light => l10n.appearanceLight,
+      Appearance.dark => l10n.appearanceDark,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final theme = UnaTheme.of(context);
     final cubit = context.read<SettingsCubit>();
     final settings = context.watch<SettingsCubit>().state.settings;
-
-    Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: 8),
-      child: Text(title, style: theme.textTheme.large),
-    );
-
-    Widget toggle({
-      required String label,
-      required bool value,
-      required ValueChanged<bool> onChanged,
-      String? description,
-      bool enabled = true,
-    }) => UnaSwitch(
-      value: value,
-      enabled: enabled,
-      onChanged: onChanged,
-      controlAffinity: ControlAffinity.trailing,
-      label: Text(label),
-      description: description == null ? null : Text(description),
-    );
 
     final modeNames = {
       RemoteMode.gamepad: l10n.modeGamepad,
@@ -58,77 +81,84 @@ class SettingsPage extends StatelessWidget {
           gap: GapSize.md,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            section(l10n.appearance),
-            Semantics(
-              label: l10n.appearance,
-              container: true,
-              child: UnaSegmentedControl<Appearance>(
-                expands: true,
-                value: settings.appearance,
-                onChanged: cubit.setAppearance,
-                segments: [
-                  UnaSegment(
-                    value: Appearance.system,
-                    icon: const PhosphorIcon(PhosphorIconsRegular.deviceMobile),
-                    label: Text(l10n.appearanceSystem),
-                  ),
-                  UnaSegment(
-                    value: Appearance.light,
-                    icon: const PhosphorIcon(PhosphorIconsRegular.sun),
-                    label: Text(l10n.appearanceLight),
-                  ),
-                  UnaSegment(
-                    value: Appearance.dark,
-                    icon: const PhosphorIcon(PhosphorIconsRegular.moon),
-                    label: Text(l10n.appearanceDark),
-                  ),
-                ],
-              ),
-            ),
-            toggle(
-              label: l10n.hapticsToggle,
-              description: l10n.hapticsDescription,
-              value: settings.haptics,
-              onChanged: (value) => cubit.setHaptics(value: value),
-            ),
-            section(l10n.mouseSection),
-            toggle(
-              label: l10n.gyroToggle,
-              description: l10n.gyroDescription,
-              value: settings.gyroEnabled,
-              onChanged: (value) => cubit.setGyroEnabled(value: value),
-            ),
-            UnaRow(
-              gap: GapSize.md,
+            SettingsGroup(
+              title: l10n.appearance,
               children: [
-                Text(l10n.sensitivity),
-                Expanded(
+                UnaListTile(
+                  leading: UnaIconTile(
+                    icon: PhosphorIcon(_appearanceIcon(settings.appearance)),
+                  ),
+                  title: Text(l10n.appearance),
+                  value: Text(_appearanceName(context, settings.appearance)),
+                  showChevron: true,
+                  onTap: () =>
+                      unawaited(_pickAppearance(context, settings.appearance)),
+                ),
+                SettingsSwitchTile(
+                  icon: PhosphorIconsRegular.vibrate,
+                  title: l10n.hapticsToggle,
+                  subtitle: l10n.hapticsDescription,
+                  value: settings.haptics,
+                  onChanged: (value) => cubit.setHaptics(value: value),
+                ),
+              ],
+            ),
+            SettingsGroup(
+              title: l10n.mouseSection,
+              children: [
+                SettingsSwitchTile(
+                  icon: PhosphorIconsRegular.compass,
+                  title: l10n.gyroToggle,
+                  subtitle: l10n.gyroDescription,
+                  value: settings.gyroEnabled,
+                  onChanged: (value) => cubit.setGyroEnabled(value: value),
+                ),
+                UnaListTile(
+                  leading: const UnaIconTile(
+                    icon: PhosphorIcon(PhosphorIconsRegular.gauge),
+                  ),
+                  title: Text(l10n.sensitivity),
+                  value: Text('${settings.sensitivity.toStringAsFixed(1)}×'),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                   child: UnaSlider(
                     value: settings.sensitivity,
-                    min: PointerState.minSensitivity,
-                    max: PointerState.maxSensitivity,
+                    min: PointerSensitivity.min,
+                    max: PointerSensitivity.max,
                     onChanged: cubit.setSensitivity,
                   ),
                 ),
               ],
             ),
-            section(l10n.tabsSection),
-            Text(l10n.tabsDescription, style: theme.textTheme.muted),
-            for (final mode in RemoteMode.values)
-              toggle(
-                label: modeNames[mode]!,
-                value: !settings.hiddenModes.contains(mode),
-                // The last tab that is shown stays.
-                enabled: !(onlyOneLeft && !settings.hiddenModes.contains(mode)),
-                onChanged: (visible) =>
-                    cubit.setModeVisible(mode, visible: visible),
-              ),
-            section(l10n.connectionSection),
-            toggle(
-              label: l10n.autoReconnect,
-              description: l10n.autoReconnectDescription,
-              value: settings.autoReconnect,
-              onChanged: (value) => cubit.setAutoReconnect(value: value),
+            SettingsGroup(
+              title: l10n.tabsSection,
+              footer: l10n.tabsDescription,
+              children: [
+                for (final mode in RemoteMode.values)
+                  SettingsSwitchTile(
+                    icon: modeIcons[mode]!,
+                    title: modeNames[mode]!,
+                    value: !settings.hiddenModes.contains(mode),
+                    // The last tab that is shown stays.
+                    enabled:
+                        !(onlyOneLeft && !settings.hiddenModes.contains(mode)),
+                    onChanged: (visible) =>
+                        cubit.setModeVisible(mode, visible: visible),
+                  ),
+              ],
+            ),
+            SettingsGroup(
+              title: l10n.connectionSection,
+              children: [
+                SettingsSwitchTile(
+                  icon: PhosphorIconsRegular.arrowsClockwise,
+                  title: l10n.autoReconnect,
+                  subtitle: l10n.autoReconnectDescription,
+                  value: settings.autoReconnect,
+                  onChanged: (value) => cubit.setAutoReconnect(value: value),
+                ),
+              ],
             ),
           ],
         ),

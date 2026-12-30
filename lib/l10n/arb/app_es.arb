@@ -4,7 +4,6 @@
     "pairingDescription": "Elige un portátil o TV para controlar por Bluetooth.",
     "scanning": "Buscando portátiles y televisores…",
     "scanFailed": "La búsqueda falló. Revisa el Bluetooth e inténtalo de nuevo.",
-    "noHostsFound": "No se encontraron portátiles ni televisores cercanos.",
     "connect": "Conectar",
     "disconnect": "Desconectar",
     "scanHint": "¿No lo encuentras? Activa el emparejamiento Bluetooth en el portátil o TV.",
@@ -63,5 +62,16 @@
     "save": "Guardar",
     "paired": "Vinculado",
     "kindComputer": "Ordenador",
-    "kindTv": "TV"
+    "kindTv": "TV",
+    "kindPhone": "Teléfono",
+    "bluetoothHelpTitle": "La conexión sigue fallando",
+    "bluetoothHelpBody": "Apaga y vuelve a encender el Bluetooth de este teléfono y toca el dispositivo otra vez. Android no permite que las apps lo hagan solas.",
+    "openBluetoothSettings": "Abrir ajustes de Bluetooth",
+    "remoteChannel": "CH",
+    "findMe": "Deja que un portátil encuentre este teléfono",
+    "visibleAs": "Visible como {name} · {time}",
+    "visibleHint": "Elígelo en la lista Bluetooth de tu portátil o TV.",
+    "visibleRefused": "El teléfono no puede ser visible ahora. Inténtalo de nuevo.",
+    "connectionLostTitle": "{name} cerró la conexión",
+    "connectionLostBody": "Algunos televisores solo aceptan un teclado o ratón que encuentran ellos mismos. Haz visible este teléfono en la página de búsqueda y añádelo desde el menú Bluetooth del televisor."
 }

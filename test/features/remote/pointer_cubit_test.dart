@@ -181,4 +181,14 @@ void main() {
       PointerState(gyroEnabled: false),
     ],
   );
+
+  blocTest<PointerCubit, PointerState>(
+    'takes over the mouse settings',
+    build: build,
+    act: (cubit) => cubit.applySettings(sensitivity: 2, gyroEnabled: false),
+    expect: () => const [
+      PointerState(sensitivity: 2),
+      PointerState(sensitivity: 2, gyroEnabled: false),
+    ],
+  );
 }
