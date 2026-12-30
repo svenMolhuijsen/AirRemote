@@ -49,7 +49,16 @@ void main() {
       SpecialKey.arrowLeft,
       SpecialKey.arrowRight,
     ]) {
-      verify(() => mocks.keyboard.holdKey(key)).called(1);
+      final onRepeat =
+          verify(
+                () => mocks.keyboard.holdKey(
+                  key,
+                  onRepeat: captureAny(named: 'onRepeat'),
+                ),
+              ).captured.single
+              as void Function();
+      // Each repeat ticks under the finger; it must not throw.
+      onRepeat();
     }
     verify(mocks.keyboard.releaseKey).called(4);
     for (final key in [SpecialKey.enter, SpecialKey.escape]) {

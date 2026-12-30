@@ -45,8 +45,14 @@ class RemoteControlPanel extends StatelessWidget {
         child: RemoteButton(
           size: 64,
           semanticLabel: key.name,
-          // Held down, an arrow keeps moving through a list, like a remote.
-          onHoldStart: () => keys.holdKey(key),
+          // Held down, an arrow keeps moving through a list, like a remote,
+          // with a tick for every step.
+          onHoldStart: () => keys.holdKey(
+            key,
+            onRepeat: () {
+              if (context.mounted) Haptics.selection(context);
+            },
+          ),
           onHoldEnd: keys.releaseKey,
           child: Icon(icon, size: 28),
         ),
