@@ -9,4 +9,5 @@ enum MediaKey {
   home,
   fastForward,
   rewind,
+  power,
 }

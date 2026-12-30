@@ -51,6 +51,7 @@ void main() {
       PhosphorIconsFill.playPause: MediaKey.playPause,
       PhosphorIconsBold.speakerSlash: MediaKey.mute,
       PhosphorIconsBold.house: MediaKey.home,
+      PhosphorIconsBold.power: MediaKey.power,
     };
     for (final MapEntry(key: icon, value: key) in keys.entries) {
       await tester.tap(find.byIcon(icon));

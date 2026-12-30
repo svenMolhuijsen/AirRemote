@@ -147,6 +147,15 @@ class RemoteControlPanel extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 28,
       children: [
+        // Off (or sleep) for whatever is connected, on its own at the top
+        // like on a real remote.
+        SizedBox(
+          width: pad,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
+          ),
+        ),
         SizedBox(
           width: pad,
           child: Row(
