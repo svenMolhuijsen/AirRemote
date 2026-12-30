@@ -1,5 +1,5 @@
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 
 /// The mode a connection starts in: the remote for a TV, the mouse for a
 /// computer or phone, or the first mode shown when that one is hidden.

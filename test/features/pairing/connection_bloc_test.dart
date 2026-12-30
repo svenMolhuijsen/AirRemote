@@ -1,4 +1,7 @@
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
+import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/describe_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
@@ -18,11 +21,14 @@ void main() {
 
   setUp(() {
     repository = MockPairingRepository();
+    when(() => repository.describe(any()))
+        .thenAnswer((call) => call.positionalArguments.single as HostDevice);
   });
 
   ConnectionBloc build() => ConnectionBloc(
     requestPairing: RequestPairing(repository),
     confirmPairing: ConfirmPairing(repository),
+    describeHost: DescribeHost(repository),
     disconnectFromHost: DisconnectFromHost(repository),
     openBluetoothSettings: OpenBluetoothSettings(repository),
     watchIncomingConnections: WatchIncomingConnections(repository),
@@ -33,7 +39,7 @@ void main() {
     'asks for confirmation of the pairing code',
     setUp: () =>
         when(() => repository.requestPairing(any()))
-            .thenAnswer((_) async => '123456'),
+            .thenAnswer((_) async => const CompareCode('123456')),
     build: build,
     act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
     expect: () => [
@@ -46,8 +52,9 @@ void main() {
     'connects straight away when there is no code to confirm',
     setUp: () {
       when(() => repository.requestPairing(any()))
-          .thenAnswer((_) async => null);
-      when(() => repository.confirmPairing()).thenAnswer((_) async {});
+          .thenAnswer((_) async => const NoPrompt());
+      when(() => repository.confirmPairing(code: any(named: 'code')))
+          .thenAnswer((_) async {});
     },
     build: build,
     act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
@@ -73,7 +80,8 @@ void main() {
   blocTest<ConnectionBloc, ConnectionState>(
     'establishes the connection once confirmed',
     setUp: () =>
-        when(() => repository.confirmPairing()).thenAnswer((_) async {}),
+        when(() => repository.confirmPairing(code: any(named: 'code')))
+            .thenAnswer((_) async {}),
     build: build,
     seed: () =>
         const ConnectionAwaitingConfirmation(host: testHost, code: '123456'),
@@ -84,7 +92,7 @@ void main() {
   blocTest<ConnectionBloc, ConnectionState>(
     'emits failed when confirming throws',
     setUp: () =>
-        when(() => repository.confirmPairing())
+        when(() => repository.confirmPairing(code: any(named: 'code')))
             .thenAnswer((_) async => throw Exception('bond failed')),
     build: build,
     seed: () =>
@@ -98,7 +106,8 @@ void main() {
     build: build,
     act: (bloc) => bloc.add(const ConnectionConfirmed()),
     expect: () => <ConnectionState>[],
-    verify: (_) => verifyNever(() => repository.confirmPairing()),
+    verify: (_) =>
+        verifyNever(() => repository.confirmPairing(code: any(named: 'code'))),
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
@@ -155,8 +164,9 @@ void main() {
       'start again after a connection',
       setUp: () {
         when(() => repository.requestPairing(any()))
-            .thenAnswer((_) async => null);
-        when(() => repository.confirmPairing()).thenAnswer((_) async {});
+            .thenAnswer((_) async => const NoPrompt());
+        when(() => repository.confirmPairing(code: any(named: 'code')))
+            .thenAnswer((_) async {});
       },
       build: build,
       act: (bloc) async {
@@ -164,7 +174,7 @@ void main() {
         bloc.add(const ConnectionRequested(testHost));
         await Future<void>.delayed(Duration.zero);
         when(() => repository.requestPairing(any()))
-            .thenAnswer((_) async => null);
+            .thenAnswer((_) async => const NoPrompt());
         bloc.add(const ConnectionRequested(testHost));
         await Future<void>.delayed(Duration.zero);
         failPairing();
@@ -224,5 +234,52 @@ void main() {
 
   test('a lost connection names its host', () {
     expect(const ConnectionLost(testHost).props, [testHost]);
+  });
+
+  group('a code typed from the TV', () {
+    blocTest<ConnectionBloc, ConnectionState>(
+      'asks for the code, then connects with it',
+      setUp: () {
+        when(() => repository.requestPairing(any()))
+            .thenAnswer((_) async => const EnterCode());
+        when(() => repository.confirmPairing(code: any(named: 'code')))
+            .thenAnswer((_) async {});
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(const ConnectionRequested(testHost));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ConnectionCodeEntered('A1B2C3'));
+      },
+      expect: () => [
+        const ConnectionInProgress(testHost),
+        const ConnectionAwaitingCode(testHost),
+        const ConnectionInProgress(testHost),
+        const ConnectionEstablished(testHost),
+      ],
+      verify: (_) =>
+          verify(() => repository.confirmPairing(code: 'A1B2C3')).called(1),
+    );
+
+    blocTest<ConnectionBloc, ConnectionState>(
+      'a refused code fails',
+      setUp: () =>
+          when(() => repository.confirmPairing(code: any(named: 'code')))
+              .thenAnswer((_) async => throw Exception('bad secret')),
+      build: build,
+      seed: () => const ConnectionAwaitingCode(testHost),
+      act: (bloc) => bloc.add(const ConnectionCodeEntered('000000')),
+      expect: () => [
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(),
+      ],
+    );
+
+    blocTest<ConnectionBloc, ConnectionState>(
+      'a code without a question is ignored',
+      build: build,
+      act: (bloc) => bloc.add(const ConnectionCodeEntered('000000')),
+      expect: () => const <ConnectionState>[],
+    );
   });
 }

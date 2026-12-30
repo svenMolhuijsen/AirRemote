@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothClass
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothHidDevice
+import android.bluetooth.BluetoothHidDeviceAppQosSettings
 import android.bluetooth.BluetoothHidDeviceAppSdpSettings
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
@@ -42,6 +43,8 @@ class HidController(
         /** How long the phone stays visible to laptops looking for it. */
         const val VISIBLE_SECONDS = 120
         private const val CONNECT_TIMEOUT_MS = 15_000L
+        private val A2DP_SOURCE: java.util.UUID =
+            java.util.UUID.fromString("0000110A-0000-1000-8000-00805F9B34FB")
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -71,12 +74,28 @@ class HidController(
     private val found = linkedMapOf<String, BluetoothDevice>()
     private var pairingReceiverRegistered = false
 
+    // Uncategorized rather than "keyboard and mouse combo": some TVs
+    // (Android TV, webOS) refuse or drop a combo that also carries a
+    // gamepad and media keys. The report descriptor still says what each
+    // report is, so laptops see the same keyboard, mouse and gamepad.
     private val sdp = BluetoothHidDeviceAppSdpSettings(
         "AirRemote",
-        "Phone as keyboard, mouse and gamepad",
+        "Bluetooth HID Device",
         "AirRemote",
-        BluetoothHidDevice.SUBCLASS1_COMBO,
+        BluetoothHidDevice.SUBCLASS2_UNCATEGORIZED,
         HidDescriptor.BYTES,
+    )
+
+    // Asks the host for a steady 10 ms slot for our reports. Without it the
+    // host picks its own interrupt-channel timing, which some TVs set so
+    // loose that the link is dropped or input lags.
+    private val outQos = BluetoothHidDeviceAppQosSettings(
+        BluetoothHidDeviceAppQosSettings.SERVICE_BEST_EFFORT,
+        800, // bytes per second: plenty for ~100 small reports a second
+        9, // burst allowance, including HID framing
+        0, // no peak bandwidth needed
+        10_000, // latency, in microseconds
+        BluetoothHidDeviceAppQosSettings.MAX,
     )
 
     init {
@@ -207,7 +226,7 @@ class HidController(
             override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                 val device = proxy as BluetoothHidDevice
                 hid = device
-                device.registerApp(sdp, null, null, executor, callback)
+                device.registerApp(sdp, null, outQos, executor, callback)
             }
 
             override fun onServiceDisconnected(profile: Int) {
@@ -460,8 +479,18 @@ class HidController(
             BluetoothClass.Device.AUDIO_VIDEO_VIDEO_MONITOR,
             BluetoothClass.Device.AUDIO_VIDEO_SET_TOP_BOX,
             -> "tv"
-            else -> null
+            // Some Google TV and Android TV boxes report a wrong audio class
+            // (car audio, for one). One that sends audio is a player, not
+            // earbuds, a speaker or a car kit, which only receive it.
+            else -> if (isAudioVideo() && sendsAudio()) "tv" else null
         }
+
+    private fun BluetoothDevice.isAudioVideo() =
+        bluetoothClass?.majorDeviceClass == BluetoothClass.Device.Major.AUDIO_VIDEO
+
+    /** Whether the device's known services include A2DP Source (0x110A). */
+    private fun BluetoothDevice.sendsAudio() =
+        uuids?.any { it.uuid == A2DP_SOURCE } == true
 
     private fun Intent.device(): BluetoothDevice? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

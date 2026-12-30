@@ -1,3 +1,4 @@
+import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -18,6 +19,7 @@ class KeyStrip extends StatelessWidget {
 
     Widget key(Widget label, VoidCallback onPressed, {bool lit = false}) {
       void press() {
+        // Keys tick like a keyboard; heavier taps are for buttons.
         Haptics.selection(context);
         onPressed();
       }
@@ -99,7 +101,10 @@ class KeyboardToolbar extends StatelessWidget {
             UnaIconButton.ghost(
               icon: const Icon(PhosphorIconsRegular.caretDown),
               semanticLabel: context.l10n.hideKeyboard,
-              onPressed: () => FocusManager.instance.primaryFocus?.unfocus(),
+              onPressed: withTap(
+                context,
+                () => FocusManager.instance.primaryFocus?.unfocus(),
+              ),
             ),
           ],
         ),

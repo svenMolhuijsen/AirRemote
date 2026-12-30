@@ -1,5 +1,5 @@
-import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/core/input/pointer_sensitivity.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:equatable/equatable.dart';
 
 /// Light, dark, or following the phone.
