@@ -39,4 +39,7 @@ class FakeBluetoothDataSource implements BluetoothDataSource {
 
   @override
   Stream<HostDevice> incomingConnections() => const Stream.empty();
+
+  @override
+  Stream<String> droppedConnections() => const Stream.empty();
 }

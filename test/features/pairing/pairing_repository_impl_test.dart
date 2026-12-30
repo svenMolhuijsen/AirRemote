@@ -46,5 +46,8 @@ void main() {
         .thenAnswer((_) => Stream.value(testHost));
     expect(await repository.makePhoneVisible(), 'Phone');
     expect(repository.incomingConnections(), emits(testHost));
+    when(() => dataSource.droppedConnections())
+        .thenAnswer((_) => Stream.value('AA'));
+    expect(repository.droppedConnections(), emits('AA'));
   });
 }

@@ -28,4 +28,7 @@ class PairingRepositoryImpl implements PairingRepository {
 
   @override
   Stream<HostDevice> incomingConnections() => _dataSource.incomingConnections();
+
+  @override
+  Stream<String> droppedConnections() => _dataSource.droppedConnections();
 }

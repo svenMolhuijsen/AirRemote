@@ -10,6 +10,7 @@ import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_setti
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/save_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_dropped_connections.dart';
 import 'package:air_remote/features/pairing/domain/usecases/watch_incoming_connections.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
@@ -53,6 +54,7 @@ class PairingProviders extends StatelessWidget {
             disconnectFromHost: DisconnectFromHost(pairing),
             openBluetoothSettings: OpenBluetoothSettings(pairing),
             watchIncomingConnections: WatchIncomingConnections(pairing),
+            watchDroppedConnections: WatchDroppedConnections(pairing),
           )..add(const IncomingConnectionsWatched()),
         ),
         BlocProvider(

@@ -26,5 +26,6 @@ void main() {
   test('is visible at once and nothing connects by itself', () async {
     expect(await dataSource.makeVisible(), isNotEmpty);
     expect(await dataSource.incomingConnections().isEmpty, isTrue);
+    expect(await dataSource.droppedConnections().isEmpty, isTrue);
   });
 }

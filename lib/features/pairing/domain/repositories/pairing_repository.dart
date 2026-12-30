@@ -24,4 +24,7 @@ abstract interface class PairingRepository {
 
   /// Hosts that connected to the phone by themselves.
   Stream<HostDevice> incomingConnections();
+
+  /// Addresses of hosts that closed a working connection themselves.
+  Stream<String> droppedConnections();
 }

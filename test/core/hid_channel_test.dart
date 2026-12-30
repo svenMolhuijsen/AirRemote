@@ -8,6 +8,7 @@ void main() {
   const methods = MethodChannel('airremote/hid');
   const scanName = 'airremote/hid/scan';
   const incomingName = 'airremote/hid/incoming';
+  const droppedName = 'airremote/hid/dropped';
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   final calls = <MethodCall>[];
@@ -29,7 +30,8 @@ void main() {
     messenger
       ..setMockMethodCallHandler(methods, null)
       ..setMockStreamHandler(const EventChannel(scanName), null)
-      ..setMockStreamHandler(const EventChannel(incomingName), null);
+      ..setMockStreamHandler(const EventChannel(incomingName), null)
+      ..setMockStreamHandler(const EventChannel(droppedName), null);
   });
 
   test('forwards method calls with their arguments', () async {
@@ -90,5 +92,13 @@ void main() {
       ),
     );
     expect(HidChannel().incoming(), emits({'address': 'AA', 'name': 'Mac'}));
+  });
+
+  test('dropped gives the address of a host that hung up', () {
+    messenger.setMockStreamHandler(
+      const EventChannel(droppedName),
+      MockStreamHandler.inline(onListen: (_, events) => events.success('AA')),
+    );
+    expect(HidChannel().dropped(), emits('AA'));
   });
 }
