@@ -2,16 +2,14 @@ import 'dart:async';
 
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/core/haptics/crisp.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
-import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/remote_control_panel.dart';
-import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/gestures.dart';
@@ -35,7 +33,8 @@ class RemotePage extends StatefulWidget {
 
   final String hostName;
 
-  /// How the phone reaches the host; it decides which tabs make sense.
+  /// How the phone reaches the host: only a Google TV over Wi-Fi opens
+  /// apps.
   final HostLink link;
 
   @override
@@ -44,17 +43,14 @@ class RemotePage extends StatefulWidget {
 
 class _RemotePageState extends State<RemotePage> {
   late final PageController _pages = PageController(
-    initialPage: _modes.indexOf(context.read<RemoteModeCubit>().state),
+    initialPage: _modes.indexOf(context.read<RemoteModeCubit>().state.mode),
   );
 
   /// Where a finger went down on the bar, while it is there.
   double? _dragStart;
   bool _dragging = false;
 
-  List<RemoteMode> get _modes => const ModesForLink()(
-    widget.link,
-    context.read<SettingsCubit>().state.settings.visibleModes,
-  );
+  List<RemoteMode> get _modes => context.read<RemoteModeCubit>().state.tabs;
 
   @override
   void dispose() {
@@ -99,30 +95,7 @@ class _RemotePageState extends State<RemotePage> {
     if (!_dragging) return;
     _dragging = false;
     // The bar has chosen by now; spring to it.
-    unawaited(_slideTo(context.read<RemoteModeCubit>().state));
-  }
-
-  /// The mode to go back to when the TV's keyboard closes again, if the
-  /// remote switched to the keyboard for it.
-  RemoteMode? _beforeTyping;
-
-  /// A text field on the TV took the focus: show the keyboard tab, and go
-  /// back to where the user was when the field lets go.
-  void _followTyping(bool typing) {
-    final modes = context.read<RemoteModeCubit>();
-    final mode = modes.state;
-    if (typing) {
-      if (mode == RemoteMode.keyboard ||
-          !_modes.contains(RemoteMode.keyboard)) {
-        return;
-      }
-      _beforeTyping = mode;
-      modes.select(RemoteMode.keyboard);
-    } else {
-      final back = _beforeTyping;
-      _beforeTyping = null;
-      if (back != null && mode == RemoteMode.keyboard) modes.select(back);
-    }
+    unawaited(_slideTo(context.read<RemoteModeCubit>().state.mode));
   }
 
   /// Ends the connection; the start page follows it.
@@ -132,13 +105,9 @@ class _RemotePageState extends State<RemotePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final mode = context.watch<RemoteModeCubit>().state;
-    final modes = const ModesForLink()(
-      widget.link,
-      context.select<SettingsCubit, List<RemoteMode>>(
-        (cubit) => cubit.state.settings.visibleModes,
-      ),
-    );
+    final RemoteModeState(:mode, tabs: modes) = context
+        .watch<RemoteModeCubit>()
+        .state;
 
     UnaTab<RemoteMode> tab(RemoteMode value, IconData icon, String label) =>
         UnaTab(
@@ -182,14 +151,17 @@ class _RemotePageState extends State<RemotePage> {
 
     // Android's back does the same as the arrow, instead of closing the app.
     return BlocListener<TvTypingCubit, bool>(
-      listener: (context, typing) => _followTyping(typing),
+      listener: (context, typing) =>
+          context.read<RemoteModeCubit>().followTyping(typing: typing),
       child: PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) _leave();
         },
-        child: BlocListener<RemoteModeCubit, RemoteMode>(
-          listener: (context, mode) {
+        child: BlocListener<RemoteModeCubit, RemoteModeState>(
+          listenWhen: (previous, current) => previous.mode != current.mode,
+          listener: (context, state) {
+            final mode = state.mode;
             // Leaving the keyboard page puts the phone's keyboard away at once,
             // not after the page has slid off.
             if (mode != RemoteMode.keyboard) {
