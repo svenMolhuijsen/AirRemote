@@ -10,12 +10,10 @@ import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
-import 'package:air_remote/features/pairing/domain/usecases/get_paired_hosts.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/scan_for_hosts.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
-import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
 import 'package:air_remote/features/remote/data/datasources/fake_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/platform_hid_transport.dart';
 import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_source.dart';
@@ -34,6 +32,11 @@ import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dar
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
+import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
+import 'package:air_remote/features/settings/domain/repositories/settings_repository.dart';
+import 'package:air_remote/features/settings/domain/usecases/load_settings.dart';
+import 'package:air_remote/features/settings/domain/usecases/save_settings.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
@@ -47,6 +50,7 @@ class App extends StatelessWidget {
     this.remoteInputRepository,
     this.motionRepository,
     this.hidChannel,
+    this.settingsRepository,
     super.key,
   });
 
@@ -59,6 +63,9 @@ class App extends StatelessWidget {
 
   /// The Bluetooth HID channel used by the staging and production flavors.
   final HidChannel? hidChannel;
+
+  /// Where the settings are kept; the platform's key-value store by default.
+  final SettingsRepository? settingsRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +85,7 @@ class App extends StatelessWidget {
         );
     final motion =
         motionRepository ?? MotionRepositoryImpl(SensorsMotionDataSource());
+    final settings = settingsRepository ?? PreferencesSettingsRepository();
 
     return MultiBlocProvider(
       providers: [
@@ -89,17 +97,22 @@ class App extends StatelessWidget {
           },
         ),
         BlocProvider(
-          create: (_) =>
-              PairedHostsCubit(getPairedHosts: GetPairedHosts(pairing)),
-        ),
-        BlocProvider(
           create: (_) => ConnectionBloc(
             requestPairing: RequestPairing(pairing),
             confirmPairing: ConfirmPairing(pairing),
             disconnectFromHost: DisconnectFromHost(pairing),
           ),
         ),
-        BlocProvider(create: (_) => SettingsCubit()),
+        BlocProvider(
+          create: (_) {
+            final cubit = SettingsCubit(
+              loadSettings: LoadSettings(settings),
+              saveSettings: SaveSettings(settings),
+            );
+            unawaited(cubit.load());
+            return cubit;
+          },
+        ),
         BlocProvider(create: (_) => RemoteModeCubit()),
         BlocProvider(
           create: (_) => PointerCubit(
@@ -119,24 +132,86 @@ class App extends StatelessWidget {
           create: (_) => MediaCubit(sendMediaInput: SendMediaInput(input)),
         ),
       ],
-      child: BlocListener<ConnectionBloc, ConnectionState>(
-        listenWhen: (_, current) => current is ConnectionEstablished,
-        listener: (context, state) {
-          unawaited(context.read<PairedHostsCubit>().load());
-          // A TV starts on the remote, a computer on the mouse.
-          final host = (state as ConnectionEstablished).host;
-          context.read<RemoteModeCubit>().select(
-            host.kind == HostKind.tv ? RemoteMode.remote : RemoteMode.pointer,
-          );
-        },
-        child: UnaApp(
-          title: config.appName,
-          theme: UnaThemeData(),
-          darkTheme: UnaThemeData(brightness: Brightness.dark),
-          themeMode: UnaThemeMode.system,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const HomeGate(),
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<ConnectionBloc, ConnectionState>(
+            listenWhen: (_, current) => current is ConnectionEstablished,
+            listener: (context, state) {
+              final host = (state as ConnectionEstablished).host;
+              final settings = context.read<SettingsCubit>()
+                ..rememberHost(host);
+              // A TV starts on the remote, a computer on the mouse, as far
+              // as those tabs are shown.
+              context.read<RemoteModeCubit>().select(
+                settings.state.settings.visibleOr(
+                  host.kind == HostKind.tv
+                      ? RemoteMode.remote
+                      : RemoteMode.pointer,
+                ),
+              );
+            },
+          ),
+          // Once the saved settings are in: reconnect to the last device.
+          BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (previous, current) =>
+                !previous.loaded && current.loaded,
+            listener: (context, state) {
+              final last = state.settings.lastHost;
+              final connection = context.read<ConnectionBloc>();
+              if (state.settings.autoReconnect &&
+                  last != null &&
+                  connection.state is ConnectionIdle) {
+                connection.add(ConnectionRequested(last));
+              }
+            },
+          ),
+          // The mouse follows the mouse settings.
+          BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (previous, current) =>
+                previous.settings.sensitivity != current.settings.sensitivity ||
+                previous.settings.gyroEnabled != current.settings.gyroEnabled ||
+                previous.loaded != current.loaded,
+            listener: (context, state) {
+              final pointer = context.read<PointerCubit>()
+                ..setSensitivity(state.settings.sensitivity);
+              unawaited(
+                pointer.setGyroEnabled(enabled: state.settings.gyroEnabled),
+              );
+            },
+          ),
+          // A tab that is put away is left for the first one shown.
+          BlocListener<SettingsCubit, SettingsState>(
+            listenWhen: (previous, current) =>
+                previous.settings.hiddenModes != current.settings.hiddenModes,
+            listener: (context, state) {
+              final modes = context.read<RemoteModeCubit>();
+              modes.select(state.settings.visibleOr(modes.state));
+            },
+          ),
+        ],
+        child: BlocBuilder<SettingsCubit, SettingsState>(
+          buildWhen: (previous, current) =>
+              previous.settings.appearance != current.settings.appearance ||
+              previous.settings.haptics != current.settings.haptics,
+          builder: (context, state) {
+            final haptics = state.settings.haptics;
+            return UnaApp(
+              title: config.appName,
+              theme: UnaThemeData(haptics: haptics),
+              darkTheme: UnaThemeData(
+                brightness: Brightness.dark,
+                haptics: haptics,
+              ),
+              themeMode: switch (state.settings.appearance) {
+                Appearance.system => UnaThemeMode.system,
+                Appearance.light => UnaThemeMode.light,
+                Appearance.dark => UnaThemeMode.dark,
+              },
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const HomeGate(),
+            );
+          },
         ),
       ),
     );

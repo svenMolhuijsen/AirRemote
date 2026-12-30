@@ -13,6 +13,7 @@ void main() {
       'Living room TV',
     ]);
     expect(hosts.last.kind, HostKind.tv);
+    expect(hosts.first.paired, isTrue);
   });
 
   test('pairing returns a six digit code', () async {

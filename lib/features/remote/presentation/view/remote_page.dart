@@ -7,14 +7,16 @@ import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.da
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/remote_control_panel.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:una/una.dart';
 
-/// The connected remote: the three modes side by side on one strip, and the
-/// mode bar above them.
+/// The connected remote: the modes the user keeps side by side on one
+/// strip, and the mode bar above them.
 ///
 /// The strip moves with the bar's pill. A tap slides it on the same spring
 /// as the pill; a finger dragged along the bar takes it along live, and on
@@ -31,12 +33,15 @@ class RemotePage extends StatefulWidget {
 
 class _RemotePageState extends State<RemotePage> {
   late final PageController _pages = PageController(
-    initialPage: context.read<RemoteModeCubit>().state.index,
+    initialPage: _modes.indexOf(context.read<RemoteModeCubit>().state),
   );
 
   /// Where a finger went down on the bar, while it is there.
   double? _dragStart;
   bool _dragging = false;
+
+  List<RemoteMode> get _modes =>
+      context.read<SettingsCubit>().state.settings.visibleModes;
 
   @override
   void dispose() {
@@ -45,14 +50,15 @@ class _RemotePageState extends State<RemotePage> {
   }
 
   Future<void> _slideTo(RemoteMode mode) async {
-    if (!_pages.hasClients) return;
+    final index = _modes.indexOf(mode);
+    if (!_pages.hasClients || index < 0) return;
     final spring = UnaTheme.of(context).motion.snappy;
     if (spring.isInstant) {
-      _pages.jumpToPage(mode.index);
+      _pages.jumpToPage(index);
       return;
     }
     await _pages.animateToPage(
-      mode.index,
+      index,
       duration: spring.settleDuration,
       curve: MotionSpringCurve(spring),
     );
@@ -67,7 +73,7 @@ class _RemotePageState extends State<RemotePage> {
       return;
     }
     _dragging = true;
-    final tabs = RemoteMode.values.length;
+    final tabs = _modes.length;
     final page = (event.localPosition.dx / barWidth * tabs - .5).clamp(
       0.0,
       tabs - 1.0,
@@ -87,6 +93,47 @@ class _RemotePageState extends State<RemotePage> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final mode = context.watch<RemoteModeCubit>().state;
+    final modes = context.select<SettingsCubit, List<RemoteMode>>(
+      (cubit) => cubit.state.settings.visibleModes,
+    );
+
+    UnaTab<RemoteMode> tab(RemoteMode value, IconData icon, String label) =>
+        UnaTab(
+          value: value,
+          semanticLabel: label,
+          tooltip: label,
+          child: PhosphorIcon(icon),
+        );
+
+    final tabs = {
+      RemoteMode.gamepad: tab(
+        RemoteMode.gamepad,
+        PhosphorIconsRegular.gameController,
+        l10n.modeGamepad,
+      ),
+      RemoteMode.remote: tab(
+        RemoteMode.remote,
+        PhosphorIconsRegular.television,
+        l10n.modeRemote,
+      ),
+      RemoteMode.pointer: tab(
+        RemoteMode.pointer,
+        PhosphorIconsRegular.cursor,
+        l10n.modePointer,
+      ),
+      RemoteMode.keyboard: tab(
+        RemoteMode.keyboard,
+        PhosphorIconsRegular.keyboard,
+        l10n.modeKeyboard,
+      ),
+    };
+
+    Widget panel(RemoteMode value) => switch (value) {
+      RemoteMode.gamepad => const GamepadPanel(),
+      RemoteMode.remote => const RemoteControlPanel(),
+      RemoteMode.pointer => const PointerPanel(),
+      RemoteMode.keyboard => const KeyboardPanel(),
+    };
 
     return BlocListener<RemoteModeCubit, RemoteMode>(
       listener: (context, mode) {
@@ -103,6 +150,11 @@ class _RemotePageState extends State<RemotePage> {
           automaticallyImplyLeading: false,
           actions: [
             UnaIconButton.ghost(
+              icon: const Icon(PhosphorIconsRegular.gear),
+              semanticLabel: l10n.settingsTitle,
+              onPressed: () => Navigator.of(context).push(SettingsPage.route()),
+            ),
+            UnaIconButton.ghost(
               icon: const Icon(PhosphorIconsRegular.power),
               semanticLabel: l10n.disconnect,
               onPressed: () => context.read<ConnectionBloc>().add(
@@ -116,66 +168,36 @@ class _RemotePageState extends State<RemotePage> {
             gap: GapSize.md,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              LayoutBuilder(
-                builder: (context, constraints) => Listener(
-                  // Only watches the finger; the bar handles the gesture.
-                  onPointerDown: (event) => _dragStart = event.localPosition.dx,
-                  onPointerMove: (event) =>
-                      _follow(event, constraints.maxWidth),
-                  onPointerUp: (_) => _release(),
-                  onPointerCancel: (_) => _release(),
-                  child: UnaTabBar<RemoteMode>(
-                    variant: UnaTabBarVariant.segmented,
-                    expandTabs: true,
-                    value: mode,
-                    onChanged: (mode) {
-                      Haptics.selection(context);
-                      context.read<RemoteModeCubit>().select(mode);
-                    },
-                    tabs: [
-                      UnaTab(
-                        value: RemoteMode.gamepad,
-                        semanticLabel: l10n.modeGamepad,
-                        tooltip: l10n.modeGamepad,
-                        child: const PhosphorIcon(
-                          PhosphorIconsRegular.gameController,
-                        ),
-                      ),
-                      UnaTab(
-                        value: RemoteMode.remote,
-                        semanticLabel: l10n.modeRemote,
-                        tooltip: l10n.modeRemote,
-                        child: const PhosphorIcon(
-                          PhosphorIconsRegular.television,
-                        ),
-                      ),
-                      UnaTab(
-                        value: RemoteMode.pointer,
-                        semanticLabel: l10n.modePointer,
-                        tooltip: l10n.modePointer,
-                        child: const PhosphorIcon(PhosphorIconsRegular.cursor),
-                      ),
-                      UnaTab(
-                        value: RemoteMode.keyboard,
-                        semanticLabel: l10n.modeKeyboard,
-                        tooltip: l10n.modeKeyboard,
-                        child: const PhosphorIcon(
-                          PhosphorIconsRegular.keyboard,
-                        ),
-                      ),
-                    ],
+              // Only one tab left: no bar needed.
+              if (modes.length > 1)
+                LayoutBuilder(
+                  builder: (context, constraints) => Listener(
+                    // Only watches the finger; the bar handles the gesture.
+                    onPointerDown: (event) =>
+                        _dragStart = event.localPosition.dx,
+                    onPointerMove: (event) =>
+                        _follow(event, constraints.maxWidth),
+                    onPointerUp: (_) => _release(),
+                    onPointerCancel: (_) => _release(),
+                    child: UnaTabBar<RemoteMode>(
+                      variant: UnaTabBarVariant.segmented,
+                      expandTabs: true,
+                      value: mode,
+                      onChanged: (mode) {
+                        Haptics.selection(context);
+                        context.read<RemoteModeCubit>().select(mode);
+                      },
+                      tabs: [for (final value in modes) tabs[value]!],
+                    ),
                   ),
                 ),
-              ),
               Expanded(
                 child: PageView(
                   controller: _pages,
                   physics: const NeverScrollableScrollPhysics(),
-                  children: const [
-                    GamepadPanel(),
-                    RemoteControlPanel(),
-                    PointerPanel(),
-                    KeyboardPanel(),
+                  children: [
+                    for (final value in modes)
+                      KeyedSubtree(key: ValueKey(value), child: panel(value)),
                   ],
                 ),
               ),

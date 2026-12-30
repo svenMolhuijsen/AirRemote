@@ -1,12 +1,14 @@
 import 'package:air_remote/app/view/home_gate.dart';
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
-import 'package:air_remote/features/pairing/presentation/view/paired_laptops_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/scan_page.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:una/una.dart';
@@ -54,11 +56,50 @@ void main() {
           .called(1);
     });
 
-    testWidgets('opens the paired laptops', (tester) async {
+    testWidgets('opens the settings', (tester) async {
       await tester.pumpScreen(mocks, const ScanPage());
-      await tester.tap(find.byIcon(PhosphorIconsRegular.laptop));
-      await tester.pumpAndSettle();
-      expect(find.byType(PairedLaptopsPage), findsOneWidget);
+      await tester.tap(find.byIcon(PhosphorIconsRegular.gear));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(SettingsPage), findsOneWidget);
+    });
+
+    testWidgets('your devices come first, the last one on top', (tester) async {
+      const older = HostDevice(address: 'A1', name: 'Older', paired: true);
+      const last = HostDevice(address: 'A2', name: 'Last', paired: true);
+      const fresh = HostDevice(address: 'B1', name: 'Fresh');
+      when(() => mocks.scan.state)
+          .thenReturn(const HostScanSuccess([older, fresh, last]));
+      when(
+        () => mocks.settings.state,
+      ).thenReturn(const SettingsState(settings: AppSettings(lastHost: last)));
+      await tester.pumpScreen(mocks, const ScanPage());
+
+      double top(String text) => tester.getTopLeft(find.text(text)).dy;
+      expect(top('Your devices'), lessThan(top('Last')));
+      expect(top('Last'), lessThan(top('Older')));
+      expect(top('Older'), lessThan(top('New devices')));
+      expect(top('New devices'), lessThan(top('Fresh')));
+      expect(find.text('Last used'), findsOneWidget);
+    });
+
+    testWidgets('without known devices only new ones show', (tester) async {
+      when(() => mocks.scan.state)
+          .thenReturn(const HostScanSuccess([testHost]));
+      await tester.pumpScreen(mocks, const ScanPage());
+      expect(find.text('Your devices'), findsNothing);
+      expect(find.text('New devices'), findsOneWidget);
+    });
+
+    testWidgets('only known devices: nothing new nearby', (tester) async {
+      when(() => mocks.scan.state).thenReturn(
+        const HostScanSuccess([
+          HostDevice(address: 'A1', name: 'Mine', paired: true),
+        ]),
+      );
+      await tester.pumpScreen(mocks, const ScanPage());
+      expect(find.text('Your devices'), findsOneWidget);
+      expect(find.text('No laptops or TVs found nearby.'), findsOneWidget);
     });
   });
 
@@ -81,33 +122,6 @@ void main() {
     verify(() => mocks.connection.add(const ConnectionCancelled())).called(1);
   });
 
-  group('PairedLaptopsPage', () {
-    testWidgets('shows an empty list', (tester) async {
-      await tester.pumpScreen(mocks, const PairedLaptopsPage());
-      expect(find.text('No paired devices yet.'), findsOneWidget);
-    });
-
-    testWidgets('lists laptops and toggles auto-reconnect', (tester) async {
-      when(() => mocks.paired.state).thenReturn(const [testHost]);
-      await tester.pumpScreen(mocks, const PairedLaptopsPage());
-
-      expect(find.text('Test laptop'), findsOneWidget);
-      await tester.tap(find.byType(UnaSwitch));
-      verify(() => mocks.settings.setAutoReconnect(value: false)).called(1);
-    });
-
-    testWidgets('pair a new laptop goes back to the scan', (tester) async {
-      await tester.pumpScreen(mocks, const ScanPage());
-      await tester.tap(find.byIcon(PhosphorIconsRegular.laptop));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pair a new device'));
-      // The scan spinner keeps animating, so pump a fixed time.
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      expect(find.byType(PairedLaptopsPage), findsNothing);
-    });
-  });
-
   group('HomeGate', () {
     final cases = {
       const ConnectionIdle(): ScanPage,
@@ -124,9 +138,5 @@ void main() {
         expect(find.byType(page), findsOneWidget);
       });
     }
-  });
-
-  test('SettingsState is used by the page', () {
-    expect(const SettingsState().autoReconnect, isTrue);
   });
 }

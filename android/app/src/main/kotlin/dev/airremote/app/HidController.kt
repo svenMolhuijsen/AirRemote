@@ -328,6 +328,7 @@ class HidController(
                     "address" to it.address,
                     "name" to (it.name ?: it.address),
                     "kind" to if (it.isTv()) "tv" else "computer",
+                    "paired" to (it.bondState == BluetoothDevice.BOND_BONDED),
                 )
             },
         )

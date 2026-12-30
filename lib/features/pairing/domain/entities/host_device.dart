@@ -10,12 +10,17 @@ class HostDevice extends Equatable {
     required this.address,
     required this.name,
     this.kind = HostKind.computer,
+    this.paired = false,
   });
 
   final String address;
   final String name;
   final HostKind kind;
 
+  /// Whether the phone is already paired with it, so it connects without a
+  /// code.
+  final bool paired;
+
   @override
-  List<Object> get props => [address, name, kind];
+  List<Object> get props => [address, name, kind, paired];
 }

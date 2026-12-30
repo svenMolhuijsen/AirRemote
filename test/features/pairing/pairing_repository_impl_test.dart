@@ -30,18 +30,10 @@ void main() {
     verify(() => dataSource.requestPairing(testHost.address)).called(1);
   });
 
-  test('a confirmed host appears in pairedHosts once', () async {
-    await repository.requestPairing(testHost);
+  test('confirm and disconnect go to the data source', () async {
     await repository.confirmPairing();
-    await repository.requestPairing(testHost);
-    await repository.confirmPairing();
-    expect(await repository.pairedHosts(), [testHost]);
-  });
-
-  test('a cancelled pairing is not remembered', () async {
-    await repository.requestPairing(testHost);
     await repository.disconnect();
-    await repository.confirmPairing();
-    expect(await repository.pairedHosts(), isEmpty);
+    verify(() => dataSource.confirmPairing()).called(1);
+    verify(() => dataSource.disconnect()).called(1);
   });
 }

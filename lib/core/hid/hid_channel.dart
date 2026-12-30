@@ -12,12 +12,12 @@ class HidChannel {
   /// Asks for Bluetooth permissions and registers the phone as a HID device.
   Future<void> prepare() => _methods.invokeMethod<void>('prepare');
 
-  /// Bonded and discovered computers, as `{address, name}` maps.
-  Stream<List<Map<String, String>>> scan() {
+  /// Bonded and discovered hosts, as `{address, name, kind, paired}` maps.
+  Stream<List<Map<String, Object>>> scan() {
     return _scanEvents.receiveBroadcastStream().map(
       (event) => [
         for (final item in event as List<Object?>)
-          Map<String, String>.from(item! as Map<Object?, Object?>),
+          Map<String, Object>.from(item! as Map<Object?, Object?>),
       ],
     );
   }

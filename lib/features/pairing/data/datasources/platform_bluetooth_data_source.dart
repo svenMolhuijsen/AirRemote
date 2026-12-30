@@ -14,9 +14,10 @@ class PlatformBluetoothDataSource implements BluetoothDataSource {
       (items) => [
         for (final item in items)
           HostDevice(
-            address: item['address']!,
-            name: item['name']!,
+            address: item['address']! as String,
+            name: item['name']! as String,
             kind: item['kind'] == 'tv' ? HostKind.tv : HostKind.computer,
+            paired: item['paired'] == true,
           ),
       ],
     );

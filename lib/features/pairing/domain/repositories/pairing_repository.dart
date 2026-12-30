@@ -13,6 +13,4 @@ abstract interface class PairingRepository {
 
   /// Cancels a pending pairing or closes the active connection.
   Future<void> disconnect();
-
-  Future<List<HostDevice>> pairedHosts();
 }

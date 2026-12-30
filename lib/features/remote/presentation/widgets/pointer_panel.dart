@@ -6,6 +6,7 @@ import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart
 import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
 import 'package:air_remote/features/remote/presentation/widgets/touch_surface.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
@@ -50,13 +51,13 @@ class _PointerPanelState extends State<PointerPanel> {
   void initState() {
     super.initState();
     _cubit = context.read<PointerCubit>();
-    if (_cubit.state.gyroEnabled) unawaited(_cubit.startGyro());
+    unawaited(_cubit.show());
   }
 
   @override
   void dispose() {
     _hold?.cancel();
-    unawaited(_cubit.stopGyro());
+    unawaited(_cubit.hide());
     super.dispose();
   }
 
@@ -146,6 +147,8 @@ class _PointerPanelState extends State<PointerPanel> {
     final l10n = context.l10n;
     final theme = UnaTheme.of(context);
     final state = context.watch<PointerCubit>().state;
+    final settings = context.watch<SettingsCubit>();
+    final prefs = settings.state.settings;
 
     return UnaColumn(
       gap: GapSize.md,
@@ -194,11 +197,11 @@ class _PointerPanelState extends State<PointerPanel> {
           children: [
             UnaToggle(
               variant: UnaToggleVariant.outline,
-              value: state.gyroEnabled,
+              value: prefs.gyroEnabled,
               semanticLabel: l10n.gyroToggle,
               onChanged: (enabled) {
                 Haptics.selection(context);
-                unawaited(_cubit.setGyroEnabled(enabled: enabled));
+                settings.setGyroEnabled(value: enabled);
               },
               child: const Icon(PhosphorIconsRegular.compass),
             ),
@@ -216,10 +219,10 @@ class _PointerPanelState extends State<PointerPanel> {
             Text(l10n.sensitivity, style: theme.textTheme.small),
             Expanded(
               child: UnaSlider(
-                value: state.sensitivity,
+                value: prefs.sensitivity,
                 min: PointerState.minSensitivity,
                 max: PointerState.maxSensitivity,
-                onChanged: _cubit.setSensitivity,
+                onChanged: settings.setSensitivity,
               ),
             ),
           ],

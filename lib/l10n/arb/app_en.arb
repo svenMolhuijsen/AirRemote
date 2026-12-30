@@ -92,23 +92,7 @@
     "@keyboardPlaceholder": {
         "description": "keyboardPlaceholder"
     },
-    "laptopsTitle": "Paired devices",
-    "@laptopsTitle": {
-        "description": "laptopsTitle"
-    },
-    "noPairedLaptops": "No paired devices yet.",
-    "@noPairedLaptops": {
-        "description": "noPairedLaptops"
-    },
-    "pairNewLaptop": "Pair a new device",
-    "@pairNewLaptop": {
-        "description": "pairNewLaptop"
-    },
-    "behaviour": "Behaviour",
-    "@behaviour": {
-        "description": "behaviour"
-    },
-    "autoReconnect": "Auto-reconnect",
+    "autoReconnect": "Reconnect on start",
     "@autoReconnect": {
         "description": "autoReconnect"
     },
@@ -143,5 +127,65 @@
     "remoteBack": "Back",
     "@remoteBack": {
         "description": "remoteBack"
+    },
+    "settingsTitle": "Settings",
+    "@settingsTitle": {
+        "description": "settingsTitle"
+    },
+    "appearance": "Appearance",
+    "@appearance": {
+        "description": "appearance"
+    },
+    "appearanceSystem": "System",
+    "@appearanceSystem": {
+        "description": "appearanceSystem"
+    },
+    "appearanceLight": "Light",
+    "@appearanceLight": {
+        "description": "appearanceLight"
+    },
+    "appearanceDark": "Dark",
+    "@appearanceDark": {
+        "description": "appearanceDark"
+    },
+    "hapticsToggle": "Vibration",
+    "@hapticsToggle": {
+        "description": "hapticsToggle"
+    },
+    "hapticsDescription": "A light tick when you press a key or a button.",
+    "@hapticsDescription": {
+        "description": "hapticsDescription"
+    },
+    "mouseSection": "Mouse",
+    "@mouseSection": {
+        "description": "mouseSection"
+    },
+    "tabsSection": "Tabs",
+    "@tabsSection": {
+        "description": "tabsSection"
+    },
+    "tabsDescription": "Pick the modes you use. One always stays.",
+    "@tabsDescription": {
+        "description": "tabsDescription"
+    },
+    "connectionSection": "Connection",
+    "@connectionSection": {
+        "description": "connectionSection"
+    },
+    "autoReconnectDescription": "Connect to the last device when the app opens.",
+    "@autoReconnectDescription": {
+        "description": "autoReconnectDescription"
+    },
+    "knownDevices": "Your devices",
+    "@knownDevices": {
+        "description": "knownDevices"
+    },
+    "newDevices": "New devices",
+    "@newDevices": {
+        "description": "newDevices"
+    },
+    "lastUsed": "Last used",
+    "@lastUsed": {
+        "description": "lastUsed"
     }
 }

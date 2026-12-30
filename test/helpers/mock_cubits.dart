@@ -1,7 +1,5 @@
-import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
-import 'package:air_remote/features/pairing/presentation/cubit/paired_hosts_cubit.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
@@ -22,9 +20,6 @@ import 'package:una/una.dart';
 
 class MockHostScanCubit extends MockCubit<HostScanState>
     implements HostScanCubit;
-
-class MockPairedHostsCubit extends MockCubit<List<HostDevice>>
-    implements PairedHostsCubit;
 
 class MockConnectionBloc extends MockBloc<ConnectionEvent, ConnectionState>
     implements ConnectionBloc;
@@ -49,7 +44,6 @@ class MockMediaCubit extends MockCubit<MediaKey?> implements MediaCubit;
 class Mocks {
   new() {
     when(() => scan.state).thenReturn(const HostScanInitial());
-    when(() => paired.state).thenReturn(const []);
     when(() => connection.state).thenReturn(const ConnectionIdle());
     when(() => settings.state).thenReturn(const SettingsState());
     when(() => mode.state).thenReturn(RemoteMode.pointer);
@@ -57,14 +51,13 @@ class Mocks {
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});
     when(() => media.state).thenReturn(null);
-    when(pointer.startGyro).thenAnswer((_) async {});
-    when(pointer.stopGyro).thenAnswer((_) async {});
+    when(pointer.show).thenAnswer((_) async {});
+    when(pointer.hide).thenAnswer((_) async {});
     when(() => pointer.setGyroEnabled(enabled: any(named: 'enabled')))
         .thenAnswer((_) async {});
   }
 
   final scan = MockHostScanCubit();
-  final paired = MockPairedHostsCubit();
   final connection = MockConnectionBloc();
   final settings = MockSettingsCubit();
   final mode = MockRemoteModeCubit();
@@ -76,7 +69,6 @@ class Mocks {
   Widget wrap(Widget child) => MultiBlocProvider(
     providers: [
       BlocProvider<HostScanCubit>.value(value: scan),
-      BlocProvider<PairedHostsCubit>.value(value: paired),
       BlocProvider<ConnectionBloc>.value(value: connection),
       BlocProvider<SettingsCubit>.value(value: settings),
       BlocProvider<RemoteModeCubit>.value(value: mode),

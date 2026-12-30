@@ -6,11 +6,13 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
-import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,6 +47,14 @@ void main() {
     await tester.tap(modeTab(PhosphorIconsRegular.gameController));
     verify(() => mocks.mode.select(RemoteMode.gamepad)).called(1);
 
+    await tester.tap(find.byIcon(PhosphorIconsRegular.gear));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byType(SettingsPage), findsOneWidget);
+    Navigator.of(tester.element(find.byType(SettingsPage))).pop();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+
     await tester.tap(find.byIcon(PhosphorIconsRegular.power));
     verify(() => mocks.connection.add(const DisconnectionRequested()))
         .called(1);
@@ -55,9 +65,9 @@ void main() {
 
     testWidgets('the gyro runs while the mouse is shown', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
-      verify(mocks.pointer.startGyro).called(1);
+      verify(mocks.pointer.show).called(1);
       await tester.pumpWidget(const SizedBox());
-      verify(mocks.pointer.stopGyro).called(1);
+      verify(mocks.pointer.hide).called(1);
     });
 
     testWidgets('a still tap clicks when the finger lifts', (tester) async {
@@ -162,19 +172,17 @@ void main() {
     ) async {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.pointer.setGyroEnabled(enabled: false)).called(1);
+      verify(() => mocks.settings.setGyroEnabled(value: false)).called(1);
     });
 
-    testWidgets('a switched-off gyro stays off when the mouse opens', (
-      tester,
-    ) async {
-      when(() => mocks.pointer.state)
-          .thenReturn(const PointerState(gyroEnabled: false));
+    testWidgets('the switch shows the saved gyro choice', (tester) async {
+      when(() => mocks.settings.state).thenReturn(
+        const SettingsState(settings: AppSettings(gyroEnabled: false)),
+      );
       await pumpRemote(tester, RemoteMode.pointer);
-      verifyNever(mocks.pointer.startGyro);
 
       await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.pointer.setGyroEnabled(enabled: true)).called(1);
+      verify(() => mocks.settings.setGyroEnabled(value: true)).called(1);
     });
 
     testWidgets('the keyboard switch shows a small keyboard', (tester) async {
@@ -206,7 +214,7 @@ void main() {
     testWidgets('changes sensitivity', (tester) async {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.drag(find.byType(UnaSlider), const Offset(80, 0));
-      verify(() => mocks.pointer.setSensitivity(any())).called(greaterThan(0));
+      verify(() => mocks.settings.setSensitivity(any())).called(greaterThan(0));
     });
   });
 

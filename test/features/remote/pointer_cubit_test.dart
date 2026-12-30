@@ -99,16 +99,31 @@ void main() {
   );
 
   blocTest<PointerCubit, PointerState>(
-    'switching the gyro off stops it and is remembered',
+    'the gyro only runs while the mouse is on screen',
     build: build,
     act: (cubit) async {
+      // Switched on while the mouse is away: it waits.
+      await cubit.setGyroEnabled(enabled: true);
+      await cubit.show();
+      // Switched on again while running: nothing changes.
+      await cubit.setGyroEnabled(enabled: true);
       await cubit.setGyroEnabled(enabled: false);
       await cubit.setGyroEnabled(enabled: true);
+      await cubit.hide();
+      // Shown with the gyro off: it stays off.
+      await cubit.setGyroEnabled(enabled: false);
+      await cubit.show();
     },
     expect: () => const [
+      // The first emit always goes out, even when nothing changed.
+      PointerState(),
+      PointerState(gyroActive: true),
+      PointerState(gyroActive: true, gyroEnabled: false),
       PointerState(gyroEnabled: false),
       PointerState(),
       PointerState(gyroActive: true),
+      PointerState(),
+      PointerState(gyroEnabled: false),
     ],
   );
 

@@ -27,6 +27,21 @@ class PointerCubit extends Cubit<PointerState> {
   final WatchGyroscope _watchGyroscope;
   StreamSubscription<GyroSample>? _gyro;
 
+  /// Whether the mouse is on screen. The gyro only runs while it is.
+  bool _shown = false;
+
+  /// The mouse came on screen: start the gyro when it is switched on.
+  Future<void> show() async {
+    _shown = true;
+    if (state.gyroEnabled) await startGyro();
+  }
+
+  /// The mouse left the screen: stop the gyro.
+  Future<void> hide() async {
+    _shown = false;
+    await stopGyro();
+  }
+
   void setSensitivity(double value) => emit(
     state.copyWith(
       sensitivity: value.clamp(
@@ -56,13 +71,14 @@ class PointerCubit extends Cubit<PointerState> {
     });
   }
 
-  /// Turns moving with the phone on or off, and remembers the choice.
+  /// Turns moving with the phone on or off. Turned on, it starts only while
+  /// the mouse is on screen.
   Future<void> setGyroEnabled({required bool enabled}) async {
     emit(state.copyWith(gyroEnabled: enabled));
-    if (enabled) {
-      await startGyro();
-    } else {
+    if (!enabled) {
       await stopGyro();
+    } else if (_shown && !state.gyroActive) {
+      await startGyro();
     }
   }
 
