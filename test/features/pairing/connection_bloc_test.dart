@@ -1,6 +1,9 @@
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
+import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_dropped_connections.dart';
+import 'package:air_remote/features/pairing/domain/usecases/watch_incoming_connections.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +24,9 @@ void main() {
     requestPairing: RequestPairing(repository),
     confirmPairing: ConfirmPairing(repository),
     disconnectFromHost: DisconnectFromHost(repository),
+    openBluetoothSettings: OpenBluetoothSettings(repository),
+    watchIncomingConnections: WatchIncomingConnections(repository),
+    watchDroppedConnections: WatchDroppedConnections(repository),
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
@@ -114,4 +120,109 @@ void main() {
     act: (bloc) => bloc.add(const DisconnectionRequested()),
     expect: () => [const ConnectionIdle()],
   );
+
+  group('failures in a row', () {
+    void failPairing() =>
+        when(() => repository.requestPairing(any()))
+            .thenAnswer((_) async => throw Exception('refused'));
+
+    blocTest<ConnectionBloc, ConnectionState>(
+      'are counted, and the third one asks for help',
+      setUp: failPairing,
+      build: build,
+      act: (bloc) async {
+        for (var i = 0; i < ConnectionFailed.helpAfter; i++) {
+          bloc.add(const ConnectionRequested(testHost));
+          await Future<void>.delayed(Duration.zero);
+        }
+      },
+      expect: () => [
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(),
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(failures: 2),
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(failures: 3),
+      ],
+      verify: (bloc) {
+        final state = bloc.state as ConnectionFailed;
+        expect(state.needsHelp, isTrue);
+        expect(const ConnectionFailed(failures: 2).needsHelp, isFalse);
+      },
+    );
+
+    blocTest<ConnectionBloc, ConnectionState>(
+      'start again after a connection',
+      setUp: () {
+        when(() => repository.requestPairing(any()))
+            .thenAnswer((_) async => null);
+        when(() => repository.confirmPairing()).thenAnswer((_) async {});
+      },
+      build: build,
+      act: (bloc) async {
+        failPairing();
+        bloc.add(const ConnectionRequested(testHost));
+        await Future<void>.delayed(Duration.zero);
+        when(() => repository.requestPairing(any()))
+            .thenAnswer((_) async => null);
+        bloc.add(const ConnectionRequested(testHost));
+        await Future<void>.delayed(Duration.zero);
+        failPairing();
+        bloc.add(const ConnectionRequested(testHost));
+      },
+      skip: 4,
+      expect: () => [
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(),
+      ],
+    );
+
+    blocTest<ConnectionBloc, ConnectionState>(
+      'start again when the Bluetooth settings are opened',
+      setUp: () {
+        failPairing();
+        when(() => repository.openBluetoothSettings()).thenAnswer((_) async {});
+      },
+      build: build,
+      act: (bloc) async {
+        bloc.add(const ConnectionRequested(testHost));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const BluetoothSettingsRequested());
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const ConnectionRequested(testHost));
+      },
+      expect: () => [
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(),
+        const ConnectionIdle(),
+        const ConnectionInProgress(testHost),
+        const ConnectionFailed(),
+      ],
+      verify: (_) => verify(() => repository.openBluetoothSettings()).called(1),
+    );
+  });
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'a host that connects by itself is a connection',
+    setUp: () =>
+        when(() => repository.incomingConnections())
+            .thenAnswer((_) => Stream.value(testHost)),
+    build: build,
+    act: (bloc) => bloc.add(const IncomingConnectionsWatched()),
+    expect: () => [const ConnectionEstablished(testHost)],
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'a host that hangs up ends the connection; others are ignored',
+    setUp: () => when(() => repository.droppedConnections())
+        .thenAnswer((_) => Stream.fromIterable(['OTHER', testHost.address])),
+    build: build,
+    seed: () => const ConnectionEstablished(testHost),
+    act: (bloc) => bloc.add(const IncomingConnectionsWatched()),
+    expect: () => [const ConnectionLost(testHost)],
+  );
+
+  test('a lost connection names its host', () {
+    expect(const ConnectionLost(testHost).props, [testHost]);
+  });
 }

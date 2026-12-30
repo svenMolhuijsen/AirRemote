@@ -24,7 +24,9 @@ class HomeGate extends StatelessWidget {
       builder: (context, state) => CarouselSwitcher(
         index: _step(state),
         child: switch (state) {
-          ConnectionIdle() || ConnectionFailed() => const HomePage(),
+          ConnectionIdle() ||
+          ConnectionFailed() ||
+          ConnectionLost() => const HomePage(),
           ConnectionInProgress(:final host) => ConnectingPage(
             hostName: host.name,
           ),
@@ -37,7 +39,7 @@ class HomeGate extends StatelessWidget {
   }
 
   static int _step(ConnectionState state) => switch (state) {
-    ConnectionIdle() || ConnectionFailed() => 0,
+    ConnectionIdle() || ConnectionFailed() || ConnectionLost() => 0,
     ConnectionInProgress() => 1,
     ConnectionAwaitingConfirmation() => 2,
     ConnectionEstablished() => 3,

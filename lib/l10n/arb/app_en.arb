@@ -255,5 +255,58 @@
     "kindPhone": "Phone",
     "@kindPhone": {
         "description": "kindPhone"
+    },
+    "bluetoothHelpTitle": "Connecting keeps failing",
+    "@bluetoothHelpTitle": {
+        "description": "bluetoothHelpTitle"
+    },
+    "bluetoothHelpBody": "Switch Bluetooth on this phone off and on again, then tap the device once more. Android doesn't let apps do this themselves.",
+    "@bluetoothHelpBody": {
+        "description": "bluetoothHelpBody"
+    },
+    "openBluetoothSettings": "Open Bluetooth settings",
+    "@openBluetoothSettings": {
+        "description": "openBluetoothSettings"
+    },
+    "remoteChannel": "CH",
+    "@remoteChannel": {
+        "description": "Short label on the channel up/down rocker"
+    },
+    "findMe": "Let a laptop find this phone",
+    "visibleAs": "Visible as {name} · {time}",
+    "visibleHint": "Pick it in the Bluetooth list on your laptop or TV.",
+    "visibleRefused": "The phone may not be visible now. Try again.",
+    "@findMe": {
+        "description": "findMe"
+    },
+    "@visibleAs": {
+        "description": "Countdown while the phone is discoverable",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            },
+            "time": {
+                "type": "String"
+            }
+        }
+    },
+    "@visibleHint": {
+        "description": "visibleHint"
+    },
+    "@visibleRefused": {
+        "description": "visibleRefused"
+    },
+    "connectionLostTitle": "{name} closed the connection",
+    "connectionLostBody": "Some TVs only accept a keyboard or mouse they find themselves. Make this phone visible on the find page, then add it from the TV's Bluetooth menu.",
+    "@connectionLostTitle": {
+        "description": "The host ended the connection",
+        "placeholders": {
+            "name": {
+                "type": "String"
+            }
+        }
+    },
+    "@connectionLostBody": {
+        "description": "connectionLostBody"
     }
 }

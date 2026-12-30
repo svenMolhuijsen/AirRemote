@@ -27,7 +27,9 @@ class HomePage extends StatelessWidget {
     final l10n = context.l10n;
     final theme = UnaTheme.of(context);
     final known = context.watch<KnownDevicesCubit>().state;
-    final failed = context.watch<ConnectionBloc>().state is ConnectionFailed;
+    final connection = context.watch<ConnectionBloc>().state;
+    final failed = connection is ConnectionFailed;
+    final needsHelp = connection is ConnectionFailed && connection.needsHelp;
 
     void findDevices() => Navigator.of(context).push(ScanPage.route());
 
@@ -48,7 +50,33 @@ class HomePage extends StatelessWidget {
           gap: GapSize.md,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (failed)
+            if (connection is ConnectionLost)
+              Appear(
+                child: UnaAlert(
+                  variant: UnaAlertVariant.warning,
+                  title: Text(l10n.connectionLostTitle(connection.host.name)),
+                  description: Text(l10n.connectionLostBody),
+                ),
+              )
+            else if (needsHelp)
+              Appear(
+                child: UnaAlert(
+                  variant: UnaAlertVariant.warning,
+                  title: Text(l10n.bluetoothHelpTitle),
+                  description: Text(l10n.bluetoothHelpBody),
+                  bottom: Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: UnaButton.outline(
+                      leading: const Icon(PhosphorIconsRegular.bluetooth),
+                      onPressed: () => context.read<ConnectionBloc>().add(
+                        const BluetoothSettingsRequested(),
+                      ),
+                      child: Text(l10n.openBluetoothSettings),
+                    ),
+                  ),
+                ),
+              )
+            else if (failed)
               Appear(
                 child: Text(
                   l10n.connectionFailed,

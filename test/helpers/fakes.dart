@@ -5,7 +5,13 @@ import 'package:air_remote/features/remote/domain/repositories/motion_repository
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockPairingRepository extends Mock implements PairingRepository;
+class MockPairingRepository extends Mock implements PairingRepository {
+  /// Nothing connects by itself unless a test says so.
+  new() {
+    when(incomingConnections).thenAnswer((_) => const Stream.empty());
+    when(droppedConnections).thenAnswer((_) => const Stream.empty());
+  }
+}
 
 class MockRemoteInputRepository extends Mock implements RemoteInputRepository;
 
@@ -13,4 +19,10 @@ class MockMotionRepository extends Mock implements MotionRepository;
 
 const testHost = HostDevice(address: 'AA:BB', name: 'Test laptop');
 
-class MockHidChannel extends Mock implements HidChannel;
+class MockHidChannel extends Mock implements HidChannel {
+  /// Nothing connects by itself unless a test says so.
+  new() {
+    when(incoming).thenAnswer((_) => const Stream.empty());
+    when(dropped).thenAnswer((_) => const Stream.empty());
+  }
+}
