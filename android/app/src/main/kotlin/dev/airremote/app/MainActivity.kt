@@ -11,6 +11,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         hid = HidController(this, flutterEngine.dartExecutor.binaryMessenger)
+        CrispHaptics(this).attach(flutterEngine, flutterEngine.dartExecutor.binaryMessenger)
+        NetworkChannel(this, flutterEngine.dartExecutor.binaryMessenger)
     }
 
     override fun onRequestPermissionsResult(

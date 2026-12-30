@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/pairing/data/repositories/preferences_known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
@@ -35,6 +36,9 @@ void main() {
           name: 'Pixel',
           kind: HostKind.phone,
           paired: true,
+          link: HostLink.wifi,
+          platform: 'Google TV',
+          model: 'Google Chromecast',
         ),
         lastUsed: DateTime(2026, 12, 28),
       ),

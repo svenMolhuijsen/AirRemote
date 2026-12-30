@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_keyboard_input.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -53,5 +56,47 @@ void main() {
       ..toggleModifier(KeyModifier.alt)
       ..toggleModifier(KeyModifier.alt);
     expect(cubit.state, isEmpty);
+  });
+
+  test('a held key repeats until it is let go', () {
+    fakeAsync((async) {
+      void sent(SpecialKey key, int times) =>
+          verify(() => input.pressKey(key, modifiers: any(named: 'modifiers')))
+              .called(times);
+      cubit.holdKey(SpecialKey.arrowDown);
+      sent(SpecialKey.arrowDown, 1);
+      async.elapse(KeyboardCubit.repeatDelay);
+      sent(SpecialKey.arrowDown, 1);
+      async.elapse(KeyboardCubit.repeatInterval * 2);
+      sent(SpecialKey.arrowDown, 2);
+      cubit.releaseKey();
+      async.elapse(KeyboardCubit.repeatInterval * 3);
+      verifyNever(
+        () => input.pressKey(
+          SpecialKey.arrowDown,
+          modifiers: any(named: 'modifiers'),
+        ),
+      );
+      // A key still held stops when the cubit closes.
+      cubit.holdKey(SpecialKey.arrowUp);
+      unawaited(cubit.close());
+      async.elapse(KeyboardCubit.repeatDelay * 2);
+      sent(SpecialKey.arrowUp, 1);
+    });
+  });
+
+  test('a held key reports each repeat, not the first press', () {
+    fakeAsync((async) {
+      var repeats = 0;
+      cubit.holdKey(SpecialKey.arrowDown, onRepeat: () => repeats++);
+      expect(repeats, 0);
+      async.elapse(KeyboardCubit.repeatDelay);
+      expect(repeats, 1);
+      async.elapse(KeyboardCubit.repeatInterval * 2);
+      expect(repeats, 3);
+      cubit.releaseKey();
+      async.elapse(KeyboardCubit.repeatInterval * 2);
+      expect(repeats, 3);
+    });
   });
 }

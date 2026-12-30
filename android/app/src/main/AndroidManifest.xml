@@ -5,6 +5,14 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
     <!-- Android 12 and higher -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Crisp haptics play vibrator primitives directly (CrispHaptics). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Google TV over Wi-Fi: the remote protocol and mDNS discovery. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hold-to-talk: the phone's microphone to the TV's voice search. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- Lets a laptop find the phone (ACTION_REQUEST_DISCOVERABLE). -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission

@@ -1,3 +1,4 @@
+import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:flutter/widgets.dart' hide ConnectionState;
@@ -40,7 +41,10 @@ class ConfirmPairingPage extends StatelessWidget {
                 Expanded(
                   child: UnaButton.outline(
                     expands: true,
-                    onPressed: () => bloc.add(const ConnectionCancelled()),
+                    onPressed: withTap(
+                      context,
+                      () => bloc.add(const ConnectionCancelled()),
+                    ),
                     child: Text(l10n.cancel),
                   ),
                 ),
