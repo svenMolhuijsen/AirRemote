@@ -177,7 +177,11 @@ class _PointerPanelState extends State<PointerPanel> {
                             : theme.colorScheme.mutedForeground,
                       ),
                       Text(
-                        _selecting ? l10n.selecting : l10n.pointerHint,
+                        _selecting
+                            ? l10n.selecting
+                            : prefs.gyroEnabled
+                            ? l10n.pointerHint
+                            : l10n.pointerHintNoGyro,
                         textAlign: TextAlign.center,
                         style: _selecting
                             ? theme.textTheme.large
@@ -195,16 +199,23 @@ class _PointerPanelState extends State<PointerPanel> {
         UnaRow(
           gap: GapSize.sm,
           children: [
-            UnaToggle(
-              variant: UnaToggleVariant.outline,
-              value: prefs.gyroEnabled,
-              semanticLabel: l10n.gyroToggle,
-              onChanged: (enabled) {
-                Haptics.selection(context);
-                settings.setGyroEnabled(value: enabled);
-              },
-              child: const Icon(PhosphorIconsRegular.compass),
-            ),
+            // A short pause for the air mouse; gone when it is off in the
+            // settings.
+            if (prefs.gyroEnabled)
+              UnaToggle(
+                variant: UnaToggleVariant.outline,
+                value: !state.gyroPaused,
+                semanticLabel: l10n.gyroPause,
+                onChanged: (moving) {
+                  Haptics.selection(context);
+                  unawaited(_cubit.setGyroPaused(paused: !moving));
+                },
+                child: Icon(
+                  state.gyroPaused
+                      ? PhosphorIconsRegular.pause
+                      : PhosphorIconsRegular.compass,
+                ),
+              ),
             UnaToggle(
               variant: UnaToggleVariant.outline,
               value: _keyboardOpen,

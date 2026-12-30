@@ -94,6 +94,7 @@ class SettingsPage extends StatelessWidget {
             section(l10n.mouseSection),
             toggle(
               label: l10n.gyroToggle,
+              description: l10n.gyroDescription,
               value: settings.gyroEnabled,
               onChanged: (value) => cubit.setGyroEnabled(value: value),
             ),

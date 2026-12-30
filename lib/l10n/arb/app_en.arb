@@ -108,7 +108,7 @@
     "@selecting": {
         "description": "selecting"
     },
-    "gyroToggle": "Move with the phone",
+    "gyroToggle": "Air mouse",
     "@gyroToggle": {
         "description": "gyroToggle"
     },
@@ -187,5 +187,17 @@
     "lastUsed": "Last used",
     "@lastUsed": {
         "description": "lastUsed"
+    },
+    "gyroDescription": "Move the cursor by tilting the phone.",
+    "@gyroDescription": {
+        "description": "gyroDescription"
+    },
+    "gyroPause": "Pause air mouse",
+    "@gyroPause": {
+        "description": "gyroPause"
+    },
+    "pointerHintNoGyro": "Drag to move. Tap to click, hold to select, two fingers to scroll.",
+    "@pointerHintNoGyro": {
+        "description": "pointerHintNoGyro"
     }
 }

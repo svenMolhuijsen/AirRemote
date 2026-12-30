@@ -148,4 +148,37 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     verify(() => input.scroll(1, 2)).called(1);
   });
+
+  blocTest<PointerCubit, PointerState>(
+    'a pause stops the gyro for now and ends with the mouse screen',
+    build: build,
+    act: (cubit) async {
+      await cubit.show();
+      await cubit.setGyroPaused(paused: true);
+      // Switching the setting on again keeps the pause.
+      await cubit.setGyroEnabled(enabled: true);
+      await cubit.setGyroPaused(paused: false);
+      await cubit.setGyroPaused(paused: true);
+      await cubit.hide();
+      // Back on screen: running again.
+      await cubit.show();
+      // The setting off ends a pause as well.
+      await cubit.setGyroPaused(paused: true);
+      await cubit.setGyroEnabled(enabled: false);
+    },
+    expect: () => const [
+      PointerState(gyroActive: true),
+      PointerState(gyroActive: true, gyroPaused: true),
+      PointerState(gyroPaused: true),
+      PointerState(),
+      PointerState(gyroActive: true),
+      PointerState(gyroActive: true, gyroPaused: true),
+      PointerState(gyroPaused: true),
+      PointerState(),
+      PointerState(gyroActive: true),
+      PointerState(gyroActive: true, gyroPaused: true),
+      PointerState(gyroPaused: true),
+      PointerState(gyroEnabled: false),
+    ],
+  );
 }

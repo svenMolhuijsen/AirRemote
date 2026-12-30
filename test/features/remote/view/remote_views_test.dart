@@ -6,6 +6,7 @@ import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
+import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/remote/presentation/widgets/joystick.dart';
 import 'package:air_remote/features/remote/presentation/widgets/key_strip.dart';
@@ -167,22 +168,38 @@ void main() {
       verify(() => mocks.pointer.click(PointerButton.right)).called(1);
     });
 
-    testWidgets('the gyro switch turns moving with the phone off', (
+    testWidgets('the air mouse button pauses and resumes for now', (
       tester,
     ) async {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.settings.setGyroEnabled(value: false)).called(1);
+      verify(() => mocks.pointer.setGyroPaused(paused: true)).called(1);
+      // A pause leaves the setting alone.
+      verifyNever(
+        () => mocks.settings.setGyroEnabled(value: any(named: 'value')),
+      );
     });
 
-    testWidgets('the switch shows the saved gyro choice', (tester) async {
+    testWidgets('a paused air mouse shows a pause icon and resumes', (
+      tester,
+    ) async {
+      when(() => mocks.pointer.state)
+          .thenReturn(const PointerState(gyroPaused: true));
+      await pumpRemote(tester, RemoteMode.pointer);
+      await tester.tap(find.byIcon(PhosphorIconsRegular.pause));
+      verify(() => mocks.pointer.setGyroPaused(paused: false)).called(1);
+    });
+
+    testWidgets('with the air mouse off the button and the tilt hint go', (
+      tester,
+    ) async {
       when(() => mocks.settings.state).thenReturn(
         const SettingsState(settings: AppSettings(gyroEnabled: false)),
       );
       await pumpRemote(tester, RemoteMode.pointer);
-
-      await tester.tap(find.byIcon(PhosphorIconsRegular.compass));
-      verify(() => mocks.settings.setGyroEnabled(value: true)).called(1);
+      expect(find.byIcon(PhosphorIconsRegular.compass), findsNothing);
+      expect(find.textContaining('Tilt or drag'), findsNothing);
+      expect(find.textContaining('Drag to move'), findsOneWidget);
     });
 
     testWidgets('the keyboard switch shows a small keyboard', (tester) async {

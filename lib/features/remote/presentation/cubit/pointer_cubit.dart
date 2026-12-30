@@ -30,16 +30,31 @@ class PointerCubit extends Cubit<PointerState> {
   /// Whether the mouse is on screen. The gyro only runs while it is.
   bool _shown = false;
 
+  /// Whether the gyro should run now.
+  bool get _wanted => _shown && state.gyroEnabled && !state.gyroPaused;
+
   /// The mouse came on screen: start the gyro when it is switched on.
   Future<void> show() async {
     _shown = true;
-    if (state.gyroEnabled) await startGyro();
+    if (_wanted) await startGyro();
   }
 
-  /// The mouse left the screen: stop the gyro.
+  /// The mouse left the screen: stop the gyro and end a pause.
   Future<void> hide() async {
     _shown = false;
     await stopGyro();
+    if (state.gyroPaused) emit(state.copyWith(gyroPaused: false));
+  }
+
+  /// Pauses the air mouse for now, or resumes it, without touching the
+  /// setting.
+  Future<void> setGyroPaused({required bool paused}) async {
+    emit(state.copyWith(gyroPaused: paused));
+    if (paused) {
+      await stopGyro();
+    } else if (_wanted && !state.gyroActive) {
+      await startGyro();
+    }
   }
 
   void setSensitivity(double value) => emit(
@@ -71,13 +86,18 @@ class PointerCubit extends Cubit<PointerState> {
     });
   }
 
-  /// Turns moving with the phone on or off. Turned on, it starts only while
-  /// the mouse is on screen.
+  /// The air mouse setting. Turned on, the gyro starts only while the
+  /// mouse is on screen and not paused; turned off, a pause ends too.
   Future<void> setGyroEnabled({required bool enabled}) async {
-    emit(state.copyWith(gyroEnabled: enabled));
+    emit(
+      state.copyWith(
+        gyroEnabled: enabled,
+        gyroPaused: enabled && state.gyroPaused,
+      ),
+    );
     if (!enabled) {
       await stopGyro();
-    } else if (_shown && !state.gyroActive) {
+    } else if (_wanted && !state.gyroActive) {
       await startGyro();
     }
   }

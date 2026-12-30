@@ -27,7 +27,7 @@
     "modePointer": "Muis",
     "pointerHint": "Kantel of sleep om te bewegen. Tik om te klikken, houd vast om te selecteren, scroll met twee vingers.",
     "selecting": "Selecteren… laat los om te stoppen",
-    "gyroToggle": "Bewegen met de telefoon",
+    "gyroToggle": "Air mouse",
     "hideKeyboard": "Toetsenbord verbergen",
     "modeRemote": "Remote",
     "remoteOk": "OK",
@@ -46,5 +46,8 @@
     "autoReconnectDescription": "Verbind met het laatste apparaat als de app opent.",
     "knownDevices": "Je apparaten",
     "newDevices": "Nieuwe apparaten",
-    "lastUsed": "Laatst gebruikt"
+    "lastUsed": "Laatst gebruikt",
+    "gyroDescription": "Beweeg de cursor door de telefoon te kantelen.",
+    "gyroPause": "Air mouse pauzeren",
+    "pointerHintNoGyro": "Sleep om te bewegen. Tik om te klikken, houd vast om te selecteren, scroll met twee vingers."
 }

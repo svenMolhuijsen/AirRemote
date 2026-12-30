@@ -27,7 +27,7 @@
     "modePointer": "Ratón",
     "pointerHint": "Inclina o arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar.",
     "selecting": "Seleccionando… suelta para terminar",
-    "gyroToggle": "Mover con el teléfono",
+    "gyroToggle": "Air mouse",
     "hideKeyboard": "Ocultar teclado",
     "modeRemote": "Mando",
     "remoteOk": "OK",
@@ -46,5 +46,8 @@
     "autoReconnectDescription": "Conecta con el último dispositivo al abrir la app.",
     "knownDevices": "Tus dispositivos",
     "newDevices": "Dispositivos nuevos",
-    "lastUsed": "Último usado"
+    "lastUsed": "Último usado",
+    "gyroDescription": "Mueve el cursor inclinando el teléfono.",
+    "gyroPause": "Pausar air mouse",
+    "pointerHintNoGyro": "Arrastra para mover. Toca para hacer clic, mantén para seleccionar, dos dedos para desplazar."
 }

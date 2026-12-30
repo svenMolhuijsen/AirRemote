@@ -39,7 +39,7 @@ void main() {
     await tapSwitch(tester, 'Vibration');
     verify(() => mocks.settings.setHaptics(value: false)).called(1);
 
-    await tapSwitch(tester, 'Move with the phone');
+    await tapSwitch(tester, 'Air mouse');
     verify(() => mocks.settings.setGyroEnabled(value: false)).called(1);
 
     await tester.drag(find.byType(UnaSlider), const Offset(60, 0));

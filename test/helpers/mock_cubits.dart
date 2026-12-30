@@ -53,6 +53,8 @@ class Mocks {
     when(() => media.state).thenReturn(null);
     when(pointer.show).thenAnswer((_) async {});
     when(pointer.hide).thenAnswer((_) async {});
+    when(() => pointer.setGyroPaused(paused: any(named: 'paused')))
+        .thenAnswer((_) async {});
     when(() => pointer.setGyroEnabled(enabled: any(named: 'enabled')))
         .thenAnswer((_) async {});
   }
