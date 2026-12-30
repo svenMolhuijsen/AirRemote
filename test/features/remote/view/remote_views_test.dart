@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
@@ -167,7 +166,6 @@ void main() {
       await pumpRemote(tester, RemoteMode.pointer);
       await tester.tap(find.text('Left click'));
       await tester.tap(find.text('Right click'));
-      await tester.pump(HapticPatterns.doubleTickGap);
 
       verify(() => mocks.pointer.click(PointerButton.left)).called(1);
       verify(() => mocks.pointer.click(PointerButton.right)).called(1);

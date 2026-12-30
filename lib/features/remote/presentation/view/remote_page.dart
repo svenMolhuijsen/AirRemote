@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
@@ -160,15 +161,17 @@ class _RemotePageState extends State<RemotePage> {
             leading: UnaIconButton.ghost(
               icon: const Icon(PhosphorIconsRegular.arrowLeft),
               semanticLabel: l10n.disconnect,
-              onPressed: _leave,
+              onPressed: withTap(context, _leave),
             ),
             title: Text(widget.hostName),
             actions: [
               UnaIconButton.ghost(
                 icon: const Icon(PhosphorIconsRegular.gear),
                 semanticLabel: l10n.settingsTitle,
-                onPressed: () =>
-                    Navigator.of(context).push(SettingsPage.route()),
+                onPressed: withTap(
+                  context,
+                  () => Navigator.of(context).push(SettingsPage.route()),
+                ),
               ),
             ],
           ),

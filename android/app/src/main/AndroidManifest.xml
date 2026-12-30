@@ -5,6 +5,8 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" android:maxSdkVersion="30" />
     <!-- Android 12 and higher -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <!-- Crisp haptics play vibrator primitives directly (CrispHaptics). -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Lets a laptop find the phone (ACTION_REQUEST_DISCOVERABLE). -->
     <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-permission

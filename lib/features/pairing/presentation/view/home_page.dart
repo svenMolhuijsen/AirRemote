@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:air_remote/core/haptics/crisp.dart';
 import 'package:air_remote/core/ui/appear.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
@@ -40,7 +41,10 @@ class HomePage extends StatelessWidget {
           UnaIconButton.ghost(
             icon: const Icon(PhosphorIconsRegular.gear),
             semanticLabel: l10n.settingsTitle,
-            onPressed: () => Navigator.of(context).push(SettingsPage.route()),
+            onPressed: withTap(
+              context,
+              () => Navigator.of(context).push(SettingsPage.route()),
+            ),
           ),
         ],
       ),
@@ -68,8 +72,11 @@ class HomePage extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 12),
                     child: UnaButton.outline(
                       leading: const Icon(PhosphorIconsRegular.bluetooth),
-                      onPressed: () => context.read<ConnectionBloc>().add(
-                        const BluetoothSettingsRequested(),
+                      onPressed: withTap(
+                        context,
+                        () => context.read<ConnectionBloc>().add(
+                          const BluetoothSettingsRequested(),
+                        ),
                       ),
                       child: Text(l10n.openBluetoothSettings),
                     ),
@@ -128,7 +135,7 @@ class HomePage extends StatelessWidget {
         child: UnaButton(
           expands: true,
           leading: const Icon(PhosphorIconsRegular.magnifyingGlass),
-          onPressed: findDevices,
+          onPressed: withTap(context, findDevices),
           child: Text(l10n.findDevices),
         ),
       ),
@@ -293,10 +300,10 @@ class _RenameDialogState extends State<_RenameDialog> {
       title: Text(l10n.renameDevice),
       actions: [
         UnaButton.outline(
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: withTap(context, () => Navigator.of(context).pop()),
           child: Text(l10n.cancel),
         ),
-        UnaButton(onPressed: _save, child: Text(l10n.save)),
+        UnaButton(onPressed: withTap(context, _save), child: Text(l10n.save)),
       ],
       child: UnaTextField(
         controller: _controller,
