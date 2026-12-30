@@ -112,6 +112,10 @@ class _Session implements GoogleTvSession {
       _Voice(await _remote.startVoice());
 
   @override
+  Stream<bool> get typing =>
+      _remote.textFieldChanges.map((field) => field != null).distinct();
+
+  @override
   Stream<String> get apps => _remote.changes
       .map((state) => state.app)
       .where((app) => app != null && app.isNotEmpty)

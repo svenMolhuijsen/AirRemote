@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:air_remote/core/connection/host_link.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
@@ -6,6 +8,9 @@ import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
+import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -175,4 +180,64 @@ void main() {
       expect(find.text(text), findsOneWidget);
     });
   }
+
+  testWidgets('the TV keyboard opens the keyboard tab, and back', (
+    tester,
+  ) async {
+    registerFallbackValue(RemoteMode.remote);
+    final typing = StreamController<bool>();
+    addTearDown(typing.close);
+    whenListen(
+      mocks.mode,
+      const Stream<RemoteMode>.empty(),
+      initialState: RemoteMode.remote,
+    );
+    whenListen(mocks.typing, typing.stream, initialState: false);
+    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    await tester.pumpScreen(
+      mocks,
+      const RemotePage(hostName: 'TV', link: HostLink.wifi),
+    );
+    typing.add(true);
+    await tester.pump();
+    verify(() => mocks.mode.select(RemoteMode.keyboard)).called(1);
+
+    // Already on the keyboard: no second switch.
+    when(() => mocks.mode.state).thenReturn(RemoteMode.keyboard);
+    typing.add(true);
+    await tester.pump();
+    verifyNever(() => mocks.mode.select(RemoteMode.keyboard));
+
+    typing.add(false);
+    await tester.pump();
+    verify(() => mocks.mode.select(RemoteMode.remote)).called(1);
+
+    // Closing again without an automatic switch does nothing.
+    typing.add(false);
+    await tester.pump();
+    verifyNever(() => mocks.mode.select(any()));
+  });
+
+  testWidgets('no keyboard tab: the TV keyboard changes nothing', (
+    tester,
+  ) async {
+    when(() => mocks.settings.state).thenReturn(
+      const SettingsState(
+        settings: AppSettings(hiddenModes: {RemoteMode.keyboard}),
+      ),
+    );
+    registerFallbackValue(RemoteMode.remote);
+    whenListen(mocks.typing, Stream.value(true), initialState: false);
+    whenListen(
+      mocks.mode,
+      const Stream<RemoteMode>.empty(),
+      initialState: RemoteMode.remote,
+    );
+    await tester.pumpScreen(
+      mocks,
+      const RemotePage(hostName: 'TV', link: HostLink.wifi),
+    );
+    await tester.pump();
+    verifyNever(() => mocks.mode.select(any()));
+  });
 }

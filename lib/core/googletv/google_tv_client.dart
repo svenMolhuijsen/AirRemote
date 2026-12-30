@@ -73,6 +73,10 @@ abstract interface class GoogleTvSession {
   /// The package of each app that comes to the front on the TV.
   Stream<String> get apps;
 
+  /// True when a text field on the TV takes typing (its keyboard opens),
+  /// false when it lets go.
+  Stream<bool> get typing;
+
   /// Opens the TV's voice search and returns the session to feed it
   /// audio. Throws when the TV has no voice search.
   Future<GoogleTvVoice> startVoice();

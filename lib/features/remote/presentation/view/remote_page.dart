@@ -6,6 +6,7 @@ import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.da
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/usecases/modes_for_link.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/gamepad_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/keyboard_panel.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_panel.dart';
@@ -101,6 +102,29 @@ class _RemotePageState extends State<RemotePage> {
     unawaited(_slideTo(context.read<RemoteModeCubit>().state));
   }
 
+  /// The mode to go back to when the TV's keyboard closes again, if the
+  /// remote switched to the keyboard for it.
+  RemoteMode? _beforeTyping;
+
+  /// A text field on the TV took the focus: show the keyboard tab, and go
+  /// back to where the user was when the field lets go.
+  void _followTyping(bool typing) {
+    final modes = context.read<RemoteModeCubit>();
+    final mode = modes.state;
+    if (typing) {
+      if (mode == RemoteMode.keyboard ||
+          !_modes.contains(RemoteMode.keyboard)) {
+        return;
+      }
+      _beforeTyping = mode;
+      modes.select(RemoteMode.keyboard);
+    } else {
+      final back = _beforeTyping;
+      _beforeTyping = null;
+      if (back != null && mode == RemoteMode.keyboard) modes.select(back);
+    }
+  }
+
   /// Ends the connection; the start page follows it.
   void _leave() =>
       context.read<ConnectionBloc>().add(const DisconnectionRequested());
@@ -157,79 +181,85 @@ class _RemotePageState extends State<RemotePage> {
     };
 
     // Android's back does the same as the arrow, instead of closing the app.
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _leave();
-      },
-      child: BlocListener<RemoteModeCubit, RemoteMode>(
-        listener: (context, mode) {
-          // Leaving the keyboard page puts the phone's keyboard away at once,
-          // not after the page has slid off.
-          if (mode != RemoteMode.keyboard) {
-            FocusManager.instance.primaryFocus?.unfocus();
-          }
-          if (!_dragging) unawaited(_slideTo(mode));
+    return BlocListener<TvTypingCubit, bool>(
+      listener: (context, typing) => _followTyping(typing),
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _leave();
         },
-        child: UnaScaffold(
-          appBar: UnaAppBar(
-            // Back to the devices; that ends the connection.
-            leading: UnaIconButton.ghost(
-              icon: const Icon(PhosphorIconsRegular.arrowLeft),
-              semanticLabel: l10n.disconnect,
-              onPressed: withTap(context, _leave),
-            ),
-            title: Text(widget.hostName),
-            actions: [
-              UnaIconButton.ghost(
-                icon: const Icon(PhosphorIconsRegular.gear),
-                semanticLabel: l10n.settingsTitle,
-                onPressed: withTap(
-                  context,
-                  () => Navigator.of(context).push(SettingsPage.route()),
-                ),
+        child: BlocListener<RemoteModeCubit, RemoteMode>(
+          listener: (context, mode) {
+            // Leaving the keyboard page puts the phone's keyboard away at once,
+            // not after the page has slid off.
+            if (mode != RemoteMode.keyboard) {
+              FocusManager.instance.primaryFocus?.unfocus();
+            }
+            if (!_dragging) unawaited(_slideTo(mode));
+          },
+          child: UnaScaffold(
+            appBar: UnaAppBar(
+              // Back to the devices; that ends the connection.
+              leading: UnaIconButton.ghost(
+                icon: const Icon(PhosphorIconsRegular.arrowLeft),
+                semanticLabel: l10n.disconnect,
+                onPressed: withTap(context, _leave),
               ),
-            ],
-          ),
-          body: UnaPageContainer(
-            child: UnaColumn(
-              gap: GapSize.md,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Only one tab left: no bar needed.
-                if (modes.length > 1)
-                  LayoutBuilder(
-                    builder: (context, constraints) => Listener(
-                      // Only watches the finger; the bar handles the gesture.
-                      onPointerDown: (event) =>
-                          _dragStart = event.localPosition.dx,
-                      onPointerMove: (event) =>
-                          _follow(event, constraints.maxWidth),
-                      onPointerUp: (_) => _release(),
-                      onPointerCancel: (_) => _release(),
-                      child: UnaTabBar<RemoteMode>(
-                        variant: UnaTabBarVariant.segmented,
-                        expandTabs: true,
-                        value: mode,
-                        onChanged: (mode) {
-                          Haptics.selection(context);
-                          context.read<RemoteModeCubit>().select(mode);
-                        },
-                        tabs: [for (final value in modes) tabs[value]!],
-                      ),
-                    ),
-                  ),
-                Expanded(
-                  child: PageView(
-                    controller: _pages,
-                    physics: const NeverScrollableScrollPhysics(),
-                    children: [
-                      for (final value in modes)
-                        KeyedSubtree(key: ValueKey(value), child: panel(value)),
-                    ],
+              title: Text(widget.hostName),
+              actions: [
+                UnaIconButton.ghost(
+                  icon: const Icon(PhosphorIconsRegular.gear),
+                  semanticLabel: l10n.settingsTitle,
+                  onPressed: withTap(
+                    context,
+                    () => Navigator.of(context).push(SettingsPage.route()),
                   ),
                 ),
               ],
+            ),
+            body: UnaPageContainer(
+              child: UnaColumn(
+                gap: GapSize.md,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // Only one tab left: no bar needed.
+                  if (modes.length > 1)
+                    LayoutBuilder(
+                      builder: (context, constraints) => Listener(
+                        // Only watches the finger; the bar handles the gesture.
+                        onPointerDown: (event) =>
+                            _dragStart = event.localPosition.dx,
+                        onPointerMove: (event) =>
+                            _follow(event, constraints.maxWidth),
+                        onPointerUp: (_) => _release(),
+                        onPointerCancel: (_) => _release(),
+                        child: UnaTabBar<RemoteMode>(
+                          variant: UnaTabBarVariant.segmented,
+                          expandTabs: true,
+                          value: mode,
+                          onChanged: (mode) {
+                            Haptics.selection(context);
+                            context.read<RemoteModeCubit>().select(mode);
+                          },
+                          tabs: [for (final value in modes) tabs[value]!],
+                        ),
+                      ),
+                    ),
+                  Expanded(
+                    child: PageView(
+                      controller: _pages,
+                      physics: const NeverScrollableScrollPhysics(),
+                      children: [
+                        for (final value in modes)
+                          KeyedSubtree(
+                            key: ValueKey(value),
+                            child: panel(value),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/tv_apps_repository.dart';
+import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
 import 'package:air_remote/features/remote/domain/usecases/open_tv_app.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_gamepad_input.dart';
@@ -18,6 +19,7 @@ import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_apps_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -36,6 +38,10 @@ class RemoteProviders extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => RemoteModeCubit()),
+        BlocProvider(
+          create: (context) =>
+              TvTypingCubit(repository: context.read<TvTypingRepository>()),
+        ),
         BlocProvider(
           create: (context) =>
               VoiceCubit(talk: TalkToTv(context.read<VoiceRepository>())),

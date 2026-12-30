@@ -10,7 +10,10 @@ import 'package:una/una.dart';
 /// Hold to talk to the TV. The button lights up while the TV listens, and a
 /// short line under it says why it could not.
 class VoiceButton extends StatelessWidget {
-  const new({super.key});
+  const new({this.size = 48, super.key});
+
+  /// The diameter of the button.
+  final double size;
 
   @override
   Widget build(BuildContext context) {
@@ -27,13 +30,20 @@ class VoiceButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: 4,
       children: [
+        // Always in the accent colour so it stands out; the icon fills
+        // while the TV listens.
         RemoteButton(
-          size: 48,
-          primary: state == VoiceState.listening,
+          size: size,
+          primary: true,
           semanticLabel: l10n.voiceHold,
           onHoldStart: () => unawaited(voice.hold()),
           onHoldEnd: () => unawaited(voice.release()),
-          child: const Icon(PhosphorIconsBold.microphone, size: 20),
+          child: Icon(
+            state == VoiceState.listening
+                ? PhosphorIconsFill.microphone
+                : PhosphorIconsBold.microphone,
+            size: size * .4,
+          ),
         ),
         if (problem != null)
           SizedBox(

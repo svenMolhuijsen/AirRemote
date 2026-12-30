@@ -23,10 +23,12 @@ import 'package:air_remote/features/remote/data/datasources/sensors_motion_data_
 import 'package:air_remote/features/remote/data/repositories/motion_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/remote_input_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/tv_apps_repository_impl.dart';
+import 'package:air_remote/features/remote/data/repositories/tv_typing_repository_impl.dart';
 import 'package:air_remote/features/remote/data/repositories/voice_repository_impl.dart';
 import 'package:air_remote/features/remote/domain/repositories/motion_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/remote_input_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/tv_apps_repository.dart';
+import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
 import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
 import 'package:air_remote/features/remote/presentation/remote_providers.dart';
 import 'package:air_remote/features/settings/data/repositories/preferences_settings_repository.dart';
@@ -125,6 +127,9 @@ class App extends StatelessWidget {
         ),
         RepositoryProvider<TvAppsRepository>(
           create: (_) => tvAppsRepository ?? TvAppsRepositoryImpl(link: tv),
+        ),
+        RepositoryProvider<TvTypingRepository>(
+          create: (_) => TvTypingRepositoryImpl(link: tv),
         ),
         RepositoryProvider<VoiceRepository>(
           create: (_) =>

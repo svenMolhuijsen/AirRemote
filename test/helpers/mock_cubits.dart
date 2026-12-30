@@ -14,6 +14,7 @@ import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/tv_apps_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -58,6 +59,8 @@ class MockTvAppsCubit extends MockCubit<List<TvApp>> implements TvAppsCubit;
 
 class MockVoiceCubit extends MockCubit<VoiceState> implements VoiceCubit;
 
+class MockTvTypingCubit extends MockCubit<bool> implements TvTypingCubit;
+
 /// Every app-level cubit as a mock with a neutral state.
 class Mocks {
   new() {
@@ -78,6 +81,7 @@ class Mocks {
     when(() => apps.state)
         .thenReturn([...TvApp.known, TvApp.fromPackage('com.plexapp.android')]);
     when(() => voice.state).thenReturn(VoiceState.idle);
+    when(() => typing.state).thenReturn(false);
     when(voice.hold).thenAnswer((_) async {});
     when(voice.release).thenAnswer((_) async {});
     when(pointer.show).thenAnswer((_) async {});
@@ -101,6 +105,7 @@ class Mocks {
   final seek = MockSeekCubit();
   final apps = MockTvAppsCubit();
   final voice = MockVoiceCubit();
+  final typing = MockTvTypingCubit();
 
   Widget wrap(Widget child) => MultiBlocProvider(
     providers: [
@@ -117,6 +122,7 @@ class Mocks {
       BlocProvider<SeekCubit>.value(value: seek),
       BlocProvider<TvAppsCubit>.value(value: apps),
       BlocProvider<VoiceCubit>.value(value: voice),
+      BlocProvider<TvTypingCubit>.value(value: typing),
     ],
     child: child,
   );

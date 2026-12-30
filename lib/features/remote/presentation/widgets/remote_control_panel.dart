@@ -112,7 +112,7 @@ class RemoteControlPanel extends StatelessWidget {
     // A press spools; held for three seconds it skips a track.
     final seek = context.read<SeekCubit>();
     Widget seekKey(IconData icon, SeekDirection direction) => RemoteButton(
-      size: 56,
+      size: 48,
       semanticLabel: direction.name,
       onHoldStart: () => seek.start(direction),
       onHoldEnd: seek.end,
@@ -156,16 +156,6 @@ class RemoteControlPanel extends StatelessWidget {
                 MediaKey.input,
                 size: 48,
               ),
-              // Over Wi-Fi the TV hears the phone while the mic is held;
-              // over Bluetooth it presses Search.
-              if (apps)
-                const VoiceButton()
-              else
-                mediaKey(
-                  PhosphorIconsBold.microphone,
-                  MediaKey.search,
-                  size: 48,
-                ),
               mediaKey(PhosphorIconsBold.power, MediaKey.power, size: 48),
             ],
           ),
@@ -215,7 +205,7 @@ class RemoteControlPanel extends StatelessWidget {
         ),
         // Two rockers around the playback keys need a little more room.
         SizedBox(
-          width: pad + 48,
+          width: pad + 64,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -224,17 +214,28 @@ class RemoteControlPanel extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 16,
                 children: [
-                  mediaKey(
-                    PhosphorIconsFill.playPause,
-                    MediaKey.playPause,
-                    size: 76,
-                    primary: true,
-                  ),
+                  // The assistant, big in the middle: over Wi-Fi the TV hears
+                  // the phone while it is held, over Bluetooth it presses
+                  // Search.
+                  if (apps)
+                    const VoiceButton(size: 76)
+                  else
+                    mediaKey(
+                      PhosphorIconsBold.microphone,
+                      MediaKey.search,
+                      size: 76,
+                      primary: true,
+                    ),
                   Row(
                     mainAxisSize: MainAxisSize.min,
-                    spacing: 12,
+                    spacing: 8,
                     children: [
                       seekKey(PhosphorIconsFill.rewind, SeekDirection.back),
+                      mediaKey(
+                        PhosphorIconsFill.playPause,
+                        MediaKey.playPause,
+                        size: 56,
+                      ),
                       seekKey(
                         PhosphorIconsFill.fastForward,
                         SeekDirection.forward,
