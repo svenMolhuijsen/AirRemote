@@ -66,7 +66,7 @@ void main() {
       PhosphorIconsBold.power: MediaKey.power,
       PhosphorIconsBold.arrowSquareIn: MediaKey.input,
       PhosphorIconsBold.microphone: MediaKey.search,
-      PhosphorIconsBold.info: MediaKey.info,
+      PhosphorIconsBold.magnifyingGlass: MediaKey.search,
       PhosphorIconsBold.listBullets: MediaKey.guide,
       PhosphorIconsBold.gear: MediaKey.settings,
     };

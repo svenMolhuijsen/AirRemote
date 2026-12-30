@@ -188,7 +188,11 @@ class RemoteControlPanel extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              mediaKey(PhosphorIconsBold.info, MediaKey.info, size: 48),
+              mediaKey(
+                PhosphorIconsBold.magnifyingGlass,
+                MediaKey.search,
+                size: 48,
+              ),
               mediaKey(PhosphorIconsBold.listBullets, MediaKey.guide, size: 48),
               mediaKey(PhosphorIconsBold.gear, MediaKey.settings, size: 48),
               if (apps)
