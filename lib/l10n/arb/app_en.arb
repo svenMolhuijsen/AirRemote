@@ -216,9 +216,9 @@
     "@homeHint": {
         "description": "homeHint"
     },
-    "findDevices": "Find devices nearby",
-    "@findDevices": {
-        "description": "findDevices"
+    "madeInEurope": "Made with ❤️ in Europe 🇪🇺",
+    "@madeInEurope": {
+        "description": "madeInEurope"
     },
     "addDevice": "Add",
     "@addDevice": {
@@ -342,21 +342,8 @@
         "description": "linkWifi"
     },
     "tvAppsTitle": "Apps",
-    "tvAppsHint": "Apps you open on the TV appear here too.",
-    "tvAppViaStore": "{name} (via Play Store)",
     "@tvAppsTitle": {
         "description": "tvAppsTitle"
-    },
-    "@tvAppsHint": {
-        "description": "tvAppsHint"
-    },
-    "@tvAppViaStore": {
-        "description": "An app opened through its store page",
-        "placeholders": {
-            "name": {
-                "type": "String"
-            }
-        }
     },
     "voiceHold": "Hold to talk to the TV",
     "voiceDenied": "Microphone not allowed",

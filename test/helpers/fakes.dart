@@ -10,6 +10,10 @@ class MockPairingRepository extends Mock implements PairingRepository {
   new() {
     when(incomingConnections).thenAnswer((_) => const Stream.empty());
     when(droppedConnections).thenAnswer((_) => const Stream.empty());
+    // A connection tells nothing more about a host unless a test says so.
+    registerFallbackValue(testHost);
+    when(() => describe(any()))
+        .thenAnswer((call) => call.positionalArguments.single as HostDevice);
   }
 }
 

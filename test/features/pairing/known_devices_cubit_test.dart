@@ -59,6 +59,24 @@ void main() {
     verify(() => repository.save(any())).called(3);
   });
 
+  test('what a TV told is kept, and its clearest name shown', () {
+    const wifiTv = HostDevice(address: 'W', name: 'TV', kind: HostKind.tv);
+    final cubit = build()
+      ..remember(
+        wifiTv.describedAs(platform: 'Google TV', model: 'Google Chromecast'),
+      )
+      // A later connection that did not get to tell.
+      ..remember(wifiTv);
+    final kept = cubit.state.devices.single;
+    expect(kept.host.platform, 'Google TV');
+    expect(kept.host.model, 'Google Chromecast');
+    expect(kept.name, 'Google TV');
+    expect(cubit.nameOf(wifiTv), 'Google TV');
+    cubit.rename('W', 'Woonkamer');
+    expect(cubit.nameOf(wifiTv), 'Woonkamer');
+    expect(cubit.nameOf(laptop), 'Laptop');
+  });
+
   test('a name of its own is kept, and empty gives the old one back', () {
     final cubit = build()
       ..remember(tv)

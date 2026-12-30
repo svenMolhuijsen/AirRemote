@@ -52,4 +52,49 @@ void main() {
     verify(() => link.close()).called(1);
     expect(source.droppedConnections(), emits(tv.address));
   });
+
+  test('a connected TV says what it runs and which model it is', () {
+    when(() => link.info).thenReturn(null);
+    expect(source.describe(tv), tv);
+    when(() => link.info)
+        .thenReturn(const GoogleTvInfo(vendor: 'Google', model: 'Chromecast'));
+    expect(
+      source.describe(tv),
+      tv.describedAs(platform: 'Google TV', model: 'Google Chromecast'),
+    );
+    expect(source.describe(tv).title, 'Google TV');
+  });
+
+  test('the launcher in front tells Google TV from Android TV', () {
+    String platform({String? vendor, String? model, String? app}) =>
+        GoogleTvDataSource.platformOf(
+          GoogleTvInfo(vendor: vendor, model: model, app: app),
+        );
+    expect(
+      platform(vendor: 'Sony', app: 'com.google.android.apps.tv.launcherx'),
+      'Google TV',
+    );
+    expect(
+      platform(vendor: 'Google', app: 'com.google.android.tvlauncher'),
+      'Android TV',
+    );
+    expect(platform(app: 'com.google.android.leanbacklauncher'), 'Android TV');
+    expect(platform(vendor: 'TCL', model: 'Google TV Box'), 'Google TV');
+    expect(platform(model: 'Chromecast HD'), 'Google TV');
+    expect(
+      platform(vendor: 'NVIDIA', model: 'SHIELD Android TV'),
+      'Android TV',
+    );
+    expect(platform(), 'Android TV');
+  });
+
+  test('the model names the maker once', () {
+    String? model(String? vendor, String? model) =>
+        GoogleTvDataSource.modelOf(GoogleTvInfo(vendor: vendor, model: model));
+    expect(model('Sony', 'BRAVIA 4K'), 'Sony BRAVIA 4K');
+    expect(model('NVIDIA', 'NVIDIA SHIELD'), 'NVIDIA SHIELD');
+    expect(model('Philips', null), 'Philips');
+    expect(model(null, 'Chromecast'), 'Chromecast');
+    expect(model(null, null), isNull);
+  });
 }

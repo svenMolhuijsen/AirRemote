@@ -10,6 +10,9 @@ abstract interface class WifiDataSource {
 
   Future<void> confirmPairing({String? code});
 
+  /// [host] with what the open connection says about it.
+  HostDevice describe(HostDevice host);
+
   Future<void> disconnect();
 
   /// Addresses of hosts that closed a working connection themselves.

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:air_remote/features/remote/domain/repositories/tv_typing_repository.dart';
+import 'package:air_remote/features/remote/domain/usecases/watch_tv_typing.dart';
 import 'package:bloc/bloc.dart';
 
 /// Whether the TV's keyboard is open, so the remote can show its own.
 class TvTypingCubit extends Cubit<bool> {
-  new({required TvTypingRepository repository}) : super(false) {
-    _reports = repository.typing().listen(emit);
+  new({required WatchTvTyping watchTvTyping}) : super(false) {
+    _reports = watchTvTyping().listen(emit);
   }
 
   late final StreamSubscription<bool> _reports;
