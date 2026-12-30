@@ -86,7 +86,7 @@ void main() {
       );
       when(mocks.visibility.stop).thenReturn(null);
       await tester.pumpScreen(mocks, const HomePage());
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(ScanPage), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
       when(() => mocks.scan.state)
           .thenReturn(const HostScanSuccess([testHost, known]));
       await tester.pumpScreen(mocks, const HomePage());
-      await tester.tap(find.text('Find devices nearby'));
+      await tester.tap(find.text('Add'));
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text('Paired'), findsOneWidget);
@@ -140,7 +140,13 @@ void main() {
           .thenReturn(const KnownDevicesState(loaded: true));
       await tester.pumpScreen(mocks, const HomePage());
       expect(find.textContaining('No devices yet'), findsOneWidget);
-      expect(find.text('Add'), findsNothing);
+      // The Add tile is the way to a first device.
+      expect(find.text('Add'), findsOneWidget);
+      expect(
+        find.text('Tap to connect · hold to rename or remove'),
+        findsNothing,
+      );
+      expect(find.textContaining('in Europe'), findsOneWidget);
     });
 
     testWidgets('devices are tiles, the last one marked, tap connects', (

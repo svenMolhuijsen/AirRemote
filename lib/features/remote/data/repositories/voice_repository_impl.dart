@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/core/googletv/google_tv_client.dart';
 import 'package:air_remote/core/googletv/google_tv_link.dart';
 import 'package:air_remote/features/remote/data/datasources/microphone.dart';
+import 'package:air_remote/features/remote/domain/entities/voice_start.dart';
 import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
 
 /// Streams the phone's microphone to the Google TV's voice search.
