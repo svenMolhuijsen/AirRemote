@@ -1,3 +1,5 @@
+import 'package:air_remote/core/input/remote_mode.dart';
+import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
@@ -5,13 +7,14 @@ import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/presentation/cubit/gamepad_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/keyboard_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/media_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/tv_typing_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
 import 'package:bloc_test/bloc_test.dart';
@@ -20,6 +23,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:una/una.dart';
+
+import 'fakes.dart';
 
 class MockHostScanCubit extends MockCubit<HostScanState>
     implements HostScanCubit;
@@ -36,7 +41,7 @@ class MockVisibilityCubit extends MockCubit<VisibilityState>
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;
 
-class MockRemoteModeCubit extends MockCubit<RemoteMode>
+class MockRemoteModeCubit extends MockCubit<RemoteModeState>
     implements RemoteModeCubit;
 
 class MockPointerCubit extends MockCubit<PointerState> implements PointerCubit;
@@ -51,6 +56,10 @@ class MockMediaCubit extends MockCubit<MediaKey?> implements MediaCubit;
 
 class MockSeekCubit extends MockCubit<SeekState> implements SeekCubit;
 
+class MockVoiceCubit extends MockCubit<VoiceState> implements VoiceCubit;
+
+class MockTvTypingCubit extends MockCubit<bool> implements TvTypingCubit;
+
 /// Every app-level cubit as a mock with a neutral state.
 class Mocks {
   new() {
@@ -58,16 +67,24 @@ class Mocks {
     when(scan.startScan).thenAnswer((_) async {});
     when(scan.stopScan).thenAnswer((_) async {});
     when(() => known.state).thenReturn(const KnownDevicesState());
+    registerFallbackValue(testHost);
+    when(() => known.nameOf(any())).thenAnswer(
+      (call) => (call.positionalArguments.single as HostDevice).title,
+    );
     when(() => connection.state).thenReturn(const ConnectionIdle());
     when(() => visibility.state).thenReturn(const VisibilityState());
     when(visibility.makeVisible).thenAnswer((_) async {});
     when(() => settings.state).thenReturn(const SettingsState());
-    when(() => mode.state).thenReturn(RemoteMode.pointer);
+    when(() => mode.state).thenReturn(const RemoteModeState());
     when(() => pointer.state).thenReturn(const PointerState());
     when(() => gamepad.state).thenReturn(const {});
     when(() => keyboard.state).thenReturn(const {});
     when(() => media.state).thenReturn(null);
     when(() => seek.state).thenReturn(const SeekState());
+    when(() => voice.state).thenReturn(VoiceState.idle);
+    when(() => typing.state).thenReturn(false);
+    when(voice.hold).thenAnswer((_) async {});
+    when(voice.release).thenAnswer((_) async {});
     when(pointer.show).thenAnswer((_) async {});
     when(pointer.hide).thenAnswer((_) async {});
     when(() => pointer.setGyroPaused(paused: any(named: 'paused')))
@@ -87,6 +104,8 @@ class Mocks {
   final keyboard = MockKeyboardCubit();
   final media = MockMediaCubit();
   final seek = MockSeekCubit();
+  final voice = MockVoiceCubit();
+  final typing = MockTvTypingCubit();
 
   Widget wrap(Widget child) => MultiBlocProvider(
     providers: [
@@ -101,6 +120,8 @@ class Mocks {
       BlocProvider<KeyboardCubit>.value(value: keyboard),
       BlocProvider<MediaCubit>.value(value: media),
       BlocProvider<SeekCubit>.value(value: seek),
+      BlocProvider<VoiceCubit>.value(value: voice),
+      BlocProvider<TvTypingCubit>.value(value: typing),
     ],
     child: child,
   );

@@ -44,9 +44,14 @@ class _KeyboardPanelState extends State<KeyboardPanel>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(context.l10n.keyboardHint, style: theme.textTheme.muted),
-        TypeField(
-          autofocus: true,
-          keyboardToolbarBuilder: (_) => const KeyboardToolbar(),
+        // The focus ring is drawn outside the field and the page clips at
+        // its edges: leave room for the ring on both sides.
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: theme.style.ringWidth),
+          child: TypeField(
+            autofocus: true,
+            keyboardToolbarBuilder: (_) => const KeyboardToolbar(),
+          ),
         ),
         if (!keyboardOpen) const KeyStrip(),
       ],

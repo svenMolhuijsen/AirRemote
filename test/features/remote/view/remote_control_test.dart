@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:air_remote/core/connection/host_link.dart';
+import 'package:air_remote/core/input/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
-import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
 import 'package:air_remote/features/remote/domain/entities/tv_app.dart';
+import 'package:air_remote/features/remote/presentation/cubit/remote_mode_cubit.dart';
 import 'package:air_remote/features/remote/presentation/cubit/seek_cubit.dart';
+import 'package:air_remote/features/remote/presentation/cubit/voice_cubit.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
+import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -24,7 +29,8 @@ void main() {
   setUp(() => mocks = Mocks());
 
   Future<void> pumpRemote(WidgetTester tester) {
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    when(() => mocks.mode.state)
+        .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
     return tester.pumpScreen(mocks, const RemotePage(hostName: 'Lappy'));
   }
 
@@ -43,7 +49,16 @@ void main() {
       SpecialKey.arrowLeft,
       SpecialKey.arrowRight,
     ]) {
-      verify(() => mocks.keyboard.holdKey(key)).called(1);
+      final onRepeat =
+          verify(
+                () => mocks.keyboard.holdKey(
+                  key,
+                  onRepeat: captureAny(named: 'onRepeat'),
+                ),
+              ).captured.single
+              as void Function();
+      // Each repeat ticks under the finger; it must not throw.
+      onRepeat();
     }
     verify(mocks.keyboard.releaseKey).called(4);
     for (final key in [SpecialKey.enter, SpecialKey.escape]) {
@@ -60,7 +75,7 @@ void main() {
       PhosphorIconsBold.power: MediaKey.power,
       PhosphorIconsBold.arrowSquareIn: MediaKey.input,
       PhosphorIconsBold.microphone: MediaKey.search,
-      PhosphorIconsBold.info: MediaKey.info,
+      PhosphorIconsBold.magnifyingGlass: MediaKey.search,
       PhosphorIconsBold.listBullets: MediaKey.guide,
       PhosphorIconsBold.gear: MediaKey.settings,
     };
@@ -131,19 +146,67 @@ void main() {
     verify(mocks.seek.end).called(1);
   });
 
-  testWidgets('a Google TV gets app buttons; Bluetooth hosts do not', (
+  testWidgets('a Google TV gets apps and talk; Bluetooth hosts do not', (
     tester,
   ) async {
     await pumpRemote(tester);
     expect(find.text('YouTube'), findsNothing);
     // A fresh page, as the app shows one per connection.
     await tester.pumpWidget(const SizedBox());
-    when(() => mocks.mode.state).thenReturn(RemoteMode.remote);
+    when(() => mocks.mode.state)
+        .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
     await tester.pumpScreen(
       mocks,
       const RemotePage(hostName: 'TV', link: HostLink.wifi),
     );
+    // The Apps button opens a sheet with the built-in apps only.
+    await tester.tap(find.byIcon(PhosphorIconsBold.squaresFour));
+    await tester.pumpAndSettle();
+    for (final app in TvApp.known) {
+      expect(find.text(app.name), findsOneWidget);
+    }
+    expect(find.textContaining('Play Store'), findsNothing);
     await tester.tap(find.text('Netflix'));
+    await tester.pumpAndSettle();
     verify(() => mocks.media.openApp(TvApp.netflix)).called(1);
+
+    // Holding the mic talks to the TV; letting go sends it.
+    final mic = await tester.startGesture(
+      tester.getCenter(find.byIcon(PhosphorIconsBold.microphone)),
+    );
+    verify(mocks.voice.hold).called(1);
+    await mic.up();
+    verify(mocks.voice.release).called(1);
+  });
+
+  for (final (state, text) in [
+    (VoiceState.denied, 'Microphone not allowed'),
+    (VoiceState.unavailable, 'No voice search on this TV'),
+  ]) {
+    testWidgets('the mic says when ${state.name}', (tester) async {
+      when(() => mocks.mode.state)
+          .thenReturn(const RemoteModeState(mode: RemoteMode.remote));
+      when(() => mocks.voice.state).thenReturn(state);
+      await tester.pumpScreen(
+        mocks,
+        const RemotePage(hostName: 'TV', link: HostLink.wifi),
+      );
+      expect(find.text(text), findsOneWidget);
+    });
+  }
+
+  testWidgets('the TV keyboard reaches the mode cubit', (tester) async {
+    whenListen(
+      mocks.typing,
+      Stream.fromIterable([true, false]),
+      initialState: false,
+    );
+    await tester.pumpScreen(
+      mocks,
+      const RemotePage(hostName: 'TV', link: HostLink.wifi),
+    );
+    await tester.pump();
+    verify(() => mocks.mode.followTyping(typing: true)).called(1);
+    verify(() => mocks.mode.followTyping(typing: false)).called(1);
   });
 }

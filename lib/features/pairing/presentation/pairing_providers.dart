@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:air_remote/features/pairing/domain/repositories/known_devices_repository.dart';
 import 'package:air_remote/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/describe_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/load_known_devices.dart';
 import 'package:air_remote/features/pairing/domain/usecases/make_phone_visible.dart';
@@ -51,6 +52,7 @@ class PairingProviders extends StatelessWidget {
           create: (_) => ConnectionBloc(
             requestPairing: RequestPairing(pairing),
             confirmPairing: ConfirmPairing(pairing),
+            describeHost: DescribeHost(pairing),
             disconnectFromHost: DisconnectFromHost(pairing),
             openBluetoothSettings: OpenBluetoothSettings(pairing),
             watchIncomingConnections: WatchIncomingConnections(pairing),
