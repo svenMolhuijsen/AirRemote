@@ -1,4 +1,4 @@
-import 'package:air_remote/features/remote/domain/repositories/voice_repository.dart';
+import 'package:air_remote/features/remote/domain/entities/voice_start.dart';
 import 'package:air_remote/features/remote/domain/usecases/talk_to_tv.dart';
 import 'package:bloc/bloc.dart';
 
