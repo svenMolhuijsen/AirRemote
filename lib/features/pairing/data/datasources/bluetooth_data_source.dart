@@ -11,4 +11,13 @@ abstract interface class BluetoothDataSource {
   Future<void> disconnect();
 
   Future<void> openBluetoothSettings();
+
+  /// Makes the phone visible; returns its Bluetooth name.
+  Future<String> makeVisible();
+
+  /// Hosts that connected by themselves.
+  Stream<HostDevice> incomingConnections();
+
+  /// Addresses of hosts that closed the connection themselves.
+  Stream<String> droppedConnections();
 }

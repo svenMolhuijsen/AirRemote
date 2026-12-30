@@ -22,4 +22,13 @@ class PairingRepositoryImpl implements PairingRepository {
 
   @override
   Future<void> openBluetoothSettings() => _dataSource.openBluetoothSettings();
+
+  @override
+  Future<String> makePhoneVisible() => _dataSource.makeVisible();
+
+  @override
+  Stream<HostDevice> incomingConnections() => _dataSource.incomingConnections();
+
+  @override
+  Stream<String> droppedConnections() => _dataSource.droppedConnections();
 }
