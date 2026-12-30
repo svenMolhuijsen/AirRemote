@@ -1,6 +1,7 @@
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
+import 'package:air_remote/features/pairing/domain/usecases/describe_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/disconnect_from_host.dart';
 import 'package:air_remote/features/pairing/domain/usecases/open_bluetooth_settings.dart';
 import 'package:air_remote/features/pairing/domain/usecases/request_pairing.dart';
@@ -16,6 +17,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   new({
     required this._requestPairing,
     required this._confirmPairing,
+    required this._describeHost,
     required this._disconnectFromHost,
     required this._openBluetoothSettings,
     required this._watchIncomingConnections,
@@ -32,6 +34,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
 
   final RequestPairing _requestPairing;
   final ConfirmPairing _confirmPairing;
+  final DescribeHost _describeHost;
   final DisconnectFromHost _disconnectFromHost;
   final OpenBluetoothSettings _openBluetoothSettings;
   final WatchIncomingConnections _watchIncomingConnections;
@@ -45,7 +48,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
 
   void _connected(HostDevice host, Emitter<ConnectionState> emit) {
     _failures = 0;
-    emit(ConnectionEstablished(host));
+    emit(ConnectionEstablished(_describeHost(host)));
   }
 
   Future<void> _onConnectionRequested(
