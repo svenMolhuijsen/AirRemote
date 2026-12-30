@@ -1,7 +1,7 @@
 import 'dart:async';
 
+import 'package:air_remote/core/input/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
-import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/gestures/pointer_gestures.dart';
 import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';

@@ -151,6 +151,18 @@ void main() {
       expect(active.value, isNull);
     });
 
+    test('a Wi-Fi host is described by Wi-Fi, others stay as they are', () {
+      const described = HostDevice(
+        address: '192.168.1.20',
+        name: 'TV',
+        platform: 'Google TV',
+      );
+      when(() => wifi.describe(tv)).thenReturn(described);
+      expect(repository.describe(tv), described);
+      expect(repository.describe(testHost), testHost);
+      expect(PairingRepositoryImpl(bluetooth, active: active).describe(tv), tv);
+    });
+
     test('dropped hosts come from both', () async {
       when(() => bluetooth.droppedConnections())
           .thenAnswer((_) => Stream.value('AA'));
