@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:air_remote/features/remote/domain/entities/gyro_sample.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_pointer_input.dart';
 import 'package:air_remote/features/remote/domain/usecases/watch_gyroscope.dart';
 import 'package:bloc/bloc.dart';
@@ -57,14 +58,8 @@ class PointerCubit extends Cubit<PointerState> {
     }
   }
 
-  void setSensitivity(double value) => emit(
-    state.copyWith(
-      sensitivity: value.clamp(
-        PointerState.minSensitivity,
-        PointerState.maxSensitivity,
-      ),
-    ),
-  );
+  void setSensitivity(double value) =>
+      emit(state.copyWith(sensitivity: PointerSensitivity.clamp(value)));
 
   void dragBy(double dx, double dy) {
     final gain = trackpadGain * state.sensitivity * 2;

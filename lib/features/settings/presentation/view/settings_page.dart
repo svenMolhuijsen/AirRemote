@@ -1,5 +1,5 @@
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/entities/remote_mode.dart';
-import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/settings/domain/entities/app_settings.dart';
 import 'package:air_remote/features/settings/presentation/cubit/settings_cubit.dart';
 import 'package:air_remote/l10n/l10n.dart';
@@ -105,8 +105,8 @@ class SettingsPage extends StatelessWidget {
                 Expanded(
                   child: UnaSlider(
                     value: settings.sensitivity,
-                    min: PointerState.minSensitivity,
-                    max: PointerState.maxSensitivity,
+                    min: PointerSensitivity.min,
+                    max: PointerSensitivity.max,
                     onChanged: cubit.setSensitivity,
                   ),
                 ),

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:air_remote/core/haptics/haptic_patterns.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
+import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/presentation/cubit/pointer_cubit.dart';
 import 'package:air_remote/features/remote/presentation/widgets/compact_keyboard.dart';
 import 'package:air_remote/features/remote/presentation/widgets/pointer_buttons.dart';
@@ -231,8 +232,8 @@ class _PointerPanelState extends State<PointerPanel> {
             Expanded(
               child: UnaSlider(
                 value: prefs.sensitivity,
-                min: PointerState.minSensitivity,
-                max: PointerState.maxSensitivity,
+                min: PointerSensitivity.min,
+                max: PointerSensitivity.max,
                 onChanged: settings.setSensitivity,
               ),
             ),

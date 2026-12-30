@@ -2,17 +2,14 @@ part of 'pointer_cubit.dart';
 
 class PointerState extends Equatable {
   const new({
-    this.sensitivity = 0.5,
+    this.sensitivity = PointerSensitivity.standard,
     this.gyroActive = false,
     this.gyroEnabled = true,
     this.gyroPaused = false,
     this.selecting = false,
   });
 
-  static const minSensitivity = 0.1;
-  static const maxSensitivity = 3.0;
-
-  /// [minSensitivity] (slow) to [maxSensitivity] (fast); 0.5 by default.
+  /// Within [PointerSensitivity.min] and [PointerSensitivity.max].
   final double sensitivity;
   final bool gyroActive;
 
