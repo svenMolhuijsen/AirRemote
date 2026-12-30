@@ -29,6 +29,10 @@
         "description": "scanHint"
     },
     "connectionFailed": "Connection failed. Try again.",
+    "connectionTimedOut": "No answer in time. Check that the device is on and nearby, then try again.",
+    "@connectionTimedOut": {
+        "description": "connectionTimedOut"
+    },
     "@connectionFailed": {
         "description": "connectionFailed"
     },

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
@@ -22,6 +24,7 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     required this._openBluetoothSettings,
     required this._watchIncomingConnections,
     required this._watchDroppedConnections,
+    this._timeout = defaultTimeout,
   }) : super(const ConnectionIdle()) {
     on<ConnectionRequested>(_onConnectionRequested);
     on<ConnectionConfirmed>(_onConnectionConfirmed);
@@ -40,11 +43,33 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   final WatchIncomingConnections _watchIncomingConnections;
   final WatchDroppedConnections _watchDroppedConnections;
 
+  /// How long a host gets to answer each step of connecting: a host that
+  /// is off or out of reach would otherwise leave the phone waiting.
+  static const defaultTimeout = Duration(seconds: 20);
+
+  /// How long a host gets to answer each step of connecting.
+  final Duration _timeout;
+
   /// Failed attempts in a row; a connection resets it.
   int _failures = 0;
 
-  void _fail(Emitter<ConnectionState> emit) =>
-      emit(ConnectionFailed(failures: ++_failures));
+  /// Gives up on the attempt, and stops it, so a host that answers late
+  /// does not connect behind the user's back.
+  Future<void> _fail(Emitter<ConnectionState> emit, Object error) async {
+    final timedOut = error is TimeoutException;
+    if (timedOut) {
+      try {
+        await _disconnectFromHost();
+      } on Object {
+        // Nothing to stop: the attempt is given up either way.
+      }
+    }
+    emit(ConnectionFailed(failures: ++_failures, timedOut: timedOut));
+  }
+
+  /// [step], or a [TimeoutException] when the host takes longer than
+  /// the timeout.
+  Future<T> _inTime<T>(Future<T> step) => step.timeout(_timeout);
 
   void _connected(HostDevice host, Emitter<ConnectionState> emit) {
     _failures = 0;
@@ -57,17 +82,17 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
   ) async {
     emit(ConnectionInProgress(event.host));
     try {
-      switch (await _requestPairing(event.host)) {
+      switch (await _inTime(_requestPairing(event.host))) {
         case CompareCode(:final code):
           emit(ConnectionAwaitingConfirmation(host: event.host, code: code));
         case EnterCode():
           emit(ConnectionAwaitingCode(event.host));
         case NoPrompt():
-          await _confirmPairing();
+          await _inTime(_confirmPairing());
           _connected(event.host, emit);
       }
-    } on Object {
-      _fail(emit);
+    } on Object catch (error) {
+      await _fail(emit, error);
     }
   }
 
@@ -79,10 +104,10 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     if (current is! ConnectionAwaitingCode) return;
     emit(ConnectionInProgress(current.host));
     try {
-      await _confirmPairing(code: event.code);
+      await _inTime(_confirmPairing(code: event.code));
       _connected(current.host, emit);
-    } on Object {
-      _fail(emit);
+    } on Object catch (error) {
+      await _fail(emit, error);
     }
   }
 
@@ -93,10 +118,10 @@ class ConnectionBloc extends Bloc<ConnectionEvent, ConnectionState> {
     final current = state;
     if (current is! ConnectionAwaitingConfirmation) return;
     try {
-      await _confirmPairing();
+      await _inTime(_confirmPairing());
       _connected(current.host, emit);
-    } on Object {
-      _fail(emit);
+    } on Object catch (error) {
+      await _fail(emit, error);
     }
   }
 

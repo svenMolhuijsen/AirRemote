@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/pairing_prompt.dart';
 import 'package:air_remote/features/pairing/domain/usecases/confirm_pairing.dart';
@@ -33,6 +35,7 @@ void main() {
     openBluetoothSettings: OpenBluetoothSettings(repository),
     watchIncomingConnections: WatchIncomingConnections(repository),
     watchDroppedConnections: WatchDroppedConnections(repository),
+    timeout: const Duration(milliseconds: 50),
   );
 
   blocTest<ConnectionBloc, ConnectionState>(
@@ -76,6 +79,45 @@ void main() {
       const ConnectionFailed(),
     ],
   );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'a host that does not answer in time fails, and the attempt is stopped',
+    setUp: () {
+      when(() => repository.requestPairing(any()))
+          .thenAnswer((_) => Completer<PairingPrompt>().future);
+      when(() => repository.disconnect()).thenAnswer((_) async {});
+    },
+    build: build,
+    act: (bloc) => bloc.add(const ConnectionRequested(testHost)),
+    wait: const Duration(milliseconds: 100),
+    expect: () => [
+      const ConnectionInProgress(testHost),
+      const ConnectionFailed(timedOut: true),
+    ],
+    verify: (_) => verify(() => repository.disconnect()).called(1),
+  );
+
+  blocTest<ConnectionBloc, ConnectionState>(
+    'a code that takes too long fails too, even if stopping fails',
+    setUp: () {
+      when(() => repository.confirmPairing(code: any(named: 'code')))
+          .thenAnswer((_) => Completer<void>().future);
+      when(() => repository.disconnect())
+          .thenAnswer((_) async => throw Exception('nothing open'));
+    },
+    build: build,
+    seed: () => const ConnectionAwaitingCode(testHost),
+    act: (bloc) => bloc.add(const ConnectionCodeEntered('A1B2C3')),
+    wait: const Duration(milliseconds: 100),
+    expect: () => [
+      const ConnectionInProgress(testHost),
+      const ConnectionFailed(timedOut: true),
+    ],
+  );
+
+  test('a host gets twenty seconds per step by default', () {
+    expect(ConnectionBloc.defaultTimeout, const Duration(seconds: 20));
+  });
 
   blocTest<ConnectionBloc, ConnectionState>(
     'establishes the connection once confirmed',
