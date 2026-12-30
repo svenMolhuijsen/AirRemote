@@ -1,6 +1,7 @@
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.dart';
 import 'package:air_remote/features/remote/domain/entities/gamepad.dart';
 import 'package:air_remote/features/remote/domain/entities/keyboard.dart';
 import 'package:air_remote/features/remote/domain/entities/media_key.dart';
@@ -29,6 +30,9 @@ class MockKnownDevicesCubit extends MockCubit<KnownDevicesState>
 class MockConnectionBloc extends MockBloc<ConnectionEvent, ConnectionState>
     implements ConnectionBloc;
 
+class MockVisibilityCubit extends MockCubit<VisibilityState>
+    implements VisibilityCubit;
+
 class MockSettingsCubit extends MockCubit<SettingsState>
     implements SettingsCubit;
 
@@ -55,6 +59,8 @@ class Mocks {
     when(scan.stopScan).thenAnswer((_) async {});
     when(() => known.state).thenReturn(const KnownDevicesState());
     when(() => connection.state).thenReturn(const ConnectionIdle());
+    when(() => visibility.state).thenReturn(const VisibilityState());
+    when(visibility.makeVisible).thenAnswer((_) async {});
     when(() => settings.state).thenReturn(const SettingsState());
     when(() => mode.state).thenReturn(RemoteMode.pointer);
     when(() => pointer.state).thenReturn(const PointerState());
@@ -73,6 +79,7 @@ class Mocks {
   final scan = MockHostScanCubit();
   final known = MockKnownDevicesCubit();
   final connection = MockConnectionBloc();
+  final visibility = MockVisibilityCubit();
   final settings = MockSettingsCubit();
   final mode = MockRemoteModeCubit();
   final pointer = MockPointerCubit();
@@ -86,6 +93,7 @@ class Mocks {
       BlocProvider<HostScanCubit>.value(value: scan),
       BlocProvider<KnownDevicesCubit>.value(value: known),
       BlocProvider<ConnectionBloc>.value(value: connection),
+      BlocProvider<VisibilityCubit>.value(value: visibility),
       BlocProvider<SettingsCubit>.value(value: settings),
       BlocProvider<RemoteModeCubit>.value(value: mode),
       BlocProvider<PointerCubit>.value(value: pointer),

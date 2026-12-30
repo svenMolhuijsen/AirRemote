@@ -13,4 +13,18 @@ abstract interface class PairingRepository {
 
   /// Cancels a pending pairing or closes the active connection.
   Future<void> disconnect();
+
+  /// Opens the phone's Bluetooth settings, where the user can switch
+  /// Bluetooth off and on; an app may not do that itself.
+  Future<void> openBluetoothSettings();
+
+  /// Makes the phone visible to laptops and TVs looking for it, for a
+  /// while. Returns the name they see it under.
+  Future<String> makePhoneVisible();
+
+  /// Hosts that connected to the phone by themselves.
+  Stream<HostDevice> incomingConnections();
+
+  /// Addresses of hosts that closed a working connection themselves.
+  Stream<String> droppedConnections();
 }

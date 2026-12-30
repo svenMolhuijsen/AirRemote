@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:air_remote/app/view/home_gate.dart';
 import 'package:air_remote/features/pairing/domain/entities/host_device.dart';
 import 'package:air_remote/features/pairing/domain/entities/known_device.dart';
 import 'package:air_remote/features/pairing/presentation/bloc/connection_bloc.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/host_scan_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/cubit/known_devices_cubit.dart';
+import 'package:air_remote/features/pairing/presentation/cubit/visibility_cubit.dart';
 import 'package:air_remote/features/pairing/presentation/view/confirm_pairing_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/connecting_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/home_page.dart';
@@ -11,7 +14,8 @@ import 'package:air_remote/features/pairing/presentation/view/scan_page.dart';
 import 'package:air_remote/features/pairing/presentation/view/scan_radar.dart';
 import 'package:air_remote/features/remote/presentation/view/remote_page.dart';
 import 'package:air_remote/features/settings/presentation/view/settings_page.dart';
-import 'package:flutter/widgets.dart';
+import 'package:bloc_test/bloc_test.dart';
+import 'package:flutter/widgets.dart' hide ConnectionState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:una/una.dart';
@@ -46,6 +50,51 @@ void main() {
         find.text('Scanning failed. Check Bluetooth and try again.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('lets a laptop find the phone, with a countdown', (
+      tester,
+    ) async {
+      await tester.pumpScreen(mocks, const ScanPage());
+      await tester.tap(find.text('Let a laptop find this phone'));
+      verify(mocks.visibility.makeVisible).called(1);
+    });
+
+    testWidgets('shows how long the phone stays visible', (tester) async {
+      when(() => mocks.visibility.state).thenReturn(
+        const VisibilityState(name: 'A55', left: Duration(seconds: 102)),
+      );
+      await tester.pumpScreen(mocks, const ScanPage());
+      expect(find.text('Visible as A55 · 1:42'), findsOneWidget);
+    });
+
+    testWidgets('says when the phone may not be visible', (tester) async {
+      when(() => mocks.visibility.state)
+          .thenReturn(const VisibilityState(refused: true));
+      await tester.pumpScreen(mocks, const ScanPage());
+      expect(find.textContaining('may not be visible'), findsOneWidget);
+    });
+
+    testWidgets('closes when a host connects by itself', (tester) async {
+      final states = StreamController<ConnectionState>();
+      addTearDown(states.close);
+      whenListen(
+        mocks.connection,
+        states.stream,
+        initialState: const ConnectionIdle(),
+      );
+      when(mocks.visibility.stop).thenReturn(null);
+      await tester.pumpScreen(mocks, const HomePage());
+      await tester.tap(find.text('Find devices nearby'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ScanPage), findsOneWidget);
+
+      states.add(const ConnectionEstablished(testHost));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ScanPage), findsNothing);
+      verify(mocks.visibility.stop).called(1);
     });
 
     testWidgets('keeps searching while nothing is found', (tester) async {
@@ -98,20 +147,53 @@ void main() {
     ) async {
       final laptop = device('Work laptop');
       final tv = device('Living room', kind: HostKind.tv);
-      when(() => mocks.known.state)
-          .thenReturn(KnownDevicesState(devices: [laptop, tv], loaded: true));
+      final phone = device('Pixel', kind: HostKind.phone);
+      when(() => mocks.known.state).thenReturn(
+        KnownDevicesState(devices: [laptop, tv, phone], loaded: true),
+      );
       when(() => mocks.connection.state).thenReturn(const ConnectionFailed());
       await tester.pumpScreen(mocks, const HomePage());
 
       expect(find.text('Connection failed. Try again.'), findsOneWidget);
       expect(find.text('Last used'), findsOneWidget);
       expect(find.text('TV'), findsOneWidget);
+      expect(find.text('Phone'), findsOneWidget);
+      expect(find.byIcon(PhosphorIconsRegular.deviceMobile), findsOneWidget);
       final cards = tester.widgetList<UnaCard>(find.byType(UnaCard)).toList();
       expect(cards.first.selected, isTrue);
       expect(cards.last.selected, isFalse);
 
       await tester.tap(find.text('Living room'));
       verify(() => mocks.connection.add(ConnectionRequested(tv.host)))
+          .called(1);
+    });
+
+    testWidgets('says when a host closed the connection', (tester) async {
+      when(() => mocks.known.state)
+          .thenReturn(const KnownDevicesState(loaded: true));
+      when(() => mocks.connection.state)
+          .thenReturn(const ConnectionLost(testHost));
+      await tester.pumpScreen(mocks, const HomePage());
+      expect(
+        find.text('${testHost.name} closed the connection'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('after failures in a row it offers the Bluetooth settings', (
+      tester,
+    ) async {
+      when(() => mocks.known.state)
+          .thenReturn(const KnownDevicesState(loaded: true));
+      when(() => mocks.connection.state).thenReturn(
+        const ConnectionFailed(failures: ConnectionFailed.helpAfter),
+      );
+      await tester.pumpScreen(mocks, const HomePage());
+
+      expect(find.text('Connecting keeps failing'), findsOneWidget);
+      expect(find.text('Connection failed. Try again.'), findsNothing);
+      await tester.tap(find.text('Open Bluetooth settings'));
+      verify(() => mocks.connection.add(const BluetoothSettingsRequested()))
           .called(1);
     });
 

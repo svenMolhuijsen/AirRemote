@@ -58,9 +58,7 @@ class PreferencesKnownDevicesRepository implements KnownDevicesRepository {
       host: HostDevice(
         address: address,
         name: name,
-        kind: item['kind'] == HostKind.tv.name
-            ? HostKind.tv
-            : HostKind.computer,
+        kind: HostKind.fromName(item['kind']),
         paired: true,
       ),
       lastUsed: lastUsed,

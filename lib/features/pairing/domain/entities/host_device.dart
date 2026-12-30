@@ -2,7 +2,15 @@ import 'package:equatable/equatable.dart';
 
 /// What kind of device a host is: it decides the icon and the mode a
 /// connection starts in.
-enum HostKind { computer, tv }
+enum HostKind {
+  computer,
+  tv,
+  phone;
+
+  /// The kind with this [name]; a computer when it is unknown.
+  static HostKind fromName(Object? name) =>
+      values.asNameMap()[name] ?? HostKind.computer;
+}
 
 /// A laptop, desktop or TV that AirRemote can pair with over Bluetooth.
 class HostDevice extends Equatable {
