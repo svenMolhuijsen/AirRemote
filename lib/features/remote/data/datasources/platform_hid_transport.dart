@@ -127,4 +127,8 @@ class PlatformHidTransport implements HidTransport {
       KeyStroke(_encoder.specialKeyCode(key), _encoder.modifierBits(modifiers)),
     ),
   );
+
+  /// A Bluetooth keyboard and mouse have no apps to open.
+  @override
+  Future<void> openLink(String link) async {}
 }

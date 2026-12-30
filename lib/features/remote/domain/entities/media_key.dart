@@ -12,4 +12,9 @@ enum MediaKey {
   power,
   channelUp,
   channelDown,
+  input,
+  info,
+  guide,
+  settings,
+  search,
 }

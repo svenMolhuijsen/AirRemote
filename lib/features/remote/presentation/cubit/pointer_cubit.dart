@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:air_remote/core/input/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/entities/gyro_sample.dart';
 import 'package:air_remote/features/remote/domain/entities/pointer_button.dart';
-import 'package:air_remote/features/remote/domain/entities/pointer_sensitivity.dart';
 import 'package:air_remote/features/remote/domain/usecases/send_pointer_input.dart';
 import 'package:air_remote/features/remote/domain/usecases/watch_gyroscope.dart';
 import 'package:bloc/bloc.dart';
